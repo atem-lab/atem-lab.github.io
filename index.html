@@ -18,23 +18,17 @@
 <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/kit/v0.5.0/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.5.0/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.5.0/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.5.0/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/v0.5.1/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.5.1/src/tokens.css">
+<link rel="modulepreload" href="/kit/v0.5.1/src/backdrop.js"><link rel="modulepreload" href="/kit/v0.5.1/src/field.js">
+<link rel="preload" href="/kit/v0.5.1/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.5.1/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.5.1/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.5.1/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* JetBrains Mono and Inter (SIL OFL 1.1, kit/v0.5.0/fonts/LICENSE-*.txt), self-hosted, North Star's two faces. */
-  @font-face { font-family: 'JetBrains Mono'; src: url('/kit/v0.5.0/fonts/jetbrains-mono.woff2') format('woff2'); font-weight: 100 800; font-display: swap; }
-  @font-face { font-family: 'Inter'; src: url('/kit/v0.5.0/fonts/inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-  /* Major Mono Display (SIL OFL 1.1, fonts/LICENSE-MajorMonoDisplay.txt): Orrery's name. */
-  @font-face { font-family: 'Major Mono Display'; src: url('/kit/v0.5.0/fonts/major-mono-display.woff2') format('woff2'); font-display: swap; }
-  /* Michroma (SIL OFL 1.1, fonts/LICENSE-Michroma.txt): the name. */
-  @font-face { font-family: 'Michroma'; src: url('/kit/v0.5.0/fonts/michroma.woff2') format('woff2'); font-display: swap; }
-  /* Geist Mono (SIL OFL 1.1, fonts/LICENSE-GeistMono.txt): the small labels around it. */
-  @font-face { font-family: 'Geist Mono'; src: url('/kit/v0.5.0/fonts/geist-mono.woff2') format('woff2'); font-weight: 500; font-display: swap; }
   :root {
     --fg: #e6e6e6; --dim: #8a8a8a; --strong: #fff; --line: rgba(255, 255, 255, 0.16);
-    --cyan: #2de2e6; --magenta: #ff3d9a; --orrery: #e8264f;
+    --cyan: var(--atem-cyan); --magenta: var(--atem-magenta); --orrery: var(--atem-orrery);
     --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
     --sans: 'Inter', system-ui, sans-serif;
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -191,7 +185,7 @@
 <main>
     <div class="rows">
       <p class="label">Our products</p>
-      <section class="item ns" data-live data-tint="#2de2e6" style="--tone:var(--cyan)">
+      <section class="item ns" data-live style="--tone:var(--cyan)">
         <a class="head" href="/north-star/">
           <span class="title">North Star</span><svg class="go" viewBox="0 0 32 24" aria-hidden="true"><path d="M1 12h29M20 2l10 10-10 10"/></svg>
         </a>
@@ -199,14 +193,14 @@
           <p>One workspace for your idea: its canvas, tasks and conversations, and an agent that knows all of it.</p>
         </div></div></div>
       </section>
-      <section class="item g" data-soon data-tint="#e8264f" style="--tone:var(--orrery)">
+      <section class="item g" data-soon style="--tone:var(--orrery)">
         <button class="head" type="button" aria-expanded="false">
           <span class="title">Orrery</span><span class="state"><span class="lamp"></span>coming soon</span>
         </button>
         <div class="more"><div><div class="inner">
           <p>The context layer for AI.</p>
           <div class="formwrap">
-            <form data-waitlist novalidate>
+            <form data-waitlist novalidate onsubmit="event.preventDefault()">
               <input class="well" type="email" name="email" placeholder="you@example.com" autocomplete="email" aria-label="Your email">
               <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
               <button class="button" type="submit" style="--accent:var(--orrery)">join the waitlist</button>
@@ -219,7 +213,7 @@
   </main>
 </div>
 <script type="module">
-  import { backdrop as atemBackdrop } from '/kit/v0.5.0/src/backdrop.js';
+  import { backdrop as atemBackdrop } from '/kit/v0.5.1/src/backdrop.js';
   const field = atemBackdrop(document.querySelector('canvas.field'));
 
   // Every first letter has its own side space. Draw the first letters on a canvas and find where their ink really starts:
@@ -307,7 +301,8 @@
       if (head) head.setAttribute('aria-expanded', on);
     }
     name.set(item);
-    field.setTint(item ? item.dataset.tint : null, item ? 0.82 : 0);
+    // The row's own colour (--tone: the kit's tokens), as the field leans to it.
+    field.setTint(item ? getComputedStyle(item).getPropertyValue('--tone').trim() : null, item ? 0.82 : 0);
   };
   for (const it of items) {
     it.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(it); });
