@@ -1,0 +1,122 @@
+# @atem-lab/kit
+
+ATEM's shared pieces, one source for atem-lab.com and every app.
+
+| File | What |
+|---|---|
+| `src/field.js` | **The field**: ATEM's flowing pattern as one GLSL source (`flow(p)`: at each point and moment a colour and how much ink), its colours, WebGL helpers. The *what*, not how it's drawn. |
+| `src/backdrop.js` | **The backdrop**: the field printed as ASCII glyphs (` .·:-=+*#%@`). Dark or light, colours, density and the rest adjustable, all with defaults. |
+| `src/agent.js` | **The agent**: a turning sphere of ASCII dots with two eyes. `drawAgent` draws one frame from a state; `agent` lives by itself. Dark or light. |
+| `src/mark.js` | **The mark**: the cursor icon (solid or colour), the name (`atem/North Star▮`), the link preview, the favicon SVG. |
+| `src/tokens.js` · `src/tokens.css` | Colours, easings, the products (name, label, slug, colour, shades), the blink. |
+| `src/name.css` | The name in HTML and CSS, with its blinking cursor. |
+| `src/fonts.css` · `fonts/` | Michroma, JetBrains Mono, Inter, Geist Mono, Major Mono Display. |
+| `scripts/icons.mjs` | `npm run icons [out]`: every product's favicons, touch and app icons and link preview, drawn by `mark.js`. |
+| `scripts/check.mjs` | `npm run check`: the kit checks itself in headless Chrome (below). |
+| `demo.html` | `npm run demo`: every backdrop option live with its code, the agent's moods, every mark. |
+
+Plain ES modules and CSS with TypeScript declarations, no build and no dependencies: they run as they are in a
+browser and in a bundler.
+
+## The backdrop
+
+```js
+import { backdrop } from '@atem-lab/kit/backdrop.js';
+
+backdrop(canvas);                                    // the defaults: dark, the full ribbon of colours
+const b = backdrop(canvas, { theme: 'light' });      // ink printed on paper
+b.set({ density: 1.4, colors: ['#2de2e6', '#3d7bff'], speed: 0.5 });
+b.setTint('#e8264f', 0.82);                          // lean toward a colour, eased; setTint(null, 0) lets go
+b.setDim(0.5);                                       // how much shows, eased
+b.frame(31);                                         // draw one frame at 31 s (with `paused: true`, nothing else)
+b.stop();
+```
+
+| Option | | Default |
+|---|---|---|
+| `theme` | `'dark'`: glyphs lit on black; `'light'`: ink printed on paper | `'dark'` |
+| `background` | the page under it | dark `#000000`, light `#f3f3f3` |
+| `colors` | the ribbon the field's hue runs along, any number of colours (a loop) | cyan, blue, magenta, yellow |
+| `density` | how much of the screen the forms cover, 0.5 sparse … 2 dense | 1 |
+| `ink` | how heavy the glyphs print | dark 1.4, light 1.55 |
+| `gain` · `saturation` | glyph brightness · 0 grey … 1 full colour | 1.4 · 1 |
+| `speed` · `scale` | how fast it flows (0 still) · how big the forms are | 1 · 1 |
+| `cell` | device px per glyph cell | 9 |
+| `calm` | the share of the top that fades out, so words above stay clear | 0.14 |
+| `dim` | how much shows, 0 … 1 | 1 |
+| `ramp` · `font` · `weight` | the glyphs, their face and weight | ` .·:-=+*#%@` · JetBrains Mono · dark 500, light 700 |
+| `fps` · `clock` · `paused` | steps per second · a function giving seconds, to drive it from outside · draw only on `frame()` | 30 · its own · false |
+
+The field (`field.js`) is apart from the backdrop because it is drawn in more than one way: as glyphs here, as a
+colour wash inside the colour cursor (`mark.js`), and by North Star's own three.js pass, which includes `FIELD_GLSL`.
+
+## The agent
+
+```js
+import { agent, drawAgent } from '@atem-lab/kit/agent.js';
+
+const a = agent(canvas, { theme: 'dark' });          // turns, blinks, glances around
+a.set({ mood: 'thinking' });                         // 'idle' | 'thinking' | 'talking' | 'glad'
+drawAgent(ctx, 620, t, { think: 1, look: [-0.1, 0], theme: 'light' });   // one frame, everything from the state
+```
+
+## The mark
+
+A terminal block cursor, one cell: 1 wide, 2 tall. Every product has two:
+
+- **solid**: the cursor in the product's colour, blinking (on 55 % of 1.1 s). ATEM white `#ffffff`, North Star cyan `#2de2e6`, Orrery red `#e8264f`.
+- **colour**: the cursor filled with the field's colours, **never blinking**: all of them for ATEM, shades of blue for North Star, shades of red for Orrery. It flows on screens; `still: true` is one frozen frame for print, files and link previews.
+
+The favicon is the solid one, still, on its 16-px grid (the cursor 6 × 12 at x 5, y 2), so it stays sharp at 16, 32 and 48 px.
+
+## Rules
+
+- One colour per product, the one in `tokens.js`.
+- The colour cursor never blinks: the field is its motion.
+- Defaults work alone: `backdrop(canvas)` and `agent(canvas)` need nothing else.
+- Fonts load from the same origin as the page: no third party sees a visit.
+
+## Using it
+
+**An app with a bundler** (North Star): a tagged version from GitHub.
+
+```sh
+npm install github:atem-lab/kit#v0.3.1
+```
+
+**A static site** (atem-lab.com): a copy of a tagged version in a folder of its own, served from the site itself.
+
+```sh
+scripts/kit.sh v0.3.1        # in the site's repo: fetches the tag into /kit/v0.3.1/
+```
+
+```html
+<link rel="stylesheet" href="/kit/v0.3.1/src/fonts.css">
+<script type="module">
+  import { backdrop } from '/kit/v0.3.1/src/backdrop.js';
+  backdrop(document.querySelector('canvas.field'));
+</script>
+```
+
+One folder per version: the modules import each other without a version, so a cached file of one version can never
+meet another version's.
+
+## Changing it
+
+1. Change it here; look at it with `npm run demo`, and run `npm run check`.
+2. Raise `version` in `package.json`, commit, and tag it: `git tag v0.4.0 && git push origin main v0.4.0`.
+   CI checks it again, and a tag gets a release with every product's icons (`icons.zip`).
+3. In each place that uses it, move to the new tag (`npm install github:atem-lab/kit#v0.4.0`, or `scripts/kit.sh v0.4.0`
+   and the pages' paths), and if the mark changed, copy in the new icons.
+
+## Checks
+
+`npm run check` (and CI, on every push): every module loads in a browser; what each exports is what its `.d.ts`
+declares; the backdrop draws in both themes and with options of its own, and density does what it says; the agent
+draws in both themes; every product's favicon is right to the pixel; a still colour cursor holds still. The pictures
+go to `dist/check/` (CI keeps them as an artifact).
+
+## Licence
+
+All rights reserved: see [LICENSE](LICENSE). The code is public to be read, not to be used. The fonts keep their own
+licences (SIL Open Font License 1.1).

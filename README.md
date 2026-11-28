@@ -3,3 +3,5 @@
 The site at https://atem-lab.com (GitHub Pages, the org's site). `north-star/` is North Star's product page (one page, hand-written: the pieces are drawn after the app and move with the scroll). The app itself is `atem-lab/north-star`, at https://north-star.atem-lab.com/; `404.html` sends its old links under `/north-star/` on. `logos/` shows every logo.
 
 `kit/<tag>/` is a copy of [atem-lab/kit](https://github.com/atem-lab/kit) at that tag: the ASCII backdrop, the mark, the name's CSS, tokens and fonts. Don't edit it here. To move to a new version: change the kit and tag it, run `scripts/kit.sh <tag>`, point the pages at `/kit/<tag>/` (a find-and-replace of the old tag), and delete the old folder. Each version has its own folder so a browser's cache can never mix two versions' files. Icons and link previews come from the kit's `npm run icons`.
+
+All rights reserved: see [LICENSE](LICENSE).
