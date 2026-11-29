@@ -18,13 +18,14 @@
 <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/kit/v0.5.1/src/fonts.css">
-<link rel="stylesheet" href="/kit/v0.5.1/src/tokens.css">
-<link rel="modulepreload" href="/kit/v0.5.1/src/backdrop.js"><link rel="modulepreload" href="/kit/v0.5.1/src/field.js">
-<link rel="preload" href="/kit/v0.5.1/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.5.1/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.5.1/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.5.1/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="/kit/v0.5.2/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.5.2/src/tokens.css">
+<link rel="modulepreload" href="/kit/v0.5.2/src/backdrop.js"><link rel="modulepreload" href="/kit/v0.5.2/src/field.js">
+<link rel="preload" href="/kit/v0.5.2/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.5.2/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.5.2/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.5.2/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   :root {
     --fg: #e6e6e6; --dim: #8a8a8a; --strong: #fff; --line: rgba(255, 255, 255, 0.16);
@@ -165,6 +166,10 @@
 
   /* Nothing to point with: a tap goes straight to the product, so its line is there already. */
   @media (hover: none) { .ns .more { grid-template-rows: 1fr; } }
+  /* Without JavaScript nothing opens a row: both stand open, Orrery in focus; the waitlist needs JavaScript to send. */
+  html:not(.js) .more { grid-template-rows: 1fr; }
+  html:not(.js) .g .title { filter: none; opacity: 1; }
+  html:not(.js) .formwrap { display: none; }
   @media (max-width: 360px) { h1 { font-size: 20px; } }
   @media (max-width: 760px) {
     header { gap: 8px; }
@@ -200,7 +205,7 @@
         <div class="more"><div><div class="inner">
           <p>The context layer for AI.</p>
           <div class="formwrap">
-            <form data-waitlist novalidate onsubmit="event.preventDefault()">
+            <form data-waitlist method="post" novalidate onsubmit="event.preventDefault()">
               <input class="well" type="email" name="email" placeholder="you@example.com" autocomplete="email" aria-label="Your email">
               <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
               <button class="button" type="submit" style="--accent:var(--orrery)">join the waitlist</button>
@@ -212,10 +217,8 @@
     </div>
   </main>
 </div>
+<!-- The page itself imports nothing: if the kit can't load, only the backdrop is missing. -->
 <script type="module">
-  import { backdrop as atemBackdrop } from '/kit/v0.5.1/src/backdrop.js';
-  const field = atemBackdrop(document.querySelector('canvas.field'));
-
   // Every first letter has its own side space. Draw the first letters on a canvas and find where their ink really starts:
   // each row's text then starts its ink on ATEM's ink edge, and its name is pulled left to the same edge.
   const inkLeft = (font, ch) => {
@@ -240,7 +243,8 @@
     }
   };
   // The name is typed later, so its face isn't asked for yet: ask.
-  Promise.all([document.fonts.load(fontOf(document.querySelector('.lab')), 'a'), document.fonts.ready]).then(align);
+  // A face that can't load (blocked, offline) aligns with the fallback.
+  Promise.all([document.fonts.load(fontOf(document.querySelector('.lab')), 'a'), document.fonts.ready]).catch(() => {}).then(align);
 
   addEventListener('resize', align);
 
@@ -301,8 +305,8 @@
       if (head) head.setAttribute('aria-expanded', on);
     }
     name.set(item);
-    // The row's own colour (--tone: the kit's tokens), as the field leans to it.
-    field.setTint(item ? getComputedStyle(item).getPropertyValue('--tone').trim() : null, item ? 0.82 : 0);
+    // The row's own colour (--tone: the kit's tokens), for the field to lean to (the backdrop's script below).
+    dispatchEvent(new CustomEvent('atem:tone', { detail: item ? getComputedStyle(item).getPropertyValue('--tone').trim() : null }));
   };
   for (const it of items) {
     it.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(it); });
@@ -356,13 +360,23 @@
         form.reset();
         say("Check your inbox and confirm: we sent you a link.", 'ok');
       } catch (err) {
-        say(err.message === 'Failed to fetch' ? "Couldn't reach us. Try again." : err.message, 'error');
+        // A request that never got an answer is a TypeError in every browser (its message differs in each).
+        say(err instanceof TypeError ? "Couldn't reach us. Try again." : err.message, 'error');
       } finally {
         button.disabled = false;
       }
     });
     form.email.addEventListener('input', () => { if (note.dataset.state === 'error') { note.innerHTML = first; note.dataset.state = ''; } });
   })();
+</script>
+<script type="module">
+  import { backdrop as atemBackdrop } from '/kit/v0.5.2/src/backdrop.js';
+  const field = atemBackdrop(document.querySelector('canvas.field'));
+  // The open row's colour, eased: 0.82 of the way to it.
+  const tone = (color) => field.setTint(color || null, color ? 0.82 : 0);
+  addEventListener('atem:tone', (e) => tone(e.detail));
+  const open = document.querySelector('.item.open');
+  if (open) tone(getComputedStyle(open).getPropertyValue('--tone').trim());
 </script>
 </body>
 </html>

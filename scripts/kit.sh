@@ -22,7 +22,15 @@ src="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
 if [ -z "$src" ] || [ ! -d "$src/src" ] || [ ! -d "$src/fonts" ] || [ ! -f "$src/README.md" ]; then
   echo "kit.sh: the download of $tag has no src/, fonts/ or README.md; nothing changed" >&2; exit 1
 fi
-rm -rf "$here/kit/$tag"
-mkdir -p "$here/kit/$tag"
-cp -R "$src/src" "$src/fonts" "$src/README.md" "$here/kit/$tag/"
+# Copied next to its place first, then swapped in: a copy that fails half way never replaces a whole one.
+mkdir -p "$here/kit"
+new="$here/kit/.$tag.new"; old="$here/kit/.$tag.old"
+rm -rf "$new" "$old"
+mkdir "$new"
+trap 'rm -rf "$tmp" "$new"' EXIT
+cp -R "$src/src" "$src/fonts" "$src/README.md" "$new/"
+if [ -f "$src/LICENSE" ]; then cp "$src/LICENSE" "$new/"; fi   # the README links to it
+if [ -e "$here/kit/$tag" ]; then mv "$here/kit/$tag" "$old"; fi
+mv "$new" "$here/kit/$tag"
+rm -rf "$old"
 echo "kit $tag in $here/kit/$tag"

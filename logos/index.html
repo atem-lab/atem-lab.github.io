@@ -10,9 +10,9 @@
 <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/kit/v0.5.1/src/fonts.css">
-<link rel="stylesheet" href="/kit/v0.5.1/src/name.css">
-<link rel="modulepreload" href="/kit/v0.5.1/src/mark.js"><link rel="modulepreload" href="/kit/v0.5.1/src/field.js"><link rel="modulepreload" href="/kit/v0.5.1/src/tokens.js">
+<link rel="stylesheet" href="/kit/v0.5.2/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.5.2/src/name.css">
+<link rel="modulepreload" href="/kit/v0.5.2/src/mark.js"><link rel="modulepreload" href="/kit/v0.5.2/src/field.js"><link rel="modulepreload" href="/kit/v0.5.2/src/tokens.js">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #000; color: #fff; }
@@ -48,7 +48,7 @@
   </div>
 </main>
 <script type="module">
-import * as M from '/kit/v0.5.1/src/mark.js';
+import * as M from '/kit/v0.5.2/src/mark.js';
 {
   const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
   const els = [...document.querySelectorAll('canvas[data-k]')].map((el) => ({ el, ctx: el.getContext('2d'), d: el.dataset, key: '' }));
@@ -58,21 +58,21 @@ import * as M from '/kit/v0.5.1/src/mark.js';
       const m = +d.m, w = Math.ceil(M.wordWidth(o.ctx, { m, product: d.p }) + 0.1 * m), h = Math.ceil(1.3 * m);
       o.el.width = Math.round(w * dpr); o.el.height = Math.round(h * dpr); o.el.style.width = w + 'px'; o.el.style.height = h + 'px';
     } else {
-      // favicons at the size a tab shows them, drawn on their own 16-px grid
       const s = +d.s;
       o.el.width = o.el.height = Math.round(s * dpr); o.el.style.width = o.el.style.height = s + 'px';
     }
   }
   function draw(o, t) {
-    const d = o.d, colour = d.v === 'colour', still = !!d.still;
-    const on = colour ? true : (d.k === 'fav' ? true : M.blinkOn(t));
-    const key = on + '|' + (colour && !still ? M.tick() : 0);
+    // The colour cursor flows and never blinks; the solid one blinks.
+    const d = o.d, colour = d.v === 'colour';
+    const on = colour || M.blinkOn(t);
+    const key = on + '|' + (colour ? M.tick() : 0);
     if (key === o.key) return; o.key = key;
     if (d.k === 'word') {
       o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.ctx.clearRect(0, 0, o.el.width, o.el.height);
-      M.word(o.ctx, { m: +d.m, x: 0, base: +d.m, product: d.p, variant: colour ? 'colour' : 'solid', still, on });
+      M.word(o.ctx, { m: +d.m, x: 0, base: +d.m, product: d.p, variant: colour ? 'colour' : 'solid', on });
     } else {
-      M.icon(o.ctx, o.el.width, { product: d.p, variant: colour ? 'colour' : 'solid', still, mode: d.k === 'fav' ? 'fav' : 'bleed', on });
+      M.icon(o.ctx, o.el.width, { product: d.p, variant: colour ? 'colour' : 'solid', mode: 'bleed', on });
     }
   }
   function loop(t) { M.step(); for (const o of els) draw(o, t); requestAnimationFrame(loop); }

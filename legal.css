@@ -1,9 +1,10 @@
 /* Impressum, privacy, terms, contact, the waitlist's confirmation and the 404: the home page's faces and colours. The
    title large at the left (it stays while the text scrolls), what there is to read or fill in at the right. */
-/* The faces come from the kit's fonts.css, which every page loads before this. */
+/* The faces and colours come from the kit's fonts.css and tokens.css, which every page loads before this. */
 :root {
   color-scheme: dark;
-  --fg: #e6e6e6; --dim: #8a8a8a; --strong: #fff; --line: rgba(255, 255, 255, 0.16); --magenta: #ff3d9a; --cyan: #2de2e6; --green: #3dff8a;
+  --fg: var(--atem-fg); --dim: var(--atem-dim); --strong: var(--atem-white); --line: var(--atem-line);
+  --magenta: var(--atem-magenta); --cyan: var(--atem-cyan); --green: var(--atem-green);
   --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
   --sans: 'Inter', system-ui, sans-serif;
 }
