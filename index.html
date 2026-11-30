@@ -172,10 +172,11 @@
   .legal a { color: inherit; text-decoration: none; }
   .note a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 3px; }
   .note a:hover, .legal a:hover { color: var(--strong); }
-  /* The two languages, at the end of the links: a small pill, the page's own language filled. */
-  .lang { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; line-height: 1; }
-  .lang a { padding: 5px 9px; border-radius: 999px; transition: color 200ms, background-color 200ms; }
-  .legal .lang a[aria-current] { background: var(--strong); color: #000; }
+  /* The two languages, at the end of the links: a small white pill, as the buttons are, the page's own language black. */
+  .lang { display: inline-flex; padding: 3px; border-radius: 999px; background: #fff; font-size: 11px; line-height: 1; }
+  .legal .lang a { padding: 5px 9px; border-radius: 999px; color: rgba(0, 0, 0, 0.5); transition: color 200ms, background-color 200ms; }
+  .legal .lang a:hover { color: #000; }
+  .legal .lang a[aria-current] { background: #000; color: #fff; }
   /* The legal pages, quiet at the top right, across from the name. */
   .legal { display: flex; align-items: center; gap: 16px; font: 500 12px/1 'Geist Mono', var(--mono); letter-spacing: 0.06em; color: var(--dim); }
 
