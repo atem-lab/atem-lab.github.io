@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATEM</title>
-<meta name="description" content="ATEM: North Star, and Orrery, the context layer for AI.">
+<title>ATEM · North Star and Orrery</title>
+<meta name="description" content="ATEM: North Star, one workspace for your idea, and Orrery, the context layer for AI.">
+<link rel="canonical" href="https://atem-lab.com/">
+<link rel="alternate" hreflang="en" href="https://atem-lab.com/"><link rel="alternate" hreflang="de" href="https://atem-lab.com/de/"><link rel="alternate" hreflang="x-default" href="https://atem-lab.com/">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="ATEM">
 <meta property="og:description" content="North Star, and Orrery, the context layer for AI.">
 <meta property="og:url" content="https://atem-lab.com/">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://atem-lab.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -18,6 +21,13 @@
 <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
 <link rel="manifest" href="/site.webmanifest?v=4">
+<script type="application/ld+json">
+{ "@context": "https://schema.org", "@graph": [
+  { "@type": "Organization", "@id": "https://atem-lab.com/#org", "name": "ATEM", "url": "https://atem-lab.com/", "logo": "https://atem-lab.com/icon-512.png" },
+  { "@type": "WebSite", "@id": "https://atem-lab.com/#site", "url": "https://atem-lab.com/", "name": "ATEM", "inLanguage": "en",
+    "description": "North Star, one workspace for your idea, and Orrery, the context layer for AI.", "publisher": { "@id": "https://atem-lab.com/#org" } }
+] }
+</script>
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="/kit/v0.5.3/src/fonts.css">
 <link rel="stylesheet" href="/kit/v0.5.3/src/tokens.css">
@@ -31,7 +41,7 @@
     --fg: #e6e6e6; --dim: #8a8a8a; --strong: #fff; --line: rgba(255, 255, 255, 0.16);
     --cyan: var(--atem-cyan); --magenta: var(--atem-magenta); --orrery: var(--atem-orrery);
     --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-    --sans: 'Inter', system-ui, sans-serif;
+    --sans: 'Inter', 'Inter Fallback', system-ui, sans-serif;
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-move: cubic-bezier(0.33, 1, 0.68, 1);
   }
@@ -186,7 +196,7 @@
 <body>
 <canvas class="field" aria-hidden="true"></canvas>
 <div class="page">
-  <header><h1 aria-label="ATEM"><span class="lab" aria-hidden="true">atem</span><span class="slash" aria-hidden="true"></span><span class="of" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></h1><script>document.querySelector('.lab').textContent = ''</script><nav class="legal" aria-label="Legal"><a href="/impressum">Impressum</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav></header>
+  <header><h1 aria-label="ATEM"><span class="lab" aria-hidden="true">atem</span><span class="slash" aria-hidden="true"></span><span class="of" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></h1><script>document.querySelector('.lab').textContent = ''</script><nav class="legal" aria-label="Legal"><a href="/impressum">Impressum</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="/de/" hreflang="de" lang="de" aria-label="Deutsch">DE</a></nav></header>
 <main>
     <div class="rows">
       <p class="label">Our products</p>
@@ -337,6 +347,7 @@
   // Firestore. Local tries can point it elsewhere: 127.0.0.1/?endpoint=<url>.
   (() => {
     const local = location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('endpoint');
+    const LANG = 'en';
     const ENDPOINT = local || 'https://europe-west1-north-star-db.cloudfunctions.net/joinWaitlist';
     const form = document.querySelector('[data-waitlist]');
     const note = document.querySelector('[data-note]');
@@ -353,10 +364,11 @@
         const res = await fetch(ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, product: 'orrery', website: form.website.value }),
+          body: JSON.stringify({ email, product: 'orrery', website: form.website.value, lang: LANG }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+        // The function answers in English: another language's page says its own sentence.
+        if (!res.ok) throw new Error((LANG === 'en' && data.error) || 'Something went wrong. Try again.');
         form.reset();
         say("Check your inbox and confirm: we sent you a link.", 'ok');
       } catch (err) {
