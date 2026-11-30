@@ -33,9 +33,12 @@
 <link rel="stylesheet" href="/kit/v0.5.5/src/fonts.css">
 <link rel="stylesheet" href="/kit/v0.5.5/src/tokens.css">
 <script>
-  // The page comes in once its faces are there (asked for after fonts.css, which names them), or after 0.8 s without them.
-  (function () { var go = function () { document.documentElement.classList.add('in'); }; setTimeout(go, 800);
-    if (document.fonts) Promise.all(["400 1em Michroma", "400 1em 'JetBrains Mono'", "400 1em Inter", "500 1em 'Geist Mono'"].map(function (f) { return document.fonts.load(f); })).then(go, go); })();
+  // The words come in once their faces are there (asked for after fonts.css, which names them) and the field has had
+  // its first beat (0.4 s); after 1.2 s without the faces they come anyway.
+  (function () { var go = function () { document.documentElement.classList.add('in'); }; setTimeout(go, 1200);
+    var beat = new Promise(function (r) { setTimeout(r, 400); });
+    if (document.fonts) Promise.all(["400 1em Michroma", "400 1em 'JetBrains Mono'", "400 1em Inter", "500 1em 'Geist Mono'"].map(function (f) { return document.fonts.load(f); }).concat(beat)).then(go, function () { beat.then(go); });
+    else beat.then(go); })();
 </script>
 <link rel="modulepreload" href="/kit/v0.5.5/src/backdrop.js"><link rel="modulepreload" href="/kit/v0.5.5/src/field.js">
 <link rel="preload" href="/kit/v0.5.5/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
@@ -54,10 +57,16 @@
   html, body { margin: 0; min-height: 100%; background: #000; color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
   body { overflow-x: hidden; }
   canvas.field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-  /* Opening: the field is there at once, the words come in over it when their faces have arrived (the script in the
-     head), so no word is seen changing face. Without JavaScript they are simply there. */
-  html.js .page { opacity: 0; }
-  html.js.in .page { opacity: 1; transition: opacity 450ms var(--ease-move); }
+  /* Opening, in two beats: the field of glyphs comes up first, then the words rise in over it one after another (the
+     name and the links, the label, each row), once their faces have arrived (the script in the head), so no word is
+     seen changing face. Without JavaScript the words are simply there. */
+  canvas.field { animation: field-in 900ms var(--ease-move) both; }
+  @keyframes field-in { from { opacity: 0; } }
+  html.js :is(header, .label, .item) { opacity: 0; transform: translateY(14px); }
+  html.js.in :is(header, .label, .item) { opacity: 1; transform: none; transition: opacity 600ms var(--ease-move), transform 700ms var(--ease); }
+  html.js.in .label { transition-delay: 90ms; }
+  html.js.in .item { transition-delay: 170ms; }
+  html.js.in .item + .item { transition-delay: 260ms; }
 
   /* A lab's index: the products are the page, in rows as big as a title. Pointing at one turns the whole field to its
      colour (North Star cyan, Orrery red) and opens its row. */

@@ -136,7 +136,7 @@ WORDS = {
     'Factory, 3rd floor': 'Factory, 3. Stock', 'f3 open': 'f3 offen', 'nobody covers it': 'niemand deckt das ab',
     '12 people, 3 offices': '12 Leute, 3 Büros', 'survey': 'Umfrage', '€14 or more': '14 € oder mehr',
     'contradicts': 'widerspricht',
-    'three weeks, €3,000. what kills this first?': 'drei Wochen, 3.000 €. woran scheitert das zuerst?',
+    'three weeks, €3,000. what kills this first?': 'drei Wochen, 3.000 €. was kippt das zuerst?',
     'document · d1': 'Dokument · d1',
     '7 of 12: “I won’t walk”': '7 von 12: „Ich laufe nicht“',
     'thread · tuesday': 'Thread · Dienstag',

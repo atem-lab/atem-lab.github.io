@@ -83,12 +83,10 @@ NORTH_STAR = [
     ('"description": "One workspace for your idea: its canvas, tasks and conversations, and an agent that knows all of it."',
      '"description": "Ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein Agent, der alles davon kennt."', 1),
     ('</span>scroll</div>', '</span>scrollen</div>', 1),
-    ('</style></head>', '.cap .c{max-width:min(67vw,980px)}.end .cta{display:flex;flex-direction:column;align-items:flex-end;gap:12px}.end .lang{font:400 12px/1.4 var(--mono);color:#8a8a8a}@media(max-width:820px){.end .cta{align-items:flex-start}}</style></head>', 1),
-    ('<a class="button" href="https://north-star.atem-lab.com/">Open North Star</a></div><footer>',
-     '<span class="cta"><a class="button" href="https://north-star.atem-lab.com/">North Star öffnen</a><small class="lang">Die App ist derzeit auf Englisch.</small></span></div><footer>', 1),
-    # At the top the name stands right beside the button: one word is enough, and it fits a phone.
-    ('>Open North Star</a><span class="lang"', '>Öffnen</a><span class="lang"', 1),
-    ('>Open North Star</a>', '>North Star öffnen</a>', 1),
+    ('</style></head>', '.cap .c{max-width:min(67vw,980px)}.mast .button .sm{display:none}@media(max-width:520px){.mast .button .lg{display:none}.mast .button .sm{display:inline}}</style></head>', 1),
+    # At the top, on a phone, the name stands right beside the button and "North Star öffnen" does not fit: there it says "Öffnen".
+    ('>Open North Star</a><span class="lang"', '><span class="lg">North Star öffnen</span><span class="sm">Öffnen</span></a><span class="lang"', 1),
+    ('>Open North Star</a>', '>North Star öffnen</a>', 2),
     ('<p>One workspace for your idea: its canvas, tasks and conversations, and an agent that knows all of it.</p>',
      '<p>Ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein Agent, der alles davon kennt.</p>', 1),
     ('<h2>Somebody has a problem</h2><p>That is where an idea starts, not with the idea. Put the person and what bothers them on a card each, in one plain sentence.</p>',
