@@ -2,8 +2,11 @@
 # Copies a tagged version of github.com/atem-lab/kit into /kit/<tag>/, so the site serves its fonts and scripts from its
 # own origin (no third party sees a visit). Each version has its own folder: the kit's files import each other without
 # a version, so a browser can never mix one version's backdrop.js with another's field.js from its cache.
+# It also brings the tag's icons (its release's icons.zip, drawn by the kit's CI): every icon the site already serves
+# becomes the tag's, and one that changed gets a new ?v= wherever a page or the manifest asks for it.
 # Usage: scripts/kit.sh v0.5.1   (then point the pages at /kit/<tag>/, and drop the old folder)
-# Nothing is touched until the whole tag has arrived: a failed download or a tag that isn't one changes nothing.
+# Nothing is touched until the whole tag and its icons have arrived: a failed download or a tag that isn't one changes
+# nothing.
 set -eu
 tag="${1:?usage: scripts/kit.sh <tag>, e.g. v0.5.1}"
 case "$tag" in
@@ -22,6 +25,13 @@ src="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
 if [ -z "$src" ] || [ ! -d "$src/src" ] || [ ! -d "$src/fonts" ] || [ ! -f "$src/README.md" ]; then
   echo "kit.sh: the download of $tag has no src/, fonts/ or README.md; nothing changed" >&2; exit 1
 fi
+if ! curl -fsSL -o "$tmp/icons.zip" "https://github.com/atem-lab/kit/releases/download/$tag/icons.zip"; then
+  echo "kit.sh: $tag has no release with icons.zip (its CI may still be running); nothing changed" >&2; exit 1
+fi
+mkdir "$tmp/zip"
+unzip -q "$tmp/icons.zip" -d "$tmp/zip"
+icons="$tmp/zip/icons"
+if [ ! -d "$icons" ]; then echo "kit.sh: $tag's icons.zip has no icons/; nothing changed" >&2; exit 1; fi
 # Copied next to its place first, then swapped in: a copy that fails half way never replaces a whole one.
 mkdir -p "$here/kit"
 new="$here/kit/.$tag.new"; old="$here/kit/.$tag.old"
@@ -38,3 +48,19 @@ if ! mv "$new" "$here/kit/$tag"; then
 fi
 rm -rf "$old"
 echo "kit $tag in $here/kit/$tag"
+
+# The icons: only those the site serves already (same path), so the site decides which it has.
+changed=""
+for f in $(cd "$icons" && find . -type f | sed 's#^\./##' | sort); do
+  if [ ! -f "$here/$f" ] || cmp -s "$icons/$f" "$here/$f"; then continue; fi
+  cp "$icons/$f" "$here/$f"
+  changed="$changed $f"
+done
+if [ -z "$changed" ]; then echo "icons: the same as $tag's"; exit 0; fi
+# A changed icon's ?v= goes up by one where it is asked for ("/north-star/favicon.ico?v=3" → "?v=4"), so browsers
+# fetch it again; one asked for without ?v= (og.png) is left as it is.
+pages="$(find "$here" \( -path "$here/kit" -o -path "$here/.git" -o -path "$here/node_modules" \) -prune -o \( -name '*.html' -o -name '*.webmanifest' \) -type f -print)"
+for f in $changed; do
+  for page in $pages; do F="/$f" perl -pi -e 's{(?<=")\Q$ENV{F}\E\?v=(\d+)}{"$ENV{F}?v=" . ($1 + 1)}ge' "$page"; done
+done
+echo "icons from $tag:$changed"
