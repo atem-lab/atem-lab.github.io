@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATEM · North Star und Orrery</title>
 <meta name="description" content="ATEM: North Star, ein Arbeitsbereich für deine Idee, und Orrery, die Kontextschicht für KI.">
+<script>(function(){try{var w=localStorage.getItem('lang')||(/^de/i.test(navigator.language||'')?'de':'en'),r=document.referrer,i=r&&new URL(r).origin===location.origin;if(!/^\/de(\/|$)/.test(location.pathname)&&w==='de'&&!i)location.replace('/de'+location.pathname+location.search+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lang a');if(a)try{localStorage.setItem('lang',a.lang)}catch(e){}})})()</script>
 <link rel="canonical" href="https://atem-lab.com/de/">
 <link rel="alternate" hreflang="en" href="https://atem-lab.com/"><link rel="alternate" hreflang="de" href="https://atem-lab.com/de/"><link rel="alternate" hreflang="x-default" href="https://atem-lab.com/">
 <meta name="theme-color" content="#000000">
@@ -31,6 +32,11 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="/kit/v0.5.4/src/fonts.css">
 <link rel="stylesheet" href="/kit/v0.5.4/src/tokens.css">
+<script>
+  // The page comes in once its faces are there (asked for after fonts.css, which names them), or after 0.8 s without them.
+  (function () { var go = function () { document.documentElement.classList.add('in'); }; setTimeout(go, 800);
+    if (document.fonts) Promise.all(["400 1em Michroma", "400 1em 'JetBrains Mono'", "400 1em Inter", "500 1em 'Geist Mono'"].map(function (f) { return document.fonts.load(f); })).then(go, go); })();
+</script>
 <link rel="modulepreload" href="/kit/v0.5.4/src/backdrop.js"><link rel="modulepreload" href="/kit/v0.5.4/src/field.js">
 <link rel="preload" href="/kit/v0.5.4/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/kit/v0.5.4/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
@@ -48,6 +54,10 @@
   html, body { margin: 0; min-height: 100%; background: #000; color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
   body { overflow-x: hidden; }
   canvas.field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  /* Opening: the field is there at once, the words come in over it when their faces have arrived (the script in the
+     head), so no word is seen changing face. Without JavaScript they are simply there. */
+  html.js .page { opacity: 0; }
+  html.js.in .page { opacity: 1; transition: opacity 450ms var(--ease-move); }
 
   /* A lab's index: the products are the page, in rows as big as a title. Pointing at one turns the whole field to its
      colour (North Star cyan, Orrery red) and opens its row. */
@@ -153,8 +163,12 @@
   .legal a { color: inherit; text-decoration: none; }
   .note a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 3px; }
   .note a:hover, .legal a:hover { color: var(--strong); }
+  /* The two languages, at the end of the links: a small pill, the page's own language filled. */
+  .lang { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; line-height: 1; }
+  .lang a { padding: 5px 9px; border-radius: 999px; transition: color 200ms, background-color 200ms; }
+  .legal .lang a[aria-current] { background: var(--strong); color: #000; }
   /* The legal pages, quiet at the top right, across from the name. */
-  .legal { display: flex; gap: 16px; font: 500 12px/1 'Geist Mono', var(--mono); letter-spacing: 0.06em; color: var(--dim); }
+  .legal { display: flex; align-items: center; gap: 16px; font: 500 12px/1 'Geist Mono', var(--mono); letter-spacing: 0.06em; color: var(--dim); }
 
   /* Orrery: a thin mono for everything in its section (North Star keeps Inter, in its own only); its name in Major Mono
      Display, red, and out of focus until you come close, then sharp and bright. */
@@ -196,7 +210,7 @@
 <body>
 <canvas class="field" aria-hidden="true"></canvas>
 <div class="page">
-  <header><h1 aria-label="ATEM"><span class="lab" aria-hidden="true">atem</span><span class="slash" aria-hidden="true"></span><span class="of" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></h1><script>document.querySelector('.lab').textContent = ''</script><nav class="legal" aria-label="Rechtliches"><a href="/impressum">Impressum</a><a href="/privacy">Datenschutz</a><a href="/terms">Bedingungen</a><a href="/contact">Kontakt</a><a href="/" hreflang="en" lang="en" aria-label="English">EN</a></nav></header>
+  <header><h1 aria-label="ATEM"><span class="lab" aria-hidden="true">atem</span><span class="slash" aria-hidden="true"></span><span class="of" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></h1><script>document.querySelector('.lab').textContent = ''</script><nav class="legal" aria-label="Rechtliches"><a href="/de/impressum">Impressum</a><a href="/de/privacy">Datenschutz</a><a href="/de/terms">Bedingungen</a><a href="/de/contact">Kontakt</a><span class="lang" role="group" aria-label="Sprache"><a href="/" hreflang="en" lang="en">EN</a><a href="/de/" hreflang="de" lang="de" aria-current="true">DE</a></span></nav></header>
 <main>
     <div class="rows">
       <p class="label">Unsere Produkte</p>
@@ -220,7 +234,7 @@
               <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
               <button class="button" type="submit" style="--accent:var(--orrery)">auf die warteliste</button>
             </form>
-            <p class="note" data-note role="status">Nur, um dir zu sagen, wenn Orrery fertig ist. Wir schicken dir einen Link zum Bestätigen. <a href="/privacy">Datenschutz</a></p>
+            <p class="note" data-note role="status">Nur, um dir zu sagen, wenn Orrery fertig ist. Wir schicken dir einen Link zum Bestätigen. <a href="/de/privacy">Datenschutz</a></p>
           </div>
         </div></div></div>
       </section>
@@ -347,7 +361,6 @@
   // Firestore. Local tries can point it elsewhere: 127.0.0.1/?endpoint=<url>.
   (() => {
     const local = location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('endpoint');
-    const LANG = 'de';
     const ENDPOINT = local || 'https://europe-west1-north-star-db.cloudfunctions.net/joinWaitlist';
     const form = document.querySelector('[data-waitlist]');
     const note = document.querySelector('[data-note]');
@@ -364,11 +377,10 @@
         const res = await fetch(ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, product: 'orrery', website: form.website.value, lang: LANG }),
+          body: JSON.stringify({ email, product: 'orrery', website: form.website.value, lang: document.documentElement.lang }),
         });
         const data = await res.json().catch(() => ({}));
-        // The function answers in English: another language's page says its own sentence.
-        if (!res.ok) throw new Error((LANG === 'en' && data.error) || 'Etwas ist schiefgelaufen. Versuch es noch einmal.');
+        if (!res.ok) throw new Error(data.error || 'Etwas ist schiefgelaufen. Versuch es noch einmal.');
         form.reset();
         say('Schau in dein Postfach und bestätige: Wir haben dir einen Link geschickt.', 'ok');
       } catch (err) {
