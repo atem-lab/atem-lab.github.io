@@ -33,6 +33,13 @@ mkdir "$tmp/zip"
 unzip -q "$tmp/icons.zip" -d "$tmp/zip"
 icons="$tmp/zip/icons"
 if [ ! -d "$icons" ]; then echo "kit.sh: $tag's icons.zip has no icons/; nothing changed" >&2; exit 1; fi
+# The pages (and their CSS and scripts) outside kit/ and scripts/, one per line (a path may have spaces): each must be
+# readable and writable now, so nothing below stops half way on one.
+pages="$tmp/pages"
+find "$here" \( -path "$here/kit" -o -path "$here/.git" -o -path "$here/node_modules" -o -path "$here/scripts" \) -prune -o \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.webmanifest' \) -type f -print > "$pages"
+while IFS= read -r page; do
+  if [ ! -r "$page" ] || [ ! -w "$page" ]; then echo "kit.sh: can't read or write $page; nothing changed" >&2; exit 1; fi
+done < "$pages"
 # Copied next to its place first, then swapped in: a copy that fails half way never replaces a whole one.
 mkdir -p "$here/kit"
 new="$here/kit/.$tag.new"; old="$here/kit/.$tag.old"
@@ -50,15 +57,22 @@ fi
 rm -rf "$old"
 echo "kit $tag in $here/kit/$tag"
 
-# The pages (and their CSS and scripts, outside kit/): /kit/<any version>/ becomes /kit/<tag>/.
-pages="$(find "$here" \( -path "$here/kit" -o -path "$here/.git" -o -path "$here/node_modules" -o -path "$here/scripts" \) -prune -o \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.webmanifest' \) -type f -print)"
-for page in $pages; do T="$tag" perl -pi -e 's{/kit/v\d+\.\d+\.\d+[^/"\x27\s]*/}{/kit/$ENV{T}/}g' "$page"; done
-# A version folder no page asks for any more goes (the one just fetched stays).
+# Every page asks for /kit/<tag>/: a path right after a quote or a parenthesis (src, href, import, url()), so prose and
+# other hosts' URLs stay as they are.
+while IFS= read -r page; do
+  T="$tag" perl -pi -e 's{(?<=["\x27(])/kit/v\d+\.\d+\.\d+[\w.-]*/}{/kit/$ENV{T}/}g' "$page"
+done < "$pages"
+# A version folder no page mentions any more goes (the one just fetched stays); a page that can't be read stops it.
 for dir in "$here"/kit/v*; do
   [ -d "$dir" ] || continue
   v="$(basename "$dir")"
   [ "$v" = "$tag" ] && continue
-  if grep -qF "/kit/$v/" $pages; then echo "kit.sh: /kit/$v/ is still asked for; kept" >&2; continue; fi
+  used=no
+  while IFS= read -r page; do
+    if grep -qF "kit/$v/" "$page"; then used=yes; break
+    else rc=$?; if [ "$rc" -ne 1 ]; then echo "kit.sh: can't read $page; kit/$v kept" >&2; exit 1; fi; fi
+  done < "$pages"
+  if [ "$used" = yes ]; then echo "kit.sh: kit/$v is still asked for; kept" >&2; continue; fi
   rm -rf "$dir"; echo "kit $v removed"
 done
 
@@ -66,13 +80,21 @@ done
 changed=""
 for f in $(cd "$icons" && find . -type f | sed 's#^\./##' | sort); do
   if [ ! -f "$here/$f" ] || cmp -s "$icons/$f" "$here/$f"; then continue; fi
-  cp "$icons/$f" "$here/$f"
   changed="$changed $f"
 done
 if [ -z "$changed" ]; then echo "icons: the same as $tag's"; exit 0; fi
-# A changed icon's ?v= goes up by one where it is asked for ("/north-star/favicon.ico?v=3" → "?v=4"), so browsers
-# fetch it again; one asked for without ?v= (og.png) is left as it is.
-for f in $changed; do
-  for page in $pages; do F="/$f" perl -pi -e 's{(?<=")\Q$ENV{F}\E\?v=(\d+)}{"$ENV{F}?v=" . ($1 + 1)}ge' "$page"; done
-done
+# A changed icon's ?v= goes up by one where it is asked for ("/favicon.ico?v=3" → "?v=4", not "/north-star/favicon.ico"),
+# so browsers fetch it again; one asked for without ?v= (og.png) is left as it is. The pages first, then the files: a
+# run stopped in between finds the files still different next time and asks for them anew again.
+bump() {
+  while IFS= read -r page; do
+    F="/$1" perl -pi -e 's{(?<=")\Q$ENV{F}\E\?v=(\d+)}{"$ENV{F}?v=" . ($1 + 1)}ge' "$page"
+  done < "$pages"
+}
+manifest="$here/site.webmanifest"
+before="$(cksum < "$manifest" 2>/dev/null || true)"
+for f in $changed; do bump "$f"; done
+# The manifest itself changed (its icons' ?v=): the pages ask for it anew too.
+if [ -f "$manifest" ] && [ "$(cksum < "$manifest")" != "$before" ]; then bump site.webmanifest; fi
+for f in $changed; do cp "$icons/$f" "$here/$f"; done
 echo "icons from $tag:$changed"

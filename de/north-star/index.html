@@ -249,17 +249,22 @@ html:not(.js) .track{height:auto}html:not(.js) .stage{position:static;height:aut
     };
     const measure = () => { sw = stage.clientWidth; sh = stage.clientHeight; if (tall !== sw <= 820) { location.reload(); return; } u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; };
     let now = null, last = null, orbAt = 0, lit = false; const t00 = performance.now();
-    // Until the first frame, an error shows the page as it reads without JS; after it, the page is drawn by script.
-    let started = false;
-    const tick = (ts) => {
-      requestAnimationFrame(tick);
-      if (!started) { started = true; if (window.nsStarted) window.nsStarted(); }
+    const frame = (ts) => {
       if (!lit && now > 15.75) { lit = true; atemBackdrop($('canvas.field')); }
       const goal = clamp(scrollY / (track.offsetHeight - sh)) * TOTAL; if (scrollY > track.offsetHeight) return;
       now = now === null ? goal : Math.abs(goal - now) < 0.0005 ? goal : now + (goal - now) * 0.13;
       const RW = now, G = warp(RW), P = toP(G), t = Math.max(0, (ts - t00) / 1000);
       orbit.draw(t, seg(G, 0, 1)); if (P > 9.95 && P < 12.9 && ts - orbAt > 30) { orbAt = ts; drawOrb(t, P); }
       if (last !== RW) { last = RW; render(RW); }
+    };
+    // Until a first frame has drawn without an error, an error shows the page as it reads without JS (and the loop
+    // stops, so nothing hides it again); after one, the page is drawn by script.
+    let started = false;
+    const tick = (ts) => {
+      if (!document.documentElement.classList.contains('js')) return;
+      requestAnimationFrame(tick);
+      frame(ts);
+      if (!started) { started = true; if (window.nsStarted) window.nsStarted(); }
     };
     addEventListener('resize', () => { measure(); last = null; });
     // A face that fails or hangs (blocked, offline) must not hold the page: go on after 3 s with the fallback.
