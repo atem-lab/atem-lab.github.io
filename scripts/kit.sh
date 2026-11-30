@@ -2,9 +2,10 @@
 # Copies a tagged version of github.com/atem-lab/kit into /kit/<tag>/, so the site serves its fonts and scripts from its
 # own origin (no third party sees a visit). Each version has its own folder: the kit's files import each other without
 # a version, so a browser can never mix one version's backdrop.js with another's field.js from its cache.
-# It also brings the tag's icons (its release's icons.zip, drawn by the kit's CI): every icon the site already serves
-# becomes the tag's, and one that changed gets a new ?v= wherever a page or the manifest asks for it.
-# Usage: scripts/kit.sh v0.5.1   (then point the pages at /kit/<tag>/, and drop the old folder)
+# Then the pages ask for /kit/<tag>/ instead of the version they had, and a version folder no page asks for any more
+# goes. It also brings the tag's icons (its release's icons.zip, drawn by the kit's CI): every icon the site already
+# serves becomes the tag's, and one that changed gets a new ?v= wherever a page or the manifest asks for it.
+# Usage: scripts/kit.sh v0.5.4   (then look at the site and commit; an older tag moves back the same way)
 # Nothing is touched until the whole tag and its icons have arrived: a failed download or a tag that isn't one changes
 # nothing.
 set -eu
@@ -49,6 +50,18 @@ fi
 rm -rf "$old"
 echo "kit $tag in $here/kit/$tag"
 
+# The pages (and their CSS and scripts, outside kit/): /kit/<any version>/ becomes /kit/<tag>/.
+pages="$(find "$here" \( -path "$here/kit" -o -path "$here/.git" -o -path "$here/node_modules" -o -path "$here/scripts" \) -prune -o \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.webmanifest' \) -type f -print)"
+for page in $pages; do T="$tag" perl -pi -e 's{/kit/v\d+\.\d+\.\d+[^/"\x27\s]*/}{/kit/$ENV{T}/}g' "$page"; done
+# A version folder no page asks for any more goes (the one just fetched stays).
+for dir in "$here"/kit/v*; do
+  [ -d "$dir" ] || continue
+  v="$(basename "$dir")"
+  [ "$v" = "$tag" ] && continue
+  if grep -qF "/kit/$v/" $pages; then echo "kit.sh: /kit/$v/ is still asked for; kept" >&2; continue; fi
+  rm -rf "$dir"; echo "kit $v removed"
+done
+
 # The icons: only those the site serves already (same path), so the site decides which it has.
 changed=""
 for f in $(cd "$icons" && find . -type f | sed 's#^\./##' | sort); do
@@ -59,7 +72,6 @@ done
 if [ -z "$changed" ]; then echo "icons: the same as $tag's"; exit 0; fi
 # A changed icon's ?v= goes up by one where it is asked for ("/north-star/favicon.ico?v=3" → "?v=4"), so browsers
 # fetch it again; one asked for without ?v= (og.png) is left as it is.
-pages="$(find "$here" \( -path "$here/kit" -o -path "$here/.git" -o -path "$here/node_modules" \) -prune -o \( -name '*.html' -o -name '*.webmanifest' \) -type f -print)"
 for f in $changed; do
   for page in $pages; do F="/$f" perl -pi -e 's{(?<=")\Q$ENV{F}\E\?v=(\d+)}{"$ENV{F}?v=" . ($1 + 1)}ge' "$page"; done
 done
