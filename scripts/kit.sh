@@ -31,6 +31,10 @@ trap 'rm -rf "$tmp" "$new"' EXIT
 cp -R "$src/src" "$src/fonts" "$src/README.md" "$new/"
 if [ -f "$src/LICENSE" ]; then cp "$src/LICENSE" "$new/"; fi   # the README links to it
 if [ -e "$here/kit/$tag" ]; then mv "$here/kit/$tag" "$old"; fi
-mv "$new" "$here/kit/$tag"
+if ! mv "$new" "$here/kit/$tag"; then
+  # The old copy goes back where it was: the site never stays without the kit.
+  if [ -e "$old" ]; then mv "$old" "$here/kit/$tag"; fi
+  echo "kit.sh: $tag could not be put in place; the copy there is as it was" >&2; exit 1
+fi
 rm -rf "$old"
 echo "kit $tag in $here/kit/$tag"
