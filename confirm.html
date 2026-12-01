@@ -34,12 +34,14 @@
   const ENDPOINT = local || 'https://europe-west1-north-star-db.cloudfunctions.net/confirmWaitlist';
   const [id, token] = location.hash.slice(1).split('.');
   const form = document.querySelector('[data-confirm]'), note = form.querySelector('[data-note]'), button = form.querySelector('button');
+  // A server that never answers: give up after 15 s, as if it couldn't be reached.
+  const giveUp = () => { const c = new AbortController(); setTimeout(() => c.abort(), 15000); return c.signal; };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     button.disabled = true;
     note.textContent = 'Confirming…';
     try {
-      const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, token, lang: document.documentElement.lang }) });
+      const res = await fetch(ENDPOINT, { signal: giveUp(), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, token, lang: document.documentElement.lang }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
       button.hidden = true;
@@ -49,7 +51,7 @@
     } catch (err) {
       button.disabled = false;
       note.dataset.state = 'error';
-      note.textContent = err instanceof TypeError ? "Couldn't reach us. Try again." : err.message;
+      note.textContent = err instanceof TypeError || err.name === 'AbortError' ? "Couldn't reach us. Try again." : err.message;
     }
   });
 </script>

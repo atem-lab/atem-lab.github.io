@@ -33,6 +33,8 @@ const asked = new URLSearchParams(location.search).get('topic'); if (TOPICS.incl
 form.addEventListener('change', (e) => e.target.name === 'topic' && show()); setTimeout(show);
 const local = location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('endpoint');
 const ENDPOINT = local || 'https://europe-west1-north-star-db.cloudfunctions.net/contact';
+// A server that never answers: give up after 15 s, as if it couldn't be reached.
+const giveUp = () => { const c = new AbortController(); setTimeout(() => c.abort(), 15000); return c.signal; };
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = form.elements, report = topic() === 'report';
@@ -40,7 +42,7 @@ form.addEventListener('submit', async (e) => {
   note.dataset.state = '';
   note.textContent = 'Sending…';
   try {
-    const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: topic(), name: f.namedItem('name').value, email: f.email.value, link: report ? f.link.value : '', message: f.message.value, goodFaith: report && f.goodFaith.checked, website: f.website.value, lang: document.documentElement.lang }) });
+    const res = await fetch(ENDPOINT, { signal: giveUp(), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: topic(), name: f.namedItem('name').value, email: f.email.value, link: report ? f.link.value : '', message: f.message.value, goodFaith: report && f.goodFaith.checked, website: f.website.value, lang: document.documentElement.lang }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
     form.reset();
@@ -49,7 +51,7 @@ form.addEventListener('submit', async (e) => {
     note.textContent = report ? 'Received. We look at it and write to you with the decision.' : 'Sent. We answer by email.';
   } catch (err) {
     note.dataset.state = 'error';
-    note.textContent = err instanceof TypeError ? "Couldn't reach us. Try again." : err.message;
+    note.textContent = err instanceof TypeError || err.name === 'AbortError' ? "Couldn't reach us. Try again." : err.message;
   } finally {
     send.disabled = false;
   }

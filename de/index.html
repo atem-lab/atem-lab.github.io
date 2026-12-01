@@ -377,6 +377,8 @@
     const button = form.querySelector('button');
     const first = note.innerHTML;
     const say = (text, state) => { note.textContent = text; note.dataset.state = state || ''; };
+    // A server that never answers: give up after 15 s, as if it couldn't be reached.
+    const giveUp = () => { const c = new AbortController(); setTimeout(() => c.abort(), 15000); return c.signal; };
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = form.email.value.trim();
@@ -385,6 +387,7 @@
       say('Wird gesendet…');
       try {
         const res = await fetch(ENDPOINT, {
+          signal: giveUp(),
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, product: 'orrery', website: form.website.value, lang: document.documentElement.lang }),
@@ -394,8 +397,9 @@
         form.reset();
         say('Schau in dein Postfach und bestätige: Wir haben dir einen Link geschickt.', 'ok');
       } catch (err) {
-        // A request that never got an answer is a TypeError in every browser (its message differs in each).
-        say(err instanceof TypeError ? 'Wir waren nicht erreichbar. Versuch es noch einmal.' : err.message, 'error');
+        // A request that never got an answer is a TypeError in every browser (its message differs in each); one we gave
+        // up on is an AbortError.
+        say(err instanceof TypeError || err.name === 'AbortError' ? 'Wir waren nicht erreichbar. Versuch es noch einmal.' : err.message, 'error');
       } finally {
         button.disabled = false;
       }

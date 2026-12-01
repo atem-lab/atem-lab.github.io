@@ -2,8 +2,8 @@
 # Copies a tagged version of github.com/atem-lab/kit into /kit/<tag>/, so the site serves its fonts and scripts from its
 # own origin (no third party sees a visit). Each version has its own folder: the kit's files import each other without
 # a version, so a browser can never mix one version's backdrop.js with another's field.js from its cache.
-# Then the pages ask for /kit/<tag>/ instead of the version they had, and a version folder no page asks for any more
-# goes. It also brings the tag's icons (its release's icons.zip, drawn by the kit's CI): every icon the site already
+# Then the pages ask for /kit/<tag>/ instead of the version they had; the version they had stays one release (for
+# pages browsers cached), and an older folder no page asks for any more goes. It also brings the tag's icons (its release's icons.zip, drawn by the kit's CI): every icon the site already
 # serves becomes the tag's, and one that changed gets a new ?v= wherever a page or the manifest asks for it.
 # Usage: scripts/kit.sh v0.5.4   (then look at the site and commit; an older tag moves back the same way)
 # Nothing is touched until the whole tag and its icons have arrived: a failed download or a tag that isn't one changes
@@ -57,16 +57,23 @@ fi
 rm -rf "$old"
 echo "kit $tag in $here/kit/$tag"
 
+# The versions the pages ask for now: kept one release after this, so a page a browser cached from before still finds
+# its kit (GitHub Pages lets HTML be cached for 10 minutes).
+while IFS= read -r page; do
+  grep -oE "[\"'(]/kit/v[0-9]+\.[0-9]+\.[0-9]+[A-Za-z0-9.-]*/" "$page" || true
+done < "$pages" | sed -E 's#^.*/kit/([^/]+)/$#\1#' | sort -u > "$tmp/before"
 # Every page asks for /kit/<tag>/: a path right after a quote or a parenthesis (src, href, import, url()), so prose and
 # other hosts' URLs stay as they are.
 while IFS= read -r page; do
   T="$tag" perl -pi -e 's{(?<=["\x27(])/kit/v\d+\.\d+\.\d+[\w.-]*/}{/kit/$ENV{T}/}g' "$page"
 done < "$pages"
-# A version folder no page mentions any more goes (the one just fetched stays); a page that can't be read stops it.
+# A version folder no page mentions any more goes (the one just fetched and the one the pages had stay); a page that
+# can't be read stops it.
 for dir in "$here"/kit/v*; do
   [ -d "$dir" ] || continue
   v="$(basename "$dir")"
   [ "$v" = "$tag" ] && continue
+  if grep -qxF "$v" "$tmp/before"; then echo "kit $v kept one release (pages cached from before ask for it)"; continue; fi
   used=no
   while IFS= read -r page; do
     if grep -qF "kit/$v/" "$page"; then used=yes; break
