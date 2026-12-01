@@ -20,7 +20,7 @@ nav a:hover, .back:hover, nav [aria-current] { color: var(--strong); }
 /* The two languages, at the end of the links: a small white pill, as the buttons are, the page's own language black
    (as on every page). */
 .lang { display: inline-flex; padding: 3px; border-radius: 999px; background: #fff; font-size: 11px; line-height: 1; }
-nav .lang a { padding: 5px 9px; border-radius: 999px; color: rgba(0, 0, 0, 0.5); transition: color 200ms, background-color 200ms; }
+nav .lang a { padding: 5px 9px; border-radius: 999px; color: rgba(0, 0, 0, 0.6); transition: color 200ms, background-color 200ms; }
 nav .lang a:hover { color: #000; }
 nav .lang a[aria-current] { background: #000; color: #fff; }
 main { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 64px; align-items: start; max-width: 1240px; margin: 0 auto; padding: 96px 0; }
