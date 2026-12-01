@@ -50,11 +50,18 @@ b.stop();                                            // frees the GPU; the canva
 | `field` | `false`: only empty cells (a mask still covers with them) | true |
 | `transparent` | a canvas that shows the page through where a mask leaves it open (set at creation) | false |
 | `onFrame` | called every animation frame before drawing, with `(backdrop, dt)`, with or without WebGL | none |
+| `adapt` | `false`: always at full detail, however slow the frames come (see below) | true |
 
 A **mask** hides or shows it cell by cell, each cell at its own random moment: `setMask('covering', p)` covers as `p`
 goes 0 → 1, `'revealing'` uncovers, `'covered'` is all covered, `'off'` draws everything. An uncovered cell shows the
 background; with `transparent: true` it lets the page through: North Star's loading curtain is the backdrop
 dissolving into the page this way.
+
+It gives way on a machine that can't keep up (no graphics card, so every pixel is the processor's work): when its
+frames have come slower than 20 a second for two seconds it draws at half the canvas px (a quarter of the pixels, the
+glyphs as big as before, softer), and if that is still too slow, at most 12 times a second. Once, after ten smooth
+seconds, it tries one step finer again; slow a second time, it stays. `b.quality` says where it is (1, 0.5, 0.25);
+`adapt: false` keeps it at full.
 
 It holds up when WebGL doesn't: without WebGL, or when its shaders can't compile, the canvas shows the background,
 `onFrame` still runs and `b.webgl` is false; a GPU context the browser takes away is rebuilt when it comes back; and
@@ -93,7 +100,7 @@ A terminal block cursor, one cell: 1 wide, 2 tall. Every product has two:
 - **solid**: the cursor in the product's colour, blinking (on 55 % of 1.1 s). ATEM white `#ffffff`, North Star cyan `#2de2e6`, Orrery red `#e8264f`.
 - **colour**: the cursor filled with the field's colours, **never blinking**: all of them for ATEM, shades of blue for North Star, shades of red for Orrery. It flows on screens; `still: true` is one frozen frame for print, files and link previews.
 
-The favicon is the solid one, still, on its 16-px grid (the cursor 6 × 12 at x 5, y 2), so it stays sharp at 16, 32 and 48 px.
+The favicon is the colour cursor alone, with nothing under it: the whole height of its 16-px grid (8 × 16 at x 4, y 0), so a tab's own colour is its ground and the edges stay sharp at 16, 32 and 48 px. A frame of the field turns to mud that small, so each product's is drawn by hand from the same colours and holds still: ATEM's a field of all of them, a product's one wave in its own shades (`favParts` in `mark.js`; `faviconSvg` is the same picture). The touch and app icons keep their black square.
 
 ## Rules
 
@@ -108,19 +115,19 @@ The favicon is the solid one, still, on its 16-px grid (the cursor 6 × 12 at x 
 **An app with a bundler** (North Star): a tagged version from GitHub.
 
 ```sh
-npm install github:atem-lab/kit#v0.5.5
+npm install github:atem-lab/kit#v0.5.7
 ```
 
 **A static site** (atem-lab.com): a copy of a tagged version in a folder of its own, served from the site itself.
 
 ```sh
-scripts/kit.sh v0.5.5        # in the site's repo: fetches the tag into /kit/v0.5.5/
+scripts/kit.sh v0.5.7        # in the site's repo: fetches the tag into /kit/v0.5.7/
 ```
 
 ```html
-<link rel="stylesheet" href="/kit/v0.5.5/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.5.7/src/fonts.css">
 <script type="module">
-  import { backdrop } from '/kit/v0.5.5/src/backdrop.js';
+  import { backdrop } from '/kit/v0.5.7/src/backdrop.js';
   backdrop(document.querySelector('canvas.field'));
 </script>
 ```
@@ -131,10 +138,10 @@ meet another version's.
 ## Changing it
 
 1. Change it here; look at it with `npm run demo`, and run `npm run check`.
-2. Raise `version` in `package.json`, commit, and tag it: `git tag v0.5.5 && git push origin main v0.5.5`.
+2. Raise `version` in `package.json`, commit, and tag it: `git tag v0.5.7 && git push origin main v0.5.7`.
    CI checks it again, and a tag gets a release with every product's icons (`icons.zip`).
 3. Once CI has made the release, move each place that uses it to the new tag, with its icons in the same step: in
-   North Star `npm run atem-kit -- v0.5.5`, on atem-lab.com `scripts/kit.sh v0.5.5` (it also points the pages at the
+   North Star `npm run atem-kit -- v0.5.7`, on atem-lab.com `scripts/kit.sh v0.5.7` (it also points the pages at the
    new folder and removes the old one).
 
 ## Checks
@@ -143,14 +150,14 @@ meet another version's.
 exports (the names, not their types); the backdrop draws in both themes and with options of its own, moves, density
 does what it says, and the field still shows after a day; it starts again on a canvas after `stop()` (its background
 following the theme), redraws while paused, keeps its place when the speed changes, takes `undefined` options as
-defaults, clamps the dim, outlives an `onFrame` that throws, survives a lost GPU context, works without WebGL, lets go
+defaults, clamps the dim, outlives an `onFrame` that throws, gives way when its frames come slow (and not with `adapt: false`), survives a lost GPU context, works without WebGL, lets go
 of the context of a canvas taken out of the page, at once or later, and takes it back however soon it returns (moved
 in one go, or a backdrop stopped before its context came back), twenty canvases come and go and the first still draws;
 the same options set every frame draw nothing new; after weeks it moves each step as in its first hours, and across a
 restart no more than usual; colours: each one given is a stop, the default ribbon given as colours is the default, any
 CSS colour reads right (`oklch`, `lab`, `color()`); a mask shows the background or the page;
 the fonts: the name and labels wait for their face, and Inter's fallback has Inter's line height at every size and its width within 2 %, regular and bold (in CI, which installs Liberation Sans; a machine without Arial or a twin skips it); a context the browser took and gave back to a canvas out of the page is let go; colours given anew each frame draw nothing new; the agent draws in both themes and in a box that isn't square; every product's favicon is right to the pixel, edge to
-edge; each colour cursor is in its own shades (blues, reds, many colours for ATEM), a still one holds still while a
+edge, in its own colours, and its SVG the same picture; each colour cursor is in its own shades (blues, reds, many colours for ATEM), a still one holds still while a
 flowing one moves; bleed icons are sharp at 180 and 192 px. The pictures go to `dist/check/` (CI keeps them as an
 artifact). `npm run icons` stops rather than draw colour cursors without WebGL.
 
