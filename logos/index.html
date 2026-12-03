@@ -33,18 +33,24 @@
     <canvas data-k="icon" data-p="atem" data-v="colour" data-s="220"></canvas>
     <canvas data-k="word" data-p="atem" data-v="solid" data-m="72"></canvas>
     <canvas data-k="word" data-p="atem" data-v="colour" data-m="72"></canvas>
+    <canvas data-k="icon" data-p="atem" data-v="still" data-s="220"></canvas>
+    <canvas data-k="word" data-p="atem" data-v="still" data-m="72"></canvas>
   </div>
   <div class="row">
     <canvas data-k="icon" data-p="ns" data-v="solid" data-s="220"></canvas>
     <canvas data-k="icon" data-p="ns" data-v="colour" data-s="220"></canvas>
     <canvas data-k="word" data-p="ns" data-v="solid" data-m="48"></canvas>
     <canvas data-k="word" data-p="ns" data-v="colour" data-m="48"></canvas>
+    <canvas data-k="icon" data-p="ns" data-v="still" data-s="220"></canvas>
+    <canvas data-k="word" data-p="ns" data-v="still" data-m="48"></canvas>
   </div>
   <div class="row">
     <canvas data-k="icon" data-p="g" data-v="solid" data-s="220"></canvas>
     <canvas data-k="icon" data-p="g" data-v="colour" data-s="220"></canvas>
     <canvas data-k="word" data-p="g" data-v="solid" data-m="56"></canvas>
     <canvas data-k="word" data-p="g" data-v="colour" data-m="56"></canvas>
+    <canvas data-k="icon" data-p="g" data-v="still" data-s="220"></canvas>
+    <canvas data-k="word" data-p="g" data-v="still" data-m="56"></canvas>
   </div>
 </main>
 <script type="module">
@@ -63,16 +69,17 @@ import * as M from '/kit/v0.5.9/src/mark.js';
     }
   }
   function draw(o, t) {
-    // The colour cursor flows and never blinks; the solid one blinks.
-    const d = o.d, colour = d.v === 'colour';
+    // The colour cursor flows and never blinks; the solid one blinks; the still one (files, link previews, the touch
+    // and app icons) is the favicon's picture and is drawn once.
+    const d = o.d, still = d.v === 'still', colour = still || d.v === 'colour';
     const on = colour || M.blinkOn(t);
-    const key = on + '|' + (colour ? M.tick() : 0);
+    const key = on + '|' + (colour && !still ? M.tick() : 0);
     if (key === o.key) return; o.key = key;
     if (d.k === 'word') {
       o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.ctx.clearRect(0, 0, o.el.width, o.el.height);
-      M.word(o.ctx, { m: +d.m, x: 0, base: +d.m, product: d.p, variant: colour ? 'colour' : 'solid', on });
+      M.word(o.ctx, { m: +d.m, x: 0, base: +d.m, product: d.p, variant: colour ? 'colour' : 'solid', still, on });
     } else {
-      M.icon(o.ctx, o.el.width, { product: d.p, variant: colour ? 'colour' : 'solid', mode: 'bleed', on });
+      M.icon(o.ctx, o.el.width, { product: d.p, variant: still ? 'fav' : colour ? 'colour' : 'solid', mode: 'bleed', on });
     }
   }
   function loop(t) { M.step(); for (const o of els) draw(o, t); requestAnimationFrame(loop); }
