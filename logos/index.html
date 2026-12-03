@@ -10,9 +10,9 @@
 <link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
 <link rel="manifest" href="/site.webmanifest?v=5">
-<link rel="stylesheet" href="/kit/v0.5.9/src/fonts.css">
-<link rel="stylesheet" href="/kit/v0.5.9/src/name.css">
-<link rel="modulepreload" href="/kit/v0.5.9/src/mark.js"><link rel="modulepreload" href="/kit/v0.5.9/src/field.js"><link rel="modulepreload" href="/kit/v0.5.9/src/tokens.js">
+<link rel="stylesheet" href="/kit/v0.5.10/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.5.10/src/name.css">
+<link rel="modulepreload" href="/kit/v0.5.10/src/mark.js"><link rel="modulepreload" href="/kit/v0.5.10/src/field.js"><link rel="modulepreload" href="/kit/v0.5.10/src/tokens.js">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #000; color: #fff; }
@@ -45,16 +45,16 @@
     <canvas data-k="word" data-p="ns" data-v="still" data-m="48"></canvas>
   </div>
   <div class="row">
-    <canvas data-k="icon" data-p="g" data-v="solid" data-s="220"></canvas>
-    <canvas data-k="icon" data-p="g" data-v="colour" data-s="220"></canvas>
-    <canvas data-k="word" data-p="g" data-v="solid" data-m="56"></canvas>
-    <canvas data-k="word" data-p="g" data-v="colour" data-m="56"></canvas>
-    <canvas data-k="icon" data-p="g" data-v="still" data-s="220"></canvas>
-    <canvas data-k="word" data-p="g" data-v="still" data-m="56"></canvas>
+    <canvas data-k="icon" data-p="orrery" data-v="solid" data-s="220"></canvas>
+    <canvas data-k="icon" data-p="orrery" data-v="colour" data-s="220"></canvas>
+    <canvas data-k="word" data-p="orrery" data-v="solid" data-m="56"></canvas>
+    <canvas data-k="word" data-p="orrery" data-v="colour" data-m="56"></canvas>
+    <canvas data-k="icon" data-p="orrery" data-v="still" data-s="220"></canvas>
+    <canvas data-k="word" data-p="orrery" data-v="still" data-m="56"></canvas>
   </div>
 </main>
 <script type="module">
-import * as M from '/kit/v0.5.9/src/mark.js';
+import * as M from '/kit/v0.5.10/src/mark.js';
 {
   const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
   const els = [...document.querySelectorAll('canvas[data-k]')].map((el) => ({ el, ctx: el.getContext('2d'), d: el.dataset, key: '' }));
