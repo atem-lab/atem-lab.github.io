@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://atem-lab.com/de/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE"><meta property="og:locale:alternate" content="en_US">
-<meta property="og:image" content="https://atem-lab.com/og.png">
+<meta property="og:image" content="https://atem-lab.com/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="atem, mit einem Blockcursor; North Star und Orrery">
@@ -34,6 +34,7 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="/kit/v0.5.9/src/fonts.css">
 <link rel="stylesheet" href="/kit/v0.5.9/src/tokens.css">
+<link rel="stylesheet" href="/kit/v0.5.9/src/name.css">
 <script>
   // The words come in once their faces are there (asked for after fonts.css, which names them) and the field has had
   // its first beat (0.4 s); after 1.2 s without the faces they come anyway.
@@ -48,13 +49,14 @@
 <link rel="preload" href="/kit/v0.5.9/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/kit/v0.5.9/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* The colours, faces and easings are the kit's (tokens.css, loaded above). */
   :root {
-    --fg: #e6e6e6; --dim: #8a8a8a; --strong: #fff; --line: rgba(255, 255, 255, 0.16);
+    --fg: var(--atem-fg); --dim: var(--atem-dim); --strong: var(--atem-white); --line: var(--atem-line);
     --cyan: var(--atem-cyan); --magenta: var(--atem-magenta); --orrery: var(--atem-orrery);
-    --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-    --sans: 'Inter', 'Inter Fallback', system-ui, sans-serif;
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-move: cubic-bezier(0.33, 1, 0.68, 1);
+    --mono: var(--atem-mono);
+    --sans: var(--atem-sans);
+    --ease: var(--atem-ease-out);
+    --ease-move: var(--atem-ease-move);
   }
   html, body { margin: 0; min-height: 100%; background: #000; color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
   body { overflow-x: hidden; }
@@ -74,26 +76,16 @@
      colour (North Star cyan, Orrery red) and opens its row. */
   .page { position: relative; z-index: 1; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; padding: 16px 24px 24px; }
   header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-  /* The name is a prompt: atem and a block cursor. An open row types a slash and its product, in that product's own
-     face and colour; atem steps back. */
-  h1 { flex: none; margin: 0; display: flex; align-items: baseline; font: 500 clamp(24px, 2.37vw, 45px)/1 var(--mono); color: var(--strong); white-space: nowrap; }
+  /* The name is a prompt: atem and a block cursor, drawn by the kit's name.css as on every page. An open row types a
+     slash and its product, in that product's own face and colour; atem steps back. */
+  h1 { flex: none; margin: 0; }
   /* Keeps the line's height and baseline while nothing is typed yet. */
   .lab::before { content: ''; display: inline-block; }
-  .caret { position: relative; width: 0.6em; height: 0; margin-left: 0.06em; }
-  .caret::before { content: ''; position: absolute; left: 0; top: -0.86em; width: 0.52em; height: 1.04em; background: var(--tone, var(--strong)); animation: blink 1.1s infinite; }
-  h1[data-typing] .caret::before { animation: none; }
-  @keyframes blink { 0%, 54.9% { opacity: 1; } 55%, 100% { opacity: 0; } }
-  .lab { font: 400 0.82em/1.22 'Michroma', var(--sans); letter-spacing: -0.04em; transition: color 120ms; }
-  .slash { position: relative; width: 0.56em; height: 0; }
-  .slash::before { content: ''; position: absolute; left: calc(50% - 0.05em); top: -0.893em; width: 0.1em; height: 1.045em; background: var(--tone, var(--strong)); transform: rotate(16deg); transition: background-color 120ms; }
-  h1:not([data-of]) .slash { display: none; }
-  h1[data-of] .lab { color: var(--dim); }
-  h1[data-of=ns] { --tone: var(--cyan); }
-  h1[data-of=g] { --tone: var(--orrery); }
-  /* No line of their own (line height 0): the products' faces sit on atem's baseline and never move it. */
-  .of { white-space: pre; color: var(--tone); }
-  h1[data-of=ns] .of { font: 400 1em/0 var(--mono); letter-spacing: -0.045em; }
-  h1[data-of=g] .of { font: 400 0.9em/0 'Major Mono Display', var(--mono); letter-spacing: 0; text-transform: lowercase; }
+  /* The cursor stands still while it types. */
+  h1[data-typing]::after { animation: none; }
+  /* atem comes forward again as it stepped back, and pointing at the name changes nothing: here it is no link. */
+  h1 .lab { transition: color 120ms; }
+  h1.name[data-of]:hover .lab { color: var(--dim); }
   main { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
   /* The rows' contents sit a little in from the page's edge, on the same edge as the name ATEM's ink (measured below);
      their lines and the label run to the page's edge. */
@@ -206,7 +198,6 @@
   html:not(.js) .more { grid-template-rows: 1fr; }
   html:not(.js) .g .title { filter: none; opacity: 1; }
   html:not(.js) .formwrap { display: none; }
-  @media (max-width: 360px) { h1 { font-size: 20px; } }
   @media (max-width: 760px) {
     header { gap: 8px; }
     /* One under the other: the name grows with a product's, and the links must not move for it. */
@@ -222,7 +213,7 @@
 <body>
 <canvas class="field" aria-hidden="true"></canvas>
 <div class="page">
-  <header><h1 aria-label="ATEM"><span class="lab" aria-hidden="true">atem</span><span class="slash" aria-hidden="true"></span><span class="of" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></h1><script>document.querySelector('.lab').textContent = ''</script><nav class="legal" aria-label="Rechtliches"><a href="/de/impressum">Impressum</a><a href="/de/privacy">Datenschutz</a><a href="/de/terms">Bedingungen</a><a href="/de/contact">Kontakt</a><span class="lang" role="group" aria-label="Sprache"><a href="/" hreflang="en" lang="en">EN</a><a href="/de/" hreflang="de" lang="de" aria-current="true">DE</a></span></nav></header>
+  <header><h1 class="name" aria-label="ATEM"><span class="lab" aria-hidden="true">atem</span><span class="slash" aria-hidden="true"></span><span class="of" aria-hidden="true"></span></h1><script>document.querySelector('.lab').textContent = ''</script><nav class="legal" aria-label="Rechtliches"><a href="/de/impressum">Impressum</a><a href="/de/privacy">Datenschutz</a><a href="/de/terms">Bedingungen</a><a href="/de/contact">Kontakt</a><span class="lang" role="group" aria-label="Sprache"><a href="/" hreflang="en" lang="en">EN</a><a href="/de/" hreflang="de" lang="de" aria-current="true">DE</a></span></nav></header>
 <main>
     <div class="rows">
       <p class="label">Unsere Produkte</p>

@@ -4,7 +4,8 @@
 # a version, so a browser can never mix one version's backdrop.js with another's field.js from its cache.
 # Then the pages ask for /kit/<tag>/ instead of the version they had; the version they had stays one release (for
 # pages browsers cached), and an older folder no page asks for any more goes. It also brings the tag's icons (its release's icons.zip, drawn by the kit's CI): every icon the site already
-# serves becomes the tag's, and one that changed gets a new ?v= wherever a page or the manifest asks for it.
+# serves becomes the tag's, and one that changed gets a new ?v= wherever a page or the manifest asks for it, by its path
+# ("/favicon.ico?v=5") or by its whole address ("https://atem-lab.com/og.png?v=2", as link previews are asked for).
 # Usage: scripts/kit.sh v0.5.4   (then look at the site and commit; an older tag moves back the same way)
 # Nothing is touched until the whole tag and its icons have arrived: a failed download or a tag that isn't one changes
 # nothing.
@@ -90,12 +91,17 @@ for f in $(cd "$icons" && find . -type f | sed 's#^\./##' | sort); do
   changed="$changed $f"
 done
 if [ -z "$changed" ]; then echo "icons: the same as $tag's"; exit 0; fi
-# A changed icon's ?v= goes up by one where it is asked for ("/favicon.ico?v=3" → "?v=4", not "/north-star/favicon.ico"),
-# so browsers fetch it again; one asked for without ?v= (og.png) is left as it is. The pages first, then the files: a
-# run stopped in between finds the files still different next time and asks for them anew again.
+# A changed icon's ?v= goes up by one where it is asked for, so browsers fetch it again, and the networks that keep a
+# link's preview do: by its path ("/favicon.ico?v=3" → "?v=4") or by its whole address on this site
+# ("https://atem-lab.com/og.png?v=2" → "?v=3"; the site's name is CNAME's). Either starts right after the quote, so
+# "/og.png" is never "/north-star/og.png" nor the other way round. One asked for without ?v= is left as it is. The
+# pages first, then the files: a run stopped in between finds the files still different next time and asks for them
+# anew again.
+site="https://atem-lab.com"
+if [ -s "$here/CNAME" ]; then site="https://$(tr -d '[:space:]' < "$here/CNAME")"; fi
 bump() {
   while IFS= read -r page; do
-    F="/$1" perl -pi -e 's{(?<=")\Q$ENV{F}\E\?v=(\d+)}{"$ENV{F}?v=" . ($1 + 1)}ge' "$page"
+    F="/$1" S="$site" perl -pi -e 's{(?<=")((?:\Q$ENV{S}\E)?)\Q$ENV{F}\E\?v=(\d+)}{"$1$ENV{F}?v=" . ($2 + 1)}ge' "$page"
   done < "$pages"
 }
 manifest="$here/site.webmanifest"

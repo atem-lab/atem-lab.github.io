@@ -2,24 +2,28 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://atem-lab.com/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://atem-lab.com/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://atem-lab.com/de/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atem-lab.com/"/>
   </url>
   <url>
     <loc>https://atem-lab.com/de/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://atem-lab.com/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://atem-lab.com/de/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atem-lab.com/"/>
   </url>
   <url>
     <loc>https://atem-lab.com/north-star/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://atem-lab.com/north-star/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://atem-lab.com/de/north-star/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atem-lab.com/north-star/"/>
   </url>
   <url>
     <loc>https://atem-lab.com/de/north-star/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://atem-lab.com/north-star/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://atem-lab.com/de/north-star/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://atem-lab.com/north-star/"/>

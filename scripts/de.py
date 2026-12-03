@@ -15,11 +15,17 @@ Three ways a page gets its German, all of which stop the run and name the place 
   --accept, which is the statement that the German says the same again;
 - the scene North Star's page draws (scripts/de/scene.py): every quoted text in its script, by its English.
 Links inside the site are pointed at /de/ here, and the language switch is turned to German.
+
+Last, sitemap.xml gets each page's <lastmod>, in both languages: the day of the last commit that changed the page's
+file, or today while the file has changes not committed yet. A second run changes nothing; a run after a commit made
+on a later day than the change moves the day to the commit's.
 """
+import datetime
 import hashlib
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -31,6 +37,7 @@ import pages  # noqa: E402
 import scene  # noqa: E402
 
 LOCK = HERE / 'de' / 'legal.lock'
+SITEMAP = ROOT / 'sitemap.xml'
 # Pages that exist in both languages: a link to one of them from a German page goes to its German twin.
 TWINS = ('/', '/north-star/', '/impressum', '/privacy', '/terms', '/contact', '/confirm')
 BLOCK = re.compile(r'<(h1|h2|p|li)((?:\s[^>]*)?)>(.*?)</\1>', re.S)
@@ -92,6 +99,33 @@ def switch(text, where):
     return text.replace(was.format(path), now.format(path)).replace('role="group" aria-label="Language"', 'role="group" aria-label="Sprache"')
 
 
+def lastmod(path):
+    """The day the file last changed: today while it has changes git has not committed, else its last commit's day."""
+    def git(*args):
+        return subprocess.run(['git', *args, '--', str(path)], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    return datetime.date.today().isoformat() if git('status', '--porcelain') else git('log', '-1', '--format=%cs')
+
+
+def sitemap():
+    """Every <url> in sitemap.xml says when its page last changed (the file its address serves), right after its <loc>."""
+    def one(m):
+        url = re.sub(r'\n[ \t]*<lastmod>.*?</lastmod>', '', m.group(0))
+        loc = re.search(r'\n([ \t]*)<loc>https://[^/]+/([^<]*)</loc>', url)
+        if loc is None:
+            raise Changed('sitemap.xml: a <url> without a <loc> on a line of its own')
+        path = loc.group(2)
+        file = ROOT / (path + 'index.html' if path.endswith('/') or not path else path + '.html')
+        day = lastmod(file) if file.is_file() else ''
+        if not day:
+            raise Changed(f'sitemap.xml: {loc.group(0).strip()} has no page here that git knows ({file.relative_to(ROOT)})')
+        return url[:loc.end()] + f'\n{loc.group(1)}<lastmod>{day}</lastmod>' + url[loc.end():]
+    text = SITEMAP.read_text(encoding='utf-8')
+    new = re.sub(r'<url>.*?</url>', one, text, flags=re.S)
+    if new != text:
+        SITEMAP.write_text(new, encoding='utf-8')
+        print('wrote sitemap.xml')
+
+
 def main():
     accept = '--accept' in sys.argv[1:]
     lock = json.loads(LOCK.read_text()) if LOCK.exists() else {}
@@ -123,6 +157,12 @@ def main():
     if accept:
         LOCK.write_text(json.dumps(lock, indent=1) + '\n')
         print('accepted: scripts/de/legal.lock')
+    # Last, once the pages are written: a German page this run changed counts as changed today.
+    try:
+        sitemap()
+    except (Changed, OSError, subprocess.CalledProcessError) as e:
+        print(f'de.py: sitemap.xml left as it was: {e}', file=sys.stderr)
+        return 1
     return 0
 
 
