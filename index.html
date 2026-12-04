@@ -31,10 +31,10 @@
     "description": "ATEM is a software lab. North Star is one workspace for your idea: its canvas, tasks and conversations, and an agent that knows all of it. Orrery, the context layer for AI, is coming soon.", "publisher": { "@id": "https://atem-lab.com/#org" } }
 ] }
 </script>
-<script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="/kit/v0.6.2/src/fonts.css">
-<link rel="stylesheet" href="/kit/v0.6.2/src/tokens.css">
-<link rel="stylesheet" href="/kit/v0.6.2/src/name.css">
+<script>document.documentElement.classList.add('js');if(/[?&]bg=aura(&|$)/.test(location.search))document.documentElement.classList.add('bg-aura')</script>
+<link rel="stylesheet" href="/kit/v0.7.0/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.7.0/src/tokens.css">
+<link rel="stylesheet" href="/kit/v0.7.0/src/name.css">
 <script>
   // The words come in once their faces are there (asked for after fonts.css, which names them) and the field has had
   // its first beat (0.4 s); after 1.2 s without the faces they come anyway.
@@ -43,11 +43,11 @@
     if (document.fonts) Promise.all(["400 1em Michroma", "400 1em 'JetBrains Mono'", "400 1em Inter", "500 1em 'Geist Mono'"].map(function (f) { return document.fonts.load(f); }).concat(beat)).then(go, function () { beat.then(go); });
     else beat.then(go); })();
 </script>
-<link rel="modulepreload" href="/kit/v0.6.2/src/backdrop.js"><link rel="modulepreload" href="/kit/v0.6.2/src/field.js">
-<link rel="preload" href="/kit/v0.6.2/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.6.2/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.6.2/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.6.2/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/kit/v0.7.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.7.0/src/looks.js"><link rel="modulepreload" href="/kit/v0.7.0/src/backdrop.js"><link rel="modulepreload" href="/kit/v0.7.0/src/field.js">
+<link rel="preload" href="/kit/v0.7.0/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.7.0/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.7.0/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.7.0/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* The colours, faces and easings are the kit's (tokens.css, loaded above). */
   :root {
@@ -61,7 +61,7 @@
   html, body { margin: 0; min-height: 100%; background: #000; color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
   body { overflow-x: hidden; }
   canvas.field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-  /* Opening, in two beats: the field of glyphs comes up first, then the words rise in over it one after another (the
+  /* Opening, in two beats: the field comes up first, then the words rise in over it one after another (the
      name and the links, the label, each row), once their faces have arrived (the script in the head), so no word is
      seen changing face. Without JavaScript the words are simply there. */
   canvas.field { animation: field-in 900ms var(--ease-move) both; }
@@ -90,10 +90,15 @@
   /* The rows' contents sit a little in from the page's edge, on the same edge as the name ATEM's ink (measured below);
      their lines and the label run to the page's edge. */
   .rows { position: relative; --inset: 0px; }
-  /* The glyphs never run under words: a black shade rising from the foot behind the rows. */
+  /* The field never runs bright under words: a black shade rising from the foot behind the rows. */
   .rows::before {
     content: ''; position: absolute; inset: -96px -24px -24px; z-index: -1; pointer-events: none;
     background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 55%, rgba(0, 0, 0, 0));
+  }
+  /* Behind the aura (?bg=aura), a shade as long as half the screen and as soft, so no edge of it is seen. */
+  html.bg-aura .rows::before {
+    inset: -50vh -24px -24px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.6) 18%, rgba(0, 0, 0, 0.42) 38%, rgba(0, 0, 0, 0.24) 58%, rgba(0, 0, 0, 0.1) 78%, rgba(0, 0, 0, 0) 100%);
   }
   .label { margin: 0 0 12px; font: 500 12px/1 'Geist Mono', var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
   .item { border-top: 1px dashed var(--line); --tone: var(--strong); }
@@ -204,6 +209,7 @@
     .legal { flex-direction: column; align-items: flex-end; gap: 6px; line-height: 1.4; }
     .page { padding: 16px; }
     .rows::before { inset: -96px -16px -16px; }
+    html.bg-aura .rows::before { inset: -40vh -16px -16px; }
     .inner { flex-direction: column; align-items: flex-start; }
     .formwrap { align-items: flex-start; width: 100%; }
     .formwrap .note { text-align: left; white-space: normal; }
@@ -401,13 +407,13 @@
   })();
 </script>
 <script type="module">
-  import { backdrop as atemBackdrop } from '/kit/v0.6.2/src/backdrop.js';
-  // A try-out: ?bg=obsidian, ?bg=aura or ?bg=aurora draws the field as one of the kit's prototypes. Only the
-  // background changes; without the query, or with any other word, it is the backdrop.
-  const look = new URLSearchParams(location.search).get('bg'), canvas = document.querySelector('canvas.field');
-  const field = ['obsidian', 'aura', 'aurora'].includes(look)
-    ? (await import('/kit/v0.6.2/src/prototype.js')).prototype(canvas, { look })
-    : atemBackdrop(canvas);
+  import { obsidian } from '/kit/v0.7.0/src/obsidian.js';
+  // The field as obsidian. A try-out: ?bg=aura draws it as the kit's prototype aura instead (with a softer shade behind
+  // the rows, the class set in the head); any other word, or none, is obsidian.
+  const canvas = document.querySelector('canvas.field');
+  const field = document.documentElement.classList.contains('bg-aura')
+    ? (await import('/kit/v0.7.0/src/prototype.js')).prototype(canvas, { look: 'aura' })
+    : obsidian(canvas);
   // The open row's colour, eased: 0.82 of the way to it.
   const tone = (color) => field.setTint(color || null, color ? 0.82 : 0);
   addEventListener('atem:tone', (e) => tone(e.detail));
