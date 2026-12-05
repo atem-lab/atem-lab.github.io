@@ -6,13 +6,13 @@
 <title>Logos · ATEM</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="/favicon.ico?v=5" sizes="32x32">
-<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
-<link rel="manifest" href="/site.webmanifest?v=5">
-<link rel="stylesheet" href="/kit/v0.9.0/src/fonts.css">
-<link rel="stylesheet" href="/kit/v0.9.0/src/name.css">
-<link rel="modulepreload" href="/kit/v0.9.0/src/mark.js"><link rel="modulepreload" href="/kit/v0.9.0/src/field.js"><link rel="modulepreload" href="/kit/v0.9.0/src/tokens.js">
+<link rel="icon" href="/favicon.ico?v=6" sizes="32x32">
+<link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<link rel="manifest" href="/site.webmanifest?v=6">
+<link rel="stylesheet" href="/kit/v0.10.0/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.10.0/src/name.css">
+<link rel="modulepreload" href="/kit/v0.10.0/src/mark.js"><link rel="modulepreload" href="/kit/v0.10.0/src/field.js"><link rel="modulepreload" href="/kit/v0.10.0/src/tokens.js">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #000; color: #fff; }
@@ -25,7 +25,7 @@
 </style>
 </head>
 <body>
-<header><a class="name" href="/" aria-label="ATEM, home"><span class="lab" aria-hidden="true">atem</span><span class="slash" aria-hidden="true"></span></a></header>
+<header><a class="name" href="/" aria-label="ATEM, home"><span class="lab" aria-hidden="true">ATEM</span><span class="slash" aria-hidden="true"></span></a></header>
 <main>
   <h1>Logos</h1>
   <div class="row">
@@ -33,28 +33,22 @@
     <canvas data-k="icon" data-p="atem" data-v="colour" data-s="220"></canvas>
     <canvas data-k="word" data-p="atem" data-v="solid" data-m="72"></canvas>
     <canvas data-k="word" data-p="atem" data-v="colour" data-m="72"></canvas>
-    <canvas data-k="icon" data-p="atem" data-v="still" data-s="220"></canvas>
-    <canvas data-k="word" data-p="atem" data-v="still" data-m="72"></canvas>
   </div>
   <div class="row">
     <canvas data-k="icon" data-p="ns" data-v="solid" data-s="220"></canvas>
     <canvas data-k="icon" data-p="ns" data-v="colour" data-s="220"></canvas>
     <canvas data-k="word" data-p="ns" data-v="solid" data-m="48"></canvas>
     <canvas data-k="word" data-p="ns" data-v="colour" data-m="48"></canvas>
-    <canvas data-k="icon" data-p="ns" data-v="still" data-s="220"></canvas>
-    <canvas data-k="word" data-p="ns" data-v="still" data-m="48"></canvas>
   </div>
   <div class="row">
     <canvas data-k="icon" data-p="orrery" data-v="solid" data-s="220"></canvas>
     <canvas data-k="icon" data-p="orrery" data-v="colour" data-s="220"></canvas>
     <canvas data-k="word" data-p="orrery" data-v="solid" data-m="56"></canvas>
     <canvas data-k="word" data-p="orrery" data-v="colour" data-m="56"></canvas>
-    <canvas data-k="icon" data-p="orrery" data-v="still" data-s="220"></canvas>
-    <canvas data-k="word" data-p="orrery" data-v="still" data-m="56"></canvas>
   </div>
 </main>
 <script type="module">
-import * as M from '/kit/v0.9.0/src/mark.js';
+import * as M from '/kit/v0.10.0/src/mark.js';
 {
   const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
   const els = [...document.querySelectorAll('canvas[data-k]')].map((el) => ({ el, ctx: el.getContext('2d'), d: el.dataset, key: '' }));
@@ -69,21 +63,18 @@ import * as M from '/kit/v0.9.0/src/mark.js';
     }
   }
   function draw(o, t) {
-    // The colour cursor flows and never blinks; the solid one blinks; the still one (files, link previews, the touch
-    // and app icons) is the favicon's picture and is drawn once.
-    const d = o.d, still = d.v === 'still', colour = still || d.v === 'colour';
-    const on = colour || M.blinkOn(t);
-    const key = on + '|' + (colour && !still ? M.tick() : 0);
-    if (key === o.key) return; o.key = key;
+    // The solid cursor blinks; the colour one (the favicon's picture) never moves and is drawn once.
+    const d = o.d, colour = d.v === 'colour', on = colour || M.blinkOn(t);
+    if (String(on) === o.key) return; o.key = String(on);
     if (d.k === 'word') {
       o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.ctx.clearRect(0, 0, o.el.width, o.el.height);
-      M.word(o.ctx, { m: +d.m, x: 0, base: +d.m, product: d.p, variant: colour ? 'colour' : 'solid', still, on });
+      M.word(o.ctx, { m: +d.m, x: 0, base: +d.m, product: d.p, variant: colour ? 'colour' : 'solid', on });
     } else {
-      M.icon(o.ctx, o.el.width, { product: d.p, variant: still ? 'fav' : colour ? 'colour' : 'solid', mode: 'bleed', on });
+      M.icon(o.ctx, o.el.width, { product: d.p, variant: colour ? 'fav' : 'solid', mode: 'bleed', on });
     }
   }
-  function loop(t) { M.step(); for (const o of els) draw(o, t); requestAnimationFrame(loop); }
-  const fonts = ['400 20px Michroma', '400 20px "JetBrains Mono"', '400 20px "Major Mono Display"'].map((f) => document.fonts.load(f));
+  function loop(t) { for (const o of els) draw(o, t); requestAnimationFrame(loop); }
+  const fonts = ['900 20px "Mona Sans"', '400 20px "JetBrains Mono"', '400 20px "Major Mono Display"'].map((f) => document.fonts.load(f));
   Promise.all(fonts).finally(() => { els.forEach(size); requestAnimationFrame(loop); });
 }
 </script>

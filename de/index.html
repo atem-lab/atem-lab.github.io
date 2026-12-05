@@ -15,15 +15,15 @@
 <meta property="og:url" content="https://atem-lab.com/de/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE"><meta property="og:locale:alternate" content="en_US">
-<meta property="og:image" content="https://atem-lab.com/og.png?v=2">
+<meta property="og:image" content="https://atem-lab.com/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="atem, mit einem Blockcursor; North Star und Orrery">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico?v=5" sizes="32x32">
-<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
-<link rel="manifest" href="/site.webmanifest?v=5">
+<link rel="icon" href="/favicon.ico?v=6" sizes="32x32">
+<link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<link rel="manifest" href="/site.webmanifest?v=6">
 <script type="application/ld+json">
 { "@context": "https://schema.org", "@graph": [
   { "@type": "Organization", "@id": "https://atem-lab.com/#org", "name": "ATEM", "alternateName": ["ATEM Lab", "atem-lab"], "url": "https://atem-lab.com/", "logo": "https://atem-lab.com/icon-512.png", "sameAs": ["https://github.com/atem-lab"] },
@@ -32,9 +32,9 @@
 ] }
 </script>
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="/kit/v0.9.0/src/fonts.css">
-<link rel="modulepreload" href="/kit/v0.9.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.9.0/src/field.js">
-<link rel="preload" href="/kit/v0.9.0/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/v0.10.0/src/fonts.css">
+<link rel="modulepreload" href="/kit/v0.10.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.10.0/src/field.js">
+<link rel="preload" href="/kit/v0.10.0/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* ATEM's home page, told as a story, one screen at a time: what we are, why, North Star, Orrery (each ends in a conversation),
      who we are, talk to us. A scroll moves one whole page. Every size is set in --u, a
@@ -899,7 +899,7 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
 </script>
 <!-- The backdrop. The page imports nothing else: if the kit can't load, only the stone is missing. -->
 <script type="module">
-  import { obsidian } from '/kit/v0.9.0/src/obsidian.js';
+  import { obsidian } from '/kit/v0.10.0/src/obsidian.js';
   const field = obsidian(document.querySelector('canvas.field'));
   // The stone leans to a colour, 0.82 of the way: a product's while its page is on screen (the pager calls
   // window.tone), the form's topic while it is pointed at or in use ([data-tone]).
