@@ -127,11 +127,18 @@
   :root { --mono: 'JetBrains Mono', ui-monospace, monospace; }
   .ns-face { font-family: var(--mono); font-weight: 500; letter-spacing: -0.06em; }
   .or-face { font-family: 'Major Mono Display', ui-monospace, monospace; font-weight: 400; text-transform: lowercase; letter-spacing: -0.03em; }
-  /* Into North Star's page: everything but the stone and the name steps back, then the page changes, with a fade. */
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 500ms; }
-  html.leaving :is(.bar, .dots, .page:not(#north-star)), html.leaving :is(#north-star .demo, #north-star .lead-in > :not(h2), #north-star h2 .state) { opacity: 0; transition: opacity 380ms; }
-  html.leaving #north-star h2 { transform: scale(1.06); transform-origin: left center; transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  /* Between the home page and North Star's page the two slide as one strip: into North Star the home page goes out to the
+     left as North Star comes in from the right; back home, the other way. */
+  @keyframes vt-to-left { to { transform: translateX(-100%); } }
+  @keyframes vt-from-right { from { transform: translateX(100%); } }
+  @keyframes vt-to-right { to { transform: translateX(100%); } }
+  @keyframes vt-from-left { from { transform: translateX(-100%); } }
+  html:active-view-transition-type(next)::view-transition-old(root) { animation: vt-to-left 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+  html:active-view-transition-type(next)::view-transition-new(root) { animation: vt-from-right 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+  html:active-view-transition-type(back)::view-transition-old(root) { animation: vt-to-right 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+  html:active-view-transition-type(back)::view-transition-new(root) { animation: vt-from-left 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
   .go { display: inline-block; background: var(--tone); color: #000; text-decoration: none; text-transform: uppercase; font-weight: 900; font-stretch: 110%; font-size: clamp(14px, calc(var(--u) * 0.9), 26px); padding: 0.75em 1.1em 0.7em; }
   .go:hover { background: var(--paper); }
   .go.line { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 2px var(--paper); }
@@ -424,6 +431,7 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
   .msg .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .sent small { display: block; margin-top: 0.6em; font-size: var(--body); font-weight: 600; }
 </style>
+<script>addEventListener('pagereveal',function(e){if(!e.viewTransition)return;var f='',a=self.navigation&&navigation.activation;try{f=new URL(a&&a.from&&a.from.url||document.referrer).pathname}catch(x){}var ns=/^\/(de\/)?north-star\/$/,home=/^\/(de\/)?$/,p=location.pathname;if(ns.test(p)&&home.test(f))e.viewTransition.types.add('next');else if(home.test(p)&&ns.test(f))e.viewTransition.types.add('back')})</script>
 </head>
 <body><canvas class="field" aria-hidden="true"></canvas>
 <header class="bar">
@@ -467,7 +475,7 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
       <div class="lead-in shade">
         <h2 class="ns-face">North Star <span class="state">Live</span></h2>
         <p class="say">One workspace for your idea: its canvas, tasks and conversations, and an agent that knows all of it.</p>
-        <div class="acts"><a class="go" href="/north-star/" data-leave>See how it works<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a class="go line" href="#talk" data-topic="north-star">Talk to us</a></div>
+        <div class="acts"><a class="go" href="/north-star/">See how it works<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a class="go line" href="#talk" data-topic="north-star">Talk to us</a></div>
       </div>
     </div>
     <div class="demo">
@@ -804,13 +812,6 @@ const orStart = () => { if (orPage.classList.contains('on') && !orRun) orPlay();
 new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilter: ['class'] }); orStart();
   }
 
-  // The way into North Star's page.
-  document.querySelectorAll('[data-leave]').forEach((a) => a.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-    e.preventDefault(); root.classList.add('leaving');
-    setTimeout(() => { location.href = a.href; }, 420);
-  }));
-  addEventListener('pageshow', () => root.classList.remove('leaving'));
 
   // The talk form: the topic gives it its colour (and the stone's, while you are in it), its question, and what it
   // needs besides: for Orrery the waitlist box, for a report where the content is and a promise made in good faith.

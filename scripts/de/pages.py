@@ -65,7 +65,7 @@ HOME = [
     # 3. North Star.
     ('<p class="say">One workspace for your idea: its canvas, tasks and conversations, and an agent that knows all of it.</p>',
      '<p class="say">Ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein Agent, der alles davon kennt.</p>', 1),
-    ('data-leave>See how it works<svg', 'data-leave>So funktioniert’s<svg', 1),
+    ('">See how it works<svg', '">So funktioniert’s<svg', 1),
     ('data-topic="north-star">Talk to us</a>', 'data-topic="north-star">Sprich mit uns</a>', 1),
     ('aria-label="Steps"', 'aria-label="Schritte"', 1),
     ('<span>2</span>Idea</button>', '<span>2</span>Idee</button>', 1),
@@ -197,7 +197,7 @@ NORTH_STAR = [
     ('"description": "North Star is one workspace for your idea: work it out on a canvas, test whether it holds, plan the tasks, and ask an agent that knows all of it."',
      '"description": "North Star ist ein Arbeitsbereich für deine Idee: Arbeite sie auf einem Canvas aus, prüfe, ob sie trägt, plane die Aufgaben und frag einen Agenten, der alles davon kennt."', 1),
     ('</span>scroll</div>', '</span>scrollen</div>', 1),
-    ('</style></head>', '.cap .c{max-width:min(67vw,980px)}.mast .button .sm{display:none}@media(max-width:520px){.mast .button .lg{display:none}.mast .button .sm{display:inline}}</style></head>', 1),
+    ('</style><script>addEventListener', '.cap .c{max-width:min(67vw,980px)}.mast .button .sm{display:none}@media(max-width:520px){.mast .button .lg{display:none}.mast .button .sm{display:inline}}</style><script>addEventListener', 1),
     # At the top, on a phone, the name stands right beside the button and "North Star öffnen" does not fit: there it says "Öffnen".
     ('>Open North Star</a><span class="lang"', '><span class="lg">North Star öffnen</span><span class="sm">Öffnen</span></a><span class="lang"', 1),
     ('>Open North Star</a>', '>North Star öffnen</a>', 2),

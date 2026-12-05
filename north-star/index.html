@@ -45,7 +45,17 @@ html:not(.js) .track{height:auto}html:not(.js) .stage{position:static;height:aut
 /* Coming from the home page: the two pages cross-fade (the home page asks for the same). */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 500ms; }
-</style></head><body><canvas class="field" aria-hidden="true"></canvas>
+/* Between the home page and North Star's page the two slide as one strip: into North Star the home page goes out to the
+   left as North Star comes in from the right; back home, the other way. */
+@keyframes vt-to-left { to { transform: translateX(-100%); } }
+@keyframes vt-from-right { from { transform: translateX(100%); } }
+@keyframes vt-to-right { to { transform: translateX(100%); } }
+@keyframes vt-from-left { from { transform: translateX(-100%); } }
+html:active-view-transition-type(next)::view-transition-old(root) { animation: vt-to-left 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+html:active-view-transition-type(next)::view-transition-new(root) { animation: vt-from-right 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+html:active-view-transition-type(back)::view-transition-old(root) { animation: vt-to-right 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+html:active-view-transition-type(back)::view-transition-new(root) { animation: vt-from-left 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+</style><script>addEventListener('pagereveal',function(e){if(!e.viewTransition)return;var f='',a=self.navigation&&navigation.activation;try{f=new URL(a&&a.from&&a.from.url||document.referrer).pathname}catch(x){}var ns=/^\/(de\/)?north-star\/$/,home=/^\/(de\/)?$/,p=location.pathname;if(ns.test(p)&&home.test(f))e.viewTransition.types.add('next');else if(home.test(p)&&ns.test(f))e.viewTransition.types.add('back')})</script></head><body><canvas class="field" aria-hidden="true"></canvas>
 <div class="sc" aria-hidden="true"><span class="rl"><i></i></span>scroll</div>
 <header class="mast"><a class="name" data-of="ns" href="/" aria-label="ATEM, home"><span class="lab" aria-hidden="true">atem</span><span class="slash" aria-hidden="true"></span><span class="of" aria-hidden="true">North Star</span></a><a class="button" href="https://north-star.atem-lab.com/">Open North Star</a><span class="lang" role="group" aria-label="Language"><a href="/north-star/" hreflang="en" lang="en" aria-current="true">EN</a><a href="/de/north-star/" hreflang="de" lang="de">DE</a></span></header>
 <main class="track"><div class="stage"><div class="zm" aria-hidden="true"><div class="sp"></div></div>
