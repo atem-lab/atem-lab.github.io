@@ -1,37 +1,43 @@
-// Prototypes: three other ways to draw ATEM's field (field.js) than as glyphs. They are beside the backdrop
-// (backdrop.js), not in its place: tried out, and free to change or go in any version.
+// Looks: ways to draw ATEM's field (field.js) other than as glyphs, on a canvas, with WebGL. The engine behind two
+// modules; a page uses those, not this:
 //
+//   obsidian.js    obsidian(canvas, options)    a backdrop, beside the ASCII one (backdrop.js): kept, changed with care
+//   prototype.js   prototype(canvas, options)   the looks being tried out (aura), free to change or go in any version
+//
+// The looks:
 //   obsidian   the field as the relief of a black, polished stone: only the ridges the light catches show, their
-//              ends split into colours.
-//   aura       the field many times enlarged and blurred: a few big, soft clouds of colour under a matt grain.
-//   aurora     the aura stretched upward: curtains of light hanging from above, fine rays in them.
+//              ends split into colours. Leaning to a colour (setTint), the highlights take it whole from 0.8.
+//   aura       the field many times enlarged and blurred: a few big, soft clouds of colour under a matt grain. When
+//              the screen goes nearly dark it brings in another place of the field, slowly, so it never goes out;
+//              while the screen is full it does nothing.
 //
-//   import { prototype } from '@atem-lab/kit/prototype.js';
-//   const p = prototype(canvas, { look: 'obsidian' });               // the canvas is sized by CSS; it follows it
-//   p.set({ look: 'aurora', brightness: 0.5 });                      // change any option later
+//   const p = obsidian(canvas);                                      // the canvas is sized by CSS; it follows it
+//   p.set({ brightness: 0.5 });                                      // change any option later
 //   p.setTint('#2de2e6', 0.82);                                      // lean to a colour, eased; setTint(null, 0) lets go
 //   p.setDim(0.5);                                                   // how much shows, eased
 //   p.stop();                                                        // stop drawing and free what it holds on the GPU
 //
 // Options (all optional; one set to undefined is its default):
-//   look        'obsidian' | 'aura' | 'aurora'                                                         'obsidian'
+//   look        prototype() only: 'aura'                                                                    'aura'
 //   theme       'dark' | 'light'                 dark: light on black; light: ink printed on paper           'dark'
 //   background  the page under it                                                     dark '#000000', light '#f3f3f3'
 //   colors      the ribbon the field's hue runs along, any CSS colours (a loop)                              STOPS
-//   density     how much of the screen the forms cover (0.5 sparse … 2 dense)                                    1
+//   density     how much of the screen the forms cover (0.5 sparse … 2 dense)                  obsidian 0.39, aura 1
 //   scale       how big the forms are                                                                            1
-//   speed       how fast it flows (0 holds still); its own clock starts 40 s in      obsidian 1, aura 0.3, aurora 1
-//   brightness  how bright it is, as the eye takes it (0 … 1)                     obsidian 0.9, aura 0.55, aurora 0.6
-//   grain       a matt grain over it, one speck per CSS px (0: none)                obsidian 0, aura 0.15, aurora 0.12
+//   speed       how fast it flows (0 holds still), not how often it steps; its own clock starts 40 s in
+//                                                                                              obsidian 0.57, aura 0.3
+//   brightness  how bright it is, as the eye takes it (0 … 1)                                obsidian 0.88, aura 0.55
+//   grain       a matt grain over it, one speck per CSS px (0: none)                            obsidian 0, aura 0.15
 //   calm        the share of the top that fades out, so words above stay clear (0: none)                      0.14
 //   dim         how much shows, 0 none … 1 all                                                                    1
 //   detail      the share of the canvas px the field is drawn at (the rest is smoothed); the defaults are for a screen
-//               of 2 canvas px per CSS px, one with fewer gets as many more   obsidian 0.5, aura 0.2, aurora 0.34
+//               of 2 canvas px per CSS px, one with fewer gets as many more               obsidian 0.5, aura 0.2
 //   relief · polish · spread   obsidian: how steep the relief is · how small its highlights · how far their colours part
-//                                                                                                    1.6 · 28 · 0.5
+//                                                                                                    0.8 · 11 · 0.5
 //   size        aura: how many times the field is enlarged                                                     3.5
-//   stretch · rays   aurora: how far it is pulled upward (smaller: longer curtains) · how strong the rays   0.12 · 0.5
-//   fps · clock · paused · onFrame · adapt   as the backdrop's                             30 · its own · false · none · true
+//   lift        aura: how far it rises out of a dark screen (0: not at all)                                     1
+//   fps         steps per second of the page's time                                           obsidian 30, aura 60
+//   clock · paused · onFrame · adapt   as the backdrop's                                its own · false · none · true
 //
 // It holds up as the backdrop does in what a page meets every day: without WebGL the canvas shows the background and
 // onFrame still runs (`webgl` says which); a lost GPU context is rebuilt when the browser gives it back; a canvas takes
@@ -42,13 +48,13 @@ import { THEMES } from './backdrop.js';
 
 /** Each look's own defaults; an option left out, or undefined, takes them. */
 export const LOOKS = {
-  obsidian: { speed: 1, brightness: 0.9, grain: 0, detail: 0.5, relief: 1.6, polish: 28, spread: 0.5 },
-  aura: { speed: 0.3, brightness: 0.55, grain: 0.15, detail: 0.2, size: 3.5 },
-  aurora: { speed: 1, brightness: 0.6, grain: 0.12, detail: 0.34, stretch: 0.12, rays: 0.5 },
+  obsidian: { density: 0.39, speed: 0.57, brightness: 0.88, grain: 0, detail: 0.5, fps: 30, relief: 0.8, polish: 11, spread: 0.5 },
+  aura: { density: 1, speed: 0.3, brightness: 0.55, grain: 0.15, detail: 0.2, fps: 60, size: 3.5, lift: 1, unit: 1 },
 };
-export const PROTOTYPE_DEFAULTS = {
-  look: 'obsidian', theme: 'dark', colors: STOPS, density: 1, scale: 1, calm: 0.14, dim: 1,
-  fps: 30, clock: null, paused: false, onFrame: null, adapt: true,
+/** What every look shares; look is the first of those the module offers. */
+export const LOOK_DEFAULTS = {
+  theme: 'dark', colors: STOPS, scale: 1, calm: 0.14, dim: 1,
+  clock: null, paused: false, onFrame: null, adapt: true,
 };
 
 // Three steps, each on a smaller picture than the next. What costs is the field itself, and the field is smooth: so
@@ -72,17 +78,19 @@ uniform float uScale;
 uniform float uInk;
 uniform vec4 uP;
 uniform vec2 uGrow;
+uniform vec2 uTexel;
 #define FIELD_DENSITY uDensity
 #define FIELD_STOPS ${MAX_STOPS}
 #define FIELD_STOP_COUNT uStopCount
 ${FIELD_GLSL}
 // The field at a place of the screen (uv 0..1): its colour, and its ink as a share.
-vec4 F(vec2 uv) {
+vec4 Fat(vec2 uv, float later) {
   vec2 p = (uv - 0.5) * uAspect / uScale;
-  vec4 w = flow(p);
-  if (uFade > 0.0) w = mix(w, fieldFlow(p, uTimePrev), uFade); // passing over a restart (fieldClock)
+  vec4 w = fieldFlow(p, uTime + later);
+  if (uFade > 0.0) w = mix(w, fieldFlow(p, uTimePrev + later), uFade); // passing over a restart (fieldClock)
   return vec4(w.rgb, clamp(w.a * uInk, 0.0, 1.0));
 }
+vec4 F(vec2 uv) { return Fat(uv, 0.0); }
 // Two places of the field laid softly over each other: enlarged or pulled long, one alone leaves the screen empty for
 // minutes at a time.
 vec4 two(vec2 z) {
@@ -94,6 +102,30 @@ vec4 two(vec2 z) {
 // A colour (linear light) and how much of it shows, kept as the eye takes it (x^1/2.2) so eight bits hold the dark end.
 void put(vec3 c, float a) { gl_FragColor = vec4(clamp(c, 0.0, 1.0), pow(clamp(a, 0.0, 1.0), 1.0 / 2.2)); }
 `;
+// The aura's field at a px: two places, and a third, half a generation on, as far as the screen needs lifting (uP.y);
+// enlarged uP.x times, each px the mean of four readings across it (a rotated grid): so small a picture of a field with
+// fine strands in it shimmers as they move, and the mean takes that out.
+const AURA_A = `
+vec4 lifted(vec2 uv) {
+  vec2 z = (uv - 0.5) / uP.x + 0.5;
+  vec4 w = two(z);
+  if (uP.y > 0.0) {
+    // A wider place than the two (less enlarged, the more so the higher the lift), so it is likelier to hold forms; with
+    // it, faint ink counts for more.
+    vec4 c = Fat((z - 0.5) * (1.7 + 2.3 * uP.y) + vec2(0.31, 0.67), 4.5);
+    c.a = smoothstep(0.0, 0.8 - 0.45 * uP.y, c.a) * uP.y;
+    w.a = mix(w.a, smoothstep(0.0, 0.6, w.a), uP.y);
+    float t = w.a + c.a;
+    w = vec4((w.rgb * w.a + c.rgb * c.a) / max(t, 1e-4), min(t, 1.0));
+  }
+  return w;
+}
+void main() {
+  vec2 uv = (vUv - 0.5) * uGrow + 0.5, d = uTexel * uGrow;
+  vec4 w = (lifted(uv + d * vec2(0.125, 0.375)) + lifted(uv + d * vec2(-0.375, 0.125))
+          + lifted(uv + d * vec2(0.375, -0.125)) + lifted(uv + d * vec2(-0.125, -0.375))) * 0.25;
+  put(w.rgb, w.a);
+}`;
 const FIELD_FS = {
   obsidian: {
     // The ink as a height, in sixteen bits over two channels: a slope read from eight would come out in steps.
@@ -106,19 +138,7 @@ void main() {
     // The colour, which changes slowly: a twelfth of the look's px each way.
     b: `void main() { gl_FragColor = vec4(clamp(F(vUv).rgb, 0.0, 1.0), 1.0); }`,
   },
-  // The field (two places of it) enlarged uP.x times.
-  aura: { a: `void main() { vec4 w = two((vUv - 0.5) * uGrow / uP.x + 0.5); put(w.rgb, w.a); }` },
-  aurora: {
-    // The field read along a line that barely rises: every form becomes a tall curtain. Few rows hold it.
-    a: `
-void main() {
-  vec2 uv = (vUv - 0.5) * uGrow + 0.5;
-  vec4 w = two(vec2((uv.x - 0.5) / 1.5 + 0.5, 0.45 + (uv.y - 0.5) * uP.x));
-  put(w.rgb, w.a);
-}`,
-    // The rays: the field along one line, three times as fast across. One row.
-    b: `void main() { float r = smoothstep(0.1, 0.8, F(vec2(vUv.x * 3.4 - 0.2, 0.3)).a); gl_FragColor = vec4(r, r, r, 1.0); }`,
-  },
+  aura: { a: AURA_A },
 };
 const LOOK_HEAD = `
 precision highp float;
@@ -130,6 +150,8 @@ uniform vec2 uGrow;
 uniform vec2 uAspect;
 uniform float uSec;
 uniform vec4 uP;
+uniform vec3 uTint;
+uniform float uTintMix;
 void put(vec3 c, float a) { gl_FragColor = vec4(clamp(c, 0.0, 1.0), pow(clamp(a, 0.0, 1.0), 1.0 / 2.2)); }
 // The weights of a smooth curve through four neighbours (a cubic B-spline).
 vec4 bs(float f) { float g = 1.0 - f; return vec4(g * g * g, 3.0 * f * f * f - 6.0 * f * f + 4.0, 3.0 * g * g * g - 6.0 * g * g + 4.0, f * f * f) / 6.0; }
@@ -158,6 +180,8 @@ void main() {
     if (k == 0) c.r = s; else if (k == 1) c.g = s; else c.b = s;
   }
   c *= mix(vec3(1.0), texture2D(uB, vUv).rgb * 1.5, 0.55) * smoothstep(0.0, 0.12, a);
+  // Leaning to a colour, the highlights take it whole from a lean of 0.8: as bright as they were, in that colour.
+  c = mix(c, uTint / max(uTint.r, max(uTint.g, max(uTint.b, 1e-4))) * max(c.r, max(c.g, c.b)), min(1.0, uTintMix * 1.25));
   float top = max(c.r, max(c.g, c.b));
   put(c / max(top, 1e-4), top);
 }`,
@@ -177,22 +201,12 @@ void main() {
   vec4 w = at(t) * 0.4 + (at(t + x) + at(t - x) + at(t + y) + at(t - y)) * 0.15;
   put(w.rgb, w.a);
 }`,
-  // The curtains sway, the rays with them; they hang between a tenth from the bottom and the top.
-  aurora: `
-void main() {
-  float sway = 0.03 * sin(vUv.y * 5.0 + uSec * 0.3);
-  vec4 w = texture2D(uA, vec2((vUv.x + sway * 1.5 - 0.5) / uGrow.x + 0.5, vUv.y));
-  float rays = 1.0 - uP.y + uP.y * texture2D(uB, vec2((vUv.x * 3.0 + sway * 4.0 + 0.2) / 3.4, 0.5)).r * 1.6;
-  float m = smoothstep(0.08, 0.5, vUv.y) * (1.0 - smoothstep(0.62, 1.0, vUv.y));
-  put(w.rgb, pow(w.a, 2.2) * rays * m);
-}`,
 };
 // The small pictures of each look, from the look's own size (w × h) and the widest the GPU takes: how far each reaches
 // past the screen, its size, and whether the GPU blends its readings (the packed height is read as it is).
 const FIELDS = {
   obsidian: (w, h) => ({ grow: [1.02, 1.02], a: [w, h, false], b: [Math.ceil(w / 12), Math.ceil(h / 12), true] }),
   aura: (w, h) => ({ grow: [1.25, 1.25], a: [Math.ceil(w / 3.2), Math.ceil(h / 3.2), true] }),
-  aurora: (w, h, max) => ({ grow: [1.1, 1], a: [Math.ceil(w * 1.1), Math.ceil(h / 6), true], b: [Math.min(max, Math.ceil(w * 3.4)), 2, true] }),
 };
 
 // The second pass, at every canvas px: the first one smoothed up, the grain, how bright, then lit on the background
@@ -239,12 +253,14 @@ void main() {
 const GAIN = 1.4;
 // Its own clock starts here, in seconds: the field's first moments are nearly empty, and a slow look would stay so long.
 const START = 40;
-// The background a prototype set on a canvas (so one after stop() keeps it up to date; a page's own is left alone).
+// The background a look set on a canvas (so one after stop() keeps it up to date; a page's own is left alone).
 const painted = new WeakMap();
 
-export function prototype(canvas, options = {}) {
+/** A look on a canvas: `looks` are the ones the caller offers (the first is the default; any other asked for is it). */
+export function look(canvas, options = {}, looks = Object.keys(LOOKS)) {
+  const DEFAULTS = { look: looks[0], ...LOOK_DEFAULTS };
   options = options || {};
-  let o = { ...PROTOTYPE_DEFAULTS }, look = LOOKS.obsidian, theme = THEMES.dark, stops = STOPS_LINEAR, paper = hexLin(theme.background);
+  let o = { ...DEFAULTS }, look = LOOKS[looks[0]], theme = THEMES.dark, stops = STOPS_LINEAR, paper = hexLin(theme.background);
   let dirty = true, stopped = false, gpu = null;
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
   const bgNow = canvas.style.background, ownBackground = !bgNow || bgNow === painted.get(canvas);
@@ -260,7 +276,7 @@ export function prototype(canvas, options = {}) {
       lookProgram();
     } catch (e) {
       free();
-      console.warn('@atem-lab/kit: the prototype could not draw, the background shows instead.', e);
+      console.warn('@atem-lab/kit: the look could not draw, the background shows instead.', e);
       return;
     }
     dirty = true;
@@ -270,7 +286,8 @@ export function prototype(canvas, options = {}) {
     if (gpu.looks[o.look]) return gpu.looks[o.look];
     const made = {};
     try {
-      for (const k in FIELD_FS[o.look]) made[k] = program(gl, HEAD + FIELD_FS[o.look][k]);
+      // Obsidian's height reads only the field's ink: the field skips its colour where there is none.
+      for (const k in FIELD_FS[o.look]) made[k] = program(gl, (o.look === 'obsidian' && k === 'a' ? '#define FIELD_INK_ONLY\n' : '') + HEAD + FIELD_FS[o.look][k]);
       made.look = program(gl, LOOK_HEAD + LOOK_FS[o.look]);
     } catch (e) { for (const k in made) gl.deleteProgram(made[k].p); throw e; }
     return (gpu.looks[o.look] = made);
@@ -293,12 +310,13 @@ export function prototype(canvas, options = {}) {
   const own = (k) => (Number.isFinite(o[k]) ? Math.max(0, o[k]) : look[k]);
   function apply(next, first = false) {
     next = { ...next };
-    for (const k in next) if (next[k] === undefined && k in PROTOTYPE_DEFAULTS) next[k] = PROTOTYPE_DEFAULTS[k];
+    for (const k in next) if (next[k] === undefined && k in DEFAULTS) next[k] = DEFAULTS[k];
     const before = o;
     o = { ...o, ...next };
-    const clamped = { fps: 1, scale: 0.01, density: 0, dim: 0, calm: 0 };
-    for (const k in clamped) o[k] = num(o[k], clamped[k], PROTOTYPE_DEFAULTS[k]);
-    if (!(o.look in LOOKS)) o.look = PROTOTYPE_DEFAULTS.look;
+    const clamped = { scale: 0.01, dim: 0, calm: 0 };
+    for (const k in clamped) o[k] = num(o[k], clamped[k], DEFAULTS[k]);
+    if (Number.isFinite(o.fps)) o.fps = Math.max(1, o.fps); else delete o.fps;
+    if (!looks.includes(o.look)) o.look = DEFAULTS.look;
     look = LOOKS[o.look];
     theme = THEMES[o.theme] || THEMES.dark;
     if (first || 'background' in next || 'theme' in next) {
@@ -316,10 +334,11 @@ export function prototype(canvas, options = {}) {
   }
 
   // The canvas follows its CSS box at 1–2 canvas px per CSS px (half of that on a machine that can't keep up); the
-  // look's target is `detail` of it.
+  // look's target is `detail` of it. A look with nothing finer than a CSS px (the aura, `unit` 1) has at most 1: the
+  // browser smooths it up as the last step would, and the GPU fills a quarter of the px.
   let level = 0;
   const fine = () => (level ? 0.5 : 1);
-  const unit = () => Math.min(Math.max(window.devicePixelRatio || 1, 1), 2) * fine();
+  const unit = () => Math.min(Math.max(window.devicePixelRatio || 1, 1), look.unit || 2) * fine();
   function resize() {
     const dpr = unit();
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -339,6 +358,7 @@ export function prototype(canvas, options = {}) {
     w = Math.max(2, Math.min(gpu.max, w)); h = Math.max(2, Math.min(gpu.max, h));
     if (t.w === w && t.h === h && t.smooth === smooth) return;
     t.w = w; t.h = h; t.smooth = smooth;
+    if (t === gpu.a) lift.drawnAt = NaN; // a new picture holds nothing yet to measure
     gl.bindTexture(gl.TEXTURE_2D, t.texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, smooth ? gl.LINEAR : gl.NEAREST);
@@ -352,14 +372,43 @@ export function prototype(canvas, options = {}) {
   }
 
   const tint = { rgb: [1, 1, 1], to: [1, 1, 1], mix: 0, target: 0 };
+  // The aura's lift: how much of the screen its field covers is read back from its small picture now and then (a few
+  // hundred px, twice a second of the field's time); under LIFT_LOW the lift rises toward 1 (over LIFT_RISE s of the
+  // field's time), over LIFT_HIGH it falls to 0 (over LIFT_FALL s), so nothing is seen to switch. The lift brings in
+  // a third place of the field.
+  const LIFT_LOW = 0.045, LIFT_HIGH = 0.08, LIFT_EVERY = 0.5, LIFT_RISE = 1.5, LIFT_FALL = 5;
+  // It is read from the picture the frame before drew, before this frame draws anew: by then the GPU has long finished
+  // it, so the read waits for nothing.
+  const lift = { value: 0, target: 0, readAt: -Infinity, drawnAt: NaN, pixels: null };
+  function measure() {
+    const max = own('lift'), t = lift.drawnAt;
+    if (!max) { lift.value = lift.target = 0; return; }
+    if (!Number.isFinite(t) || !gpu.a.w || Math.abs(t - lift.readAt) < LIFT_EVERY) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, gpu.a.fbo);
+    // The first reading counts as one step, not as all the time since nothing: the lift starts as slowly as ever.
+    const step = Number.isFinite(lift.readAt) ? Math.min(Math.abs(t - lift.readAt), 2) : LIFT_EVERY;
+    lift.readAt = t;
+    const w = gpu.a.w, h = gpu.a.h;
+    // The part on the screen (the picture reaches a little past it), every other px each way.
+    const x0 = Math.round(w * 0.1), y0 = Math.round(h * 0.1), cw = w - 2 * x0, ch = h - 2 * y0;
+    if (!lift.pixels || lift.pixels.length !== cw * ch * 4) lift.pixels = new Uint8Array(cw * ch * 4);
+    gl.readPixels(x0, y0, cw, ch, gl.RGBA, gl.UNSIGNED_BYTE, lift.pixels);
+    let sum = 0, n = 0;
+    for (let y = 0; y < ch; y += 2) for (let x = 0; x < cw; x += 2) { sum += Math.pow(lift.pixels[(y * cw + x) * 4 + 3] / 255, 2.2); n++; }
+    const cover = n ? sum / n : 1;
+    if (cover < LIFT_LOW) lift.target = max; else if (cover > LIFT_HIGH) lift.target = 0;
+    const k = Math.min(1, step / (lift.target > lift.value ? LIFT_RISE : LIFT_FALL));
+    lift.value += (lift.target - lift.value) * k;
+    lift.cover = cover;
+  }
   const dim = { value: 1, target: 1 };
   function render(t) {
     if (!gpu) return;
     const w = canvas.width, h = canvas.height, light = o.theme === 'light';
     const made = lookProgram(), show = gpu.show, clock = fieldClock(t);
+    if (o.look === 'aura') measure();
     const numbers = o.look === 'obsidian' ? [own('relief'), Math.max(1, own('polish')), own('spread'), 0]
-      : o.look === 'aura' ? [Math.max(0.1, own('size')), 0, 0, 0]
-      : [Math.max(0.01, own('stretch')), Math.min(1, own('rays')), 0, 0];
+      : [Math.max(0.1, own('size')), lift.value, 0, 0];
     gl.bindBuffer(gl.ARRAY_BUFFER, gpu.buffer);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -379,12 +428,14 @@ export function prototype(canvas, options = {}) {
       gl.uniform1f(u.uStopCount, stops.length / 3);
       gl.uniform3fv(u.uTint, tint.rgb);
       gl.uniform1f(u.uTintMix, tint.mix);
-      gl.uniform1f(u.uDensity, o.density);
+      gl.uniform1f(u.uDensity, own('density'));
       gl.uniform1f(u.uScale, o.scale);
       gl.uniform1f(u.uInk, theme.ink);
       gl.uniform4f(u.uP, ...numbers);
       gl.uniform2f(u.uGrow, ...gpu.grow);
+      gl.uniform2f(u.uTexel, 1 / gpu[k].w, 1 / gpu[k].h);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (k === 'a' && o.look === 'aura') lift.drawnAt = t;
     }
     // The look, from them.
     {
@@ -404,6 +455,8 @@ export function prototype(canvas, options = {}) {
       gl.uniform2f(u.uAspect, w / h, 1);
       gl.uniform1f(u.uSec, clock.time);
       gl.uniform4f(u.uP, ...numbers);
+      gl.uniform3fv(u.uTint, tint.rgb);
+      gl.uniform1f(u.uTintMix, tint.mix);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -446,11 +499,11 @@ export function prototype(canvas, options = {}) {
       dirty = true;
     }
   }
-  // Its own clock runs by speed as it goes and steps at fps; an outside clock is used as it is; paused, it holds the
-  // last frame. Keeping up is the backdrop's way: frames slower than SLOW_MS on average over WINDOW_MS make it one level
+  // Its own clock runs by speed as it goes and steps fps times a second of the page's time; an outside clock is used as
+  // it is; paused, it holds the last frame. Keeping up is the backdrop's way: frames slower than SLOW_MS on average over WINDOW_MS make it one level
   // coarser (1: half the canvas px; 2: also at most SPARSE_FPS draws a second); one try back after CALM_MS of smooth ones.
   const SLOW_MS = 50, SMOOTH_MS = 20, WINDOW_MS = 2000, CALM_MS = 10000, SPARSE_FPS = 12;
-  let flowed = START, last = 0, raf = 0, drew = false, drawnAt = 0, sum = 0, count = 0, calm = 0, tried = false;
+  let flowed = START, stepped = START, steppedAt = -Infinity, last = 0, raf = 0, drew = false, drawnAt = 0, sum = 0, count = 0, calm = 0, tried = false;
   function keepUp(dt) {
     const counts = drew && dt < 1000 && !document.hidden && o.adapt && !o.paused;
     drew = false;
@@ -476,7 +529,11 @@ export function prototype(canvas, options = {}) {
     const speed = Number.isFinite(o.speed) ? Math.max(0, o.speed) : look.speed;
     if (!o.paused) flowed += (dt / 1000) * speed;
     const outside = typeof o.clock === 'function' ? o.clock() : NaN;
-    const t = o.paused ? last : Number.isFinite(outside) ? outside : Math.floor(flowed * o.fps) / o.fps;
+    // The steps are taken in the page's time, fps a second whatever the speed (a slow flow moves less each step, not
+    // less often); a step is due a little early (0.9 of a period), so on a screen of 120 or 60 Hz they come evenly.
+    const fps = o.fps || look.fps;
+    if (at - steppedAt >= 900 / fps) { steppedAt = at; stepped = flowed; }
+    const t = o.paused ? last : Number.isFinite(outside) ? outside : stepped;
     if ((t !== last || dirty) && (level < 2 || at - drawnAt >= 1000 / SPARSE_FPS)) { last = t; dirty = false; drew = !!gpu; drawnAt = at; render(t); }
     raf = requestAnimationFrame(tick);
   }
@@ -500,6 +557,8 @@ export function prototype(canvas, options = {}) {
     get webgl() { return !!gpu; },
     /** How fine it draws: 1 full, 0.5 at half the canvas px, 0.25 also at most 12 times a second. */
     get quality() { return level === 2 ? 0.25 : fine(); },
+    /** aura: how far it is lifted out of a dark screen now (0 … lift), and the share of the screen its field covered when last read. */
+    get lift() { return { value: lift.value, cover: lift.cover }; },
     /** Stop drawing and free what it holds on the GPU. The canvas may get a new one after. */
     stop() {
       if (stopped) return;
