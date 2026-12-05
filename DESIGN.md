@@ -108,7 +108,10 @@ components:
 # Design System: ATEM
 
 This covers the home page (`index.html`, and its German twin from `scripts/de.py`). The North Star page (`north-star/`)
-keeps its own world: the ASCII backdrop and pieces drawn after the app. The legal pages use `legal.css`.
+keeps its own world: the ASCII backdrop and pieces drawn after the app. The legal pages (`legal.css`, `legal.js`) are
+the same world read at length: the bar and a giant condensed title on the stone (obsidian, drawn only while in view, fading
+into black under the title), the text in black on the sheet below in one measure, sections opened by a 2px rule with a mono
+number and a condensed-capitals name, the legal links and languages at the sheet's foot as under the form.
 
 ## Overview
 
@@ -164,7 +167,7 @@ Black stone, paper white, and two product colours used only where their product 
 
 ### Hierarchy
 - **Display** (900, `--u` × 8, line-height 0.9, uppercase, width 75 %): one statement per page (A SOFTWARE LAB, WHO WE ARE, TALK TO US).
-- **Mark** (900, `--u` × 15, width 125 %): ATEM with its block cursor, on the first page only; small in the bar after.
+- **Mark** (900, `--u` × 15, width 125 %): ATEM with its block cursor, which blinks; on the first page only, then small in the bar (blinking there too).
 - **Say** (800, `say` size, line-height 1.08, width 88 %): the sentence that follows a heading.
 - **Body** (600, `body` size, line-height 1.3, width 94 %): paragraphs, at most about 34em wide.
 - **Label** (800, uppercase, letter-spacing 0.04em, width 112 %): bar links, footer links, form labels, buttons (buttons at 900, width 110 %).
@@ -183,7 +186,7 @@ beside it, the two founders in one row split by a hairline, a programme strip un
 foot of the screen with the plain stone above it, two columns (heading and say; the form), the footer on the sheet.
 
 The pager locks only if every page fits; otherwise (phones under 760px wide, very short windows) the page scrolls freely
-and pages may grow taller than the screen. A thin column of marks at the right shows the page; the bar's small mark
+and pages may grow taller than the screen. A thin column of marks at the right shows the page (in ink while the paper sheet of the last screen is under them); the bar's small mark
 appears once the first page is left.
 
 ## Elevation & Depth
@@ -215,10 +218,10 @@ product's own control).
 - **Style:** small uppercase label type on no ground of its own. On hover the ground fills in from the left (320ms, `cubic-bezier(0.7, 0, 0.2, 1)`): paper for most links, the product's colour for North Star and Orrery, and the words turn black. The current page gets a short 2px rule under its link.
 
 ### Topic pills (form)
-- **Style:** 2px black outline, black uppercase words; when chosen or hovered the ground fills from the left with the topic's colour (cyan, red, or black for "something else", whose words then turn to sheet).
+- **Style:** 2px black outline, black uppercase words; when chosen or hovered the ground fills from the left with the topic's colour (cyan, red, or black for the others, whose words then turn to sheet).
 
 ### Inputs / Fields
-- **Style:** no box: words on the sheet over a 2px black underline, a small uppercase label above. The message field's placeholder is one sentence per topic that runs on into examples. The form's height never changes with the topic (the Orrery box keeps its room, hidden).
+- **Style:** no box: words on the sheet over a 2px black underline, a small uppercase label above. The message field's placeholder is one sentence per topic that runs on into examples. Topics sit in two rows: North Star, Orrery, something else; then your data and a report. The line under the message keeps its room for the topic that needs it (Orrery's waitlist box, a report's good-faith promise); only a report grows the sheet, upwards, by its one field (where the content is).
 - **Error:** the note under the form turns deep red and says what to fix.
 
 ### Demo screen (signature)

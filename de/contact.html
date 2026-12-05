@@ -1,59 +1,27 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#000000"><title>Kontakt · ATEM</title>
-<link rel="icon" href="/favicon.ico?v=5" sizes="32x32">
-<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
-<link rel="manifest" href="/site.webmanifest?v=5">
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontakt · ATEM</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
 <script>(function(){try{var w=localStorage.getItem('lang')||(/^de/i.test(navigator.language||'')?'de':'en'),r=document.referrer,i=r&&new URL(r).origin===location.origin;if(!/^\/de(\/|$)/.test(location.pathname)&&w==='de'&&!i)location.replace('/de'+location.pathname+location.search+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lang a');if(a)try{localStorage.setItem('lang',a.lang)}catch(e){}})})()</script>
-<link rel="stylesheet" href="/kit/v0.8.0/src/fonts.css">
-<link rel="preload" href="/kit/v0.8.0/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.8.0/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.8.0/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/kit/v0.8.0/src/tokens.css"><link rel="stylesheet" href="/kit/v0.8.0/src/name.css">
-<link rel="stylesheet" href="/legal.css?v=14">
-</head><body>
-<header><a class="name" href="/de/" aria-label="ATEM, Startseite"><span class="lab" aria-hidden="true">atem</span><span class="slash" aria-hidden="true"></span></a><nav aria-label="Rechtliches"><a href="/de/impressum">Impressum</a><a href="/de/privacy">Datenschutz</a><a href="/de/terms">Bedingungen</a><a href="/de/contact" aria-current="page">Kontakt</a><span class="lang" role="group" aria-label="Sprache"><a href="/contact" hreflang="en" lang="en">EN</a><a href="/de/contact" hreflang="de" lang="de" aria-current="true">DE</a></span></nav></header>
-<main><div class="intro"><a class="back" href="/de/">← zurück</a><h1>Schreib<br>uns</h1><p>Fragen, deine Daten oder rechtswidrige Inhalte in North Star. Wir antworten per E-Mail, auf Deutsch oder Englisch: <a href="mailto:atahankilic.dev@gmail.com">atahankilic.dev@gmail.com</a></p><noscript><style>form.contact{display:none}</style><p style="margin-top:1em">Das Formular braucht JavaScript: Schreib stattdessen an die Adresse oben.</p></noscript></div><form class="contact" method="post" novalidate onsubmit="event.preventDefault()">
-<div class="top" role="radiogroup" aria-label="Worum geht es?"><label class="t"><input type="radio" name="topic" value="question" checked><span>frage</span></label><label class="t"><input type="radio" name="topic" value="privacy"><span>datenschutz</span></label><label class="t"><input type="radio" name="topic" value="report"><span>meldung</span></label></div>
-<textarea name="message" aria-label="Deine Nachricht" placeholder="Was beschäftigt dich?" maxlength="5000"></textarea>
-<input class="place" name="link" data-report hidden aria-label="Wo der Inhalt ist" placeholder="Wo ist es? Adresse oder Workspace">
-<div class="meta"><input name="name" autocomplete="name" aria-label="Dein Name" placeholder="Name"><input type="email" name="email" autocomplete="email" aria-label="Deine E-Mail-Adresse" placeholder="E-Mail"></div>
-<label class="check" data-report hidden><input type="checkbox" name="goodFaith"> Ich bin in gutem Glauben überzeugt, dass diese Meldung richtig und vollständig ist.</label>
-<input hidden name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<div class="end"><p data-note role="status">Nur, um dir zu antworten. <a href="/de/privacy">Datenschutz</a></p><button>Senden</button></div></form></main>
-<script>window.onTopic = (t) => { document.querySelector('[name=message]').placeholder = { question: 'Was beschäftigt dich?', privacy: 'Was sollen wir zeigen, berichtigen oder löschen?', report: 'Was ist es, und warum ist es rechtswidrig?' }[t]; document.querySelector('[name=name]').placeholder = t === 'report' ? 'Name' : 'Name (optional)'; };
-const form = document.querySelector('form'), note = form.querySelector('[data-note]'), send = form.querySelector('button');
-const TOPICS = ['question', 'privacy', 'report'];
-const topic = () => form.querySelector('[name=topic]:checked').value;
-const show = () => { const t = topic(); document.body.dataset.topic = t;
-  for (const el of document.querySelectorAll('[data-report]')) el.hidden = t !== 'report';
-  for (const el of document.querySelectorAll('[data-for]')) el.hidden = !el.dataset.for.split(' ').includes(t); window.onTopic && onTopic(t); };
-const asked = new URLSearchParams(location.search).get('topic'); if (TOPICS.includes(asked)) form.querySelector(`[value=${asked}]`).checked = true;
-form.addEventListener('change', (e) => e.target.name === 'topic' && show()); setTimeout(show);
-const local = location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('endpoint');
-const ENDPOINT = local || 'https://europe-west1-north-star-db.cloudfunctions.net/contact';
-// A server that never answers: give up after 15 s, as if it couldn't be reached.
-const giveUp = () => { const c = new AbortController(); setTimeout(() => c.abort(), 15000); return c.signal; };
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const f = form.elements, report = topic() === 'report';
-  send.disabled = true;
-  note.dataset.state = '';
-  note.textContent = 'Wird gesendet…';
-  try {
-    const res = await fetch(ENDPOINT, { signal: giveUp(), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: topic(), name: f.namedItem('name').value, email: f.email.value, link: report ? f.link.value : '', message: f.message.value, goodFaith: report && f.goodFaith.checked, website: f.website.value, lang: document.documentElement.lang }) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Etwas ist schiefgelaufen. Versuch es noch einmal.');
-    form.reset();
-    show();
-    note.dataset.state = 'ok';
-    note.textContent = report ? 'Eingegangen. Wir sehen es uns an und schreiben dir die Entscheidung.' : 'Gesendet. Wir antworten per E-Mail.';
-  } catch (err) {
-    note.dataset.state = 'error';
-    note.textContent = err instanceof TypeError || err.name === 'AbortError' ? 'Wir waren nicht erreichbar. Versuch es noch einmal.' : err.message;
-  } finally {
-    send.disabled = false;
-  }
-});
-</script></body></html>
+<script>
+  // Writing to us moved into the home page's last screen ("Talk to us"). The links that still point here (from North
+  // Star, its emails, older pages) go on to it, in the language this page is in or the one the visitor chose, with
+  // their topic: ?topic=privacy and ?topic=report choose the same in the form, a question is "something else".
+  (function () {
+    var t = new URLSearchParams(location.search).get('topic'), de = /^\/de(\/|$)/.test(location.pathname);
+    try { de = de || (localStorage.getItem('lang') || (/^de/i.test(navigator.language || '') ? 'de' : 'en')) === 'de'; } catch (e) {}
+    t = { question: 'other', privacy: 'privacy', report: 'report' }[t];
+    location.replace((de ? '/de/' : '/') + (t ? '?topic=' + t : '') + '#talk');
+  })();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=/de/#talk"></noscript>
+</head>
+<body style="background: #000; color: #f2f0ea; font: 600 18px/1.4 sans-serif; padding: 24px">
+<p><a href="/de/#talk" style="color: inherit">Sprich mit uns</a></p>
+<p class="lang" role="group" aria-label="Sprache"><a href="/contact" hreflang="en" lang="en">EN</a><a href="/de/contact" hreflang="de" lang="de" aria-current="true">DE</a></p>
+</body>
+</html>

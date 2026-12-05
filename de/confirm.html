@@ -13,26 +13,28 @@
 <link rel="manifest" href="/site.webmanifest?v=5">
 <script>(function(){try{var w=localStorage.getItem('lang')||(/^de/i.test(navigator.language||'')?'de':'en'),r=document.referrer,i=r&&new URL(r).origin===location.origin;if(!/^\/de(\/|$)/.test(location.pathname)&&w==='de'&&!i)location.replace('/de'+location.pathname+location.search+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lang a');if(a)try{localStorage.setItem('lang',a.lang)}catch(e){}})})()</script>
 <link rel="stylesheet" href="/kit/v0.8.0/src/fonts.css">
-<link rel="preload" href="/kit/v0.8.0/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.8.0/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.8.0/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/kit/v0.8.0/src/tokens.css"><link rel="stylesheet" href="/kit/v0.8.0/src/name.css">
-<link rel="stylesheet" href="/legal.css?v=14">
+<link rel="preload" href="/kit/v0.8.0/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/kit/v0.8.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.8.0/src/looks.js"><link rel="modulepreload" href="/kit/v0.8.0/src/backdrop.js"><link rel="modulepreload" href="/kit/v0.8.0/src/field.js">
+<link rel="stylesheet" href="/legal.css?v=15">
 </head>
-<body>
-<header><a class="name" href="/de/" aria-label="ATEM, Startseite"><span class="lab" aria-hidden="true">atem</span><span class="slash" aria-hidden="true"></span></a><nav aria-label="Rechtliches"><a href="/de/impressum">Impressum</a><a href="/de/privacy">Datenschutz</a><a href="/de/terms">Bedingungen</a><a href="/de/contact">Kontakt</a><span class="lang" role="group" aria-label="Sprache"><a href="/confirm" hreflang="en" lang="en">EN</a><a href="/de/confirm" hreflang="de" lang="de" aria-current="true">DE</a></span></nav></header>
+<body><canvas class="field" aria-hidden="true"></canvas>
+<header class="bar"><a class="mark" href="/de/" aria-label="ATEM, Startseite">ATEM<span class="slab"></span></a><nav aria-label="ATEM"><a class="prod" href="/de/#north-star" style="--tone: #2de2e6">North Star</a><a class="prod" href="/de/#orrery" style="--tone: #e8264f">Orrery</a><span class="sep" aria-hidden="true"></span><a href="/de/#talk">Sprich mit uns</a><span class="sep" aria-hidden="true"></span><span class="lang" role="group" aria-label="Sprache"><a href="/confirm" hreflang="en" lang="en">EN</a><a href="/de/confirm" hreflang="de" lang="de" aria-current="true">DE</a></span></nav></header>
 <main>
-  <div class="intro"><a class="back" href="/de/">← zurück</a><h1>Platz bestätigen</h1></div>
+  <div class="intro"><h1>Platz bestätigen</h1></div>
   <div class="text">
-  <p>Drück auf die Schaltfläche, um auf die Orrery-Warteliste zu kommen. Ich schreibe dir dann einmal, wenn Orrery fertig ist. Du kannst die Liste jederzeit über das <a href="/de/contact?topic=privacy">Kontaktformular</a> verlassen.</p>
+  <p>Drück auf die Schaltfläche, um auf die Orrery-Warteliste zu kommen. Ich schreibe dir dann einmal, wenn Orrery fertig ist. Du kannst die Liste jederzeit über das <a href="/de/?topic=privacy#talk">Kontaktformular</a> verlassen.</p>
   <noscript><style>form[data-confirm]{display:none}</style><p>Zum Bestätigen braucht es JavaScript: Schalte es ein und öffne den Link aus der E-Mail noch einmal.</p></noscript>
   <form data-confirm method="post" onsubmit="event.preventDefault()"><button type="submit">Auf die Warteliste</button><p data-note role="status"><a href="/de/privacy">Datenschutz</a></p></form>
   </div>
 </main>
+<footer><nav aria-label="Rechtliches"><a href="/de/impressum">Impressum</a><a href="/de/privacy">Datenschutz</a><a href="/de/terms">Bedingungen</a></nav><nav class="lang" role="group" aria-label="Sprache"><a href="/confirm" hreflang="en" lang="en">EN</a><a href="/de/confirm" hreflang="de" lang="de" aria-current="true">DE</a></nav></footer>
+<script type="module" src="/legal.js?v=1"></script>
 <script>
   const local = location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('endpoint');
   const ENDPOINT = local || 'https://europe-west1-north-star-db.cloudfunctions.net/confirmWaitlist';
   const [id, token] = location.hash.slice(1).split('.');
+  // The language switch keeps the link's id and token (after #), so the other language's page can confirm too.
+  if (location.hash) document.querySelectorAll('.lang a').forEach((a) => { a.href = a.getAttribute('href') + location.hash; });
   const form = document.querySelector('[data-confirm]'), note = form.querySelector('[data-note]'), button = form.querySelector('button');
   // A server that never answers: give up after 15 s, as if it couldn't be reached.
   const giveUp = () => { const c = new AbortController(); setTimeout(() => c.abort(), 15000); return c.signal; };
@@ -48,6 +50,7 @@
       note.dataset.state = 'ok';
       note.textContent = 'Du stehst auf der Liste.';
       history.replaceState(null, '', location.pathname);
+      document.querySelectorAll('.lang a').forEach((a) => { a.href = a.getAttribute('href').split('#')[0]; });
     } catch (err) {
       button.disabled = false;
       note.dataset.state = 'error';

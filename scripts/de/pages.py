@@ -9,18 +9,13 @@ the English stands in the page. Links keep their English paths: de.py points the
 # not in a file of its own, so a German visitor is sent on before anything else is asked for.
 LANG_JS = "<script>(function(){try{var w=localStorage.getItem('lang')||(/^de/i.test(navigator.language||'')?'de':'en'),r=document.referrer,i=r&&new URL(r).origin===location.origin;if(!/^\\/de(\\/|$)/.test(location.pathname)&&w==='de'&&!i)location.replace('/de'+location.pathname+location.search+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lang a');if(a)try{localStorage.setItem('lang',a.lang)}catch(e){}})})()</script>"
 
-# The links at the top of every page.
-NAV = [
-    ('>Privacy</a><a href="/terms"', '>Datenschutz</a><a href="/terms"', 1),
-    ('>Terms</a><a href="/contact"', '>Bedingungen</a><a href="/contact"', 1),
-    ('>Contact</a><span class="lang"', '>Kontakt</a><span class="lang"', 1),
-]
-CHROME = NAV
-# The legal pages' frame (legal.css): the name, the links, the way back.
-FRAME = NAV + [
+# The legal pages' frame (legal.css): the bar at the top (the name, the products, the form), the legal links at the foot.
+FRAME = [
     ('aria-label="ATEM, home"', 'aria-label="ATEM, Startseite"', 1),
+    ('<a href="/#talk">Talk to us</a>', '<a href="/#talk">Sprich mit uns</a>', 1),
     ('<nav aria-label="Legal">', '<nav aria-label="Rechtliches">', 1),
-    ('← back', '← zurück', 1),
+    ('>Privacy</a><a href="/terms"', '>Datenschutz</a><a href="/terms"', 1),
+    ('>Terms</a></nav>', '>Bedingungen</a></nav>', 1),
 ]
 SORRY = [
     ("'Something went wrong. Try again.'", "'Etwas ist schiefgelaufen. Versuch es noch einmal.'", 1),
@@ -53,6 +48,8 @@ HOME = [
     ('href="#who">Who we are</a>', 'href="#who">Wer wir sind</a>', 1),
     ('class="pn" href="#talk">Talk to us</a>', 'class="pn" href="#talk">Sprich mit uns</a>', 1),
     ('<nav class="dots" aria-label="Pages">', '<nav class="dots" aria-label="Seiten">', 1),
+    ('<nav aria-label="Pages">', '<nav aria-label="Seiten">', 1),
+    ('<nav aria-label="Legal">', '<nav aria-label="Rechtliches">', 1),
     ('aria-label="Page ${i + 1}"', 'aria-label="Seite ${i + 1}"', 1),
     # 1. Hero.
     ('>A software lab</h1>', '>Ein Software-Lab</h1>', 1),
@@ -98,8 +95,8 @@ HOME = [
     ("'PART OF')", "'TEIL VON')", 2),
     ("'SOLVES')", "'LÖST')", 1),
     ("const Q = 'three weeks, €3,000. what kills this first?';", "const Q = 'drei wochen, 3.000 €. woran scheitert das zuerst?';", 1),
-    ("const A = [['The walk. ', 1], ['In ', 0], ['d1', 2], ['Interviews seven of twelve said they won’t walk. ', 0], ['Test lobbies first: €180, one week.', 1]];",
-     "const A = [['Der Weg. ', 1], ['In ', 0], ['d1', 2], ['Interviews sagten sieben von zwölf, dass sie nicht hinlaufen. ', 0], ['Teste zuerst Lobbys: 180 €, eine Woche.', 1]];", 1),
+    ("const A = [['The walk. ', 1], ['In ', 0], ['d1', 2], ['Interviews, seven of twelve said they won’t walk. ', 0], ['Test lobbies first: €180, one week.', 1]];",
+     "const A = [['Der Weg. ', 1], ['In ', 0], ['d1', 2], ['Interviews, sieben von zwölf sagten, dass sie nicht hinlaufen. ', 0], ['Teste zuerst Lobbys: 180 €, eine Woche.', 1]];", 1),
     # 4. Orrery.
     ('<span class="state">Soon</span>', '<span class="state">Bald</span>', 1),
     ('<p class="say">Your company has AI. It’s intelligent enough. What it lacks is context: knowledge of your company, your people and how your processes really run.</p>',
@@ -114,7 +111,7 @@ HOME = [
     ('id="chip">no context</span>', 'id="chip">kein Kontext</span>', 1),
     ("'Orrery · 3 sources' : 'no context'", "'Orrery · 3 Quellen' : 'kein Kontext'", 1),
     ("kn.textContent = on ? 'on' : 'off'", "kn.textContent = on ? 'an' : 'aus'", 1),
-    ('<h4>Context <em id="kn">off</em></h4>', '<h4>Kontext <em id="kn">aus</em></h4>', 1),
+    ('<h3>Context <em id="kn">off</em></h3>', '<h3>Kontext <em id="kn">aus</em></h3>', 1),
     ('Draft the renewal email to Müller GmbH.', 'Entwirf die Mail zur Vertragsverlängerung an die Müller GmbH.', 1),
     ('Done. I kept last year’s terms and left the price open for you.', 'Fertig. Ich habe die Konditionen vom letzten Jahr übernommen und den Preis für dich offen gelassen.', 1),
     ('Can we give Müller GmbH 15% off their renewal?', 'Können wir der Müller GmbH 15 % Rabatt auf die Verlängerung geben?', 1),
@@ -148,30 +145,42 @@ HOME = [
     ('<p class="say">An idea, a problem, a question. Or just hello.</p>', '<p class="say">Eine Idee, ein Problem, eine Frage. Oder einfach hallo.</p>', 1),
     ('<legend>About</legend>', '<legend>Worum geht’s</legend>', 1),
     ('<span>Something else</span>', '<span>Etwas anderes</span>', 1),
+    ('<span>Your data</span>', '<span>Deine Daten</span>', 1),
+    ('<span>Report content</span>', '<span>Inhalt melden</span>', 1),
+    ('<span>Where is it?</span>', '<span>Wo ist der Inhalt?</span>', 1),
+    ('placeholder="Its address, or the workspace and card"', 'placeholder="Seine Adresse, oder Workspace und Karte"', 1),
+    (' I believe in good faith that this report is accurate and complete.', ' Ich bin in gutem Glauben überzeugt, dass diese Meldung richtig und vollständig ist.', 1),
     ('<span>Email</span>', '<span>E-Mail</span>', 1),
     ('<span>Message</span>', '<span>Nachricht</span>', 1),
     ('placeholder="What’s on your mind?"', 'placeholder="Was beschäftigt dich?"', 1),
     ('Also tell me when Orrery is ready', 'Sag mir auch, wenn Orrery fertig ist', 1),
     ('Only used to answer you. <a href="/privacy">Privacy</a>', 'Nur, um dir zu antworten. <a href="/privacy">Datenschutz</a>', 1),
     ('>Send message<svg', '>Nachricht senden<svg', 1),
-    ('Thank you. We’ll write back soon.<small hidden>Check your inbox too: a link there confirms your place on Orrery’s waitlist.</small>',
-     'Danke. Wir schreiben dir bald zurück.<small hidden>Schau auch in dein Postfach: Ein Link dort bestätigt deinen Platz auf der Warteliste für Orrery.</small>', 1),
+    ('<span class="thanks">Thank you. We’ll write back soon.</span><span class="taken" hidden>Received. We’ll look into it and write to you with our decision.</span><small hidden>Check your inbox too: a link there confirms your place on Orrery’s waitlist.</small>',
+     '<span class="thanks">Danke. Wir schreiben dir bald zurück.</span><span class="taken" hidden>Eingegangen. Wir sehen es uns an und schreiben dir unsere Entscheidung.</span><small hidden>Schau auch in dein Postfach: Ein Link dort bestätigt deinen Platz auf der Warteliste für Orrery.</small>', 1),
     ("'north-star': 'Tell us about your idea, or where you’re stuck with it. Maybe you have an idea for an app but can’t tell if anyone needs it, or your team argues about priorities every week.',",
      "'north-star': 'Erzähl uns von deiner Idee, oder wo du damit feststeckst. Vielleicht hast du eine Idee für eine App, weißt aber nicht, ob jemand sie braucht, oder dein Team streitet jede Woche über Prioritäten.',", 1),
     ("orrery: 'Where does AI fall short at your company? Maybe your support bot doesn’t know your refund rules, new people ask what the wiki already answers, or your AI writes good emails but gets your prices wrong.',",
      "orrery: 'Wo kommt KI in deiner Firma zu kurz? Vielleicht kennt euer Support-Bot eure Erstattungsregeln nicht, neue Leute fragen, was im Wiki längst steht, oder eure KI schreibt gute Mails, nennt aber falsche Preise.',", 1),
     ("other: 'What’s on your mind? A question, an idea, or just hello. Maybe you’re working on something similar and want to compare notes, or you’d like to work with us.',",
      "other: 'Was beschäftigt dich? Eine Frage, eine Idee oder einfach hallo. Vielleicht arbeitest du an etwas Ähnlichem und willst dich austauschen, oder du möchtest mit uns arbeiten.',", 1),
+    ("privacy: 'What should we show you, correct or delete? Say which data it is about: your place on Orrery’s waitlist, your North Star account, or a message you sent us.',",
+     "privacy: 'Was sollen wir dir zeigen, berichtigen oder löschen? Sag, um welche Daten es geht: deinen Platz auf der Warteliste für Orrery, dein North-Star-Konto oder eine Nachricht, die du uns geschickt hast.',", 1),
+    ("report: 'What is it, and why is it illegal? Say which law or right it breaks, as exactly as you can.',",
+     "report: 'Was ist es, und warum ist es rechtswidrig? Sag so genau wie möglich, gegen welches Gesetz oder Recht es verstößt.',", 1),
+    ("say('Enter your name.', 'error')", "say('Gib deinen Namen ein.', 'error')", 1),
+    ("say('Say where the content is.', 'error')", "say('Sag, wo der Inhalt ist.', 'error')", 1),
+    ("say('Confirm that what you report is accurate and complete.', 'error')", "say('Bestätige, dass deine Meldung richtig und vollständig ist.', 'error')", 1),
     ('say("That doesn\'t look like an email.", \'error\')', "say('Das sieht nicht nach einer E-Mail-Adresse aus.', 'error')", 1),
     ("say('Write a message.', 'error')", "say('Schreib eine Nachricht.', 'error')", 1),
     ("say('Sending…')", "say('Wird gesendet…')", 1),
-    ('>Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>', '>Datenschutz</a><a href="/terms">Bedingungen</a><a href="/contact">Kontakt</a></nav>', 1),
+    ('>Privacy</a><a href="/terms">Terms</a></nav>', '>Datenschutz</a><a href="/terms">Bedingungen</a></nav>', 1),
 ] + SORRY
 
 NORTH_STAR = [
     ('aria-label="ATEM, home"', 'aria-label="ATEM, Startseite"', 1),
-    ('<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a>',
-     '<a href="/privacy">Datenschutz</a><a href="/terms">Bedingungen</a><a href="/contact">Kontakt</a>', 1),
+    ('<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/#talk">Talk to us</a>',
+     '<a href="/privacy">Datenschutz</a><a href="/terms">Bedingungen</a><a href="/#talk">Sprich mit uns</a>', 1),
     ('<html lang="en">', '<html lang="de">', 1),
     ('<title>North Star: one workspace for your idea · ATEM</title>',
      '<title>North Star: ein Arbeitsbereich für deine Idee · ATEM</title>', 1),
@@ -235,42 +244,26 @@ TERMS = FRAME + [
     ('<title>Terms · ATEM</title>', '<title>Nutzungsbedingungen · ATEM</title>', 1),
 ]
 
-# Already German: only its frame changes.
-IMPRESSUM = FRAME
+# Already German: only its frame changes (in English it says so, lang="en").
+IMPRESSUM = FRAME + [
+    ('<header class="bar" lang="en">', '<header class="bar">', 1),
+    ('<footer lang="en">', '<footer>', 1),
+]
 
-CONTACT = FRAME + SORRY + [
+# Only a way on now: to the home page's form, the German one from here.
+CONTACT = [
     ('<html lang="en">', '<html lang="de">', 1),
     ('<title>Contact · ATEM</title>', '<title>Kontakt · ATEM</title>', 1),
-    ('<h1>Write<br>to us</h1>', '<h1>Schreib<br>uns</h1>', 1),
-    ('Questions, your data, or illegal content in North Star. We answer by email, in English or German: ',
-     'Fragen, deine Daten oder rechtswidrige Inhalte in North Star. Wir antworten per E-Mail, auf Deutsch oder Englisch: ', 1),
-    ('The form needs JavaScript: write to the address above instead.', 'Das Formular braucht JavaScript: Schreib stattdessen an die Adresse oben.', 1),
-    ('aria-label="What is it about?"', 'aria-label="Worum geht es?"', 1),
-    ('<span>question</span>', '<span>frage</span>', 1),
-    ('<span>privacy</span>', '<span>datenschutz</span>', 1),
-    ('<span>report</span>', '<span>meldung</span>', 1),
-    ('aria-label="Your message" placeholder="What’s on your mind?"', 'aria-label="Deine Nachricht" placeholder="Was beschäftigt dich?"', 1),
-    ('aria-label="Where the content is" placeholder="Where is it? Its address or workspace"',
-     'aria-label="Wo der Inhalt ist" placeholder="Wo ist es? Adresse oder Workspace"', 1),
-    ('aria-label="Your name"', 'aria-label="Dein Name"', 1),
-    ('aria-label="Your email" placeholder="Email"', 'aria-label="Deine E-Mail-Adresse" placeholder="E-Mail"', 1),
-    (' I believe in good faith that this report is accurate and complete.',
-     ' Ich bin in gutem Glauben überzeugt, dass diese Meldung richtig und vollständig ist.', 1),
-    ('Only used to answer you. <a href="/privacy">Privacy</a>', 'Nur, um dir zu antworten. <a href="/privacy">Datenschutz</a>', 1),
-    ('<button>Send</button>', '<button>Senden</button>', 1),
-    ("{ question: 'What’s on your mind?', privacy: 'What should we show, correct or delete?', report: 'What is it, and why is it illegal?' }",
-     "{ question: 'Was beschäftigt dich?', privacy: 'Was sollen wir zeigen, berichtigen oder löschen?', report: 'Was ist es, und warum ist es rechtswidrig?' }", 1),
-    ("'Sending…'", "'Wird gesendet…'", 1),
-    ("'Received. We look at it and write to you with the decision.'", "'Eingegangen. Wir sehen es uns an und schreiben dir die Entscheidung.'", 1),
-    ("'Sent. We answer by email.'", "'Gesendet. Wir antworten per E-Mail.'", 1),
+    ('content="0; url=/#talk"', 'content="0; url=/de/#talk"', 1),
+    ('>Talk to us</a>', '>Sprich mit uns</a>', 1),
 ]
 
 CONFIRM = FRAME + SORRY + [
     ('<html lang="en">', '<html lang="de">', 1),
     ('<title>Confirm · ATEM</title>', '<title>Bestätigen · ATEM</title>', 1),
     ('<h1>Confirm your place</h1>', '<h1>Platz bestätigen</h1>', 1),
-    ('Press the button to join the Orrery waitlist. I then write to you once, when Orrery is ready. You can leave the list at any time with the <a href="/contact?topic=privacy">contact form</a>.',
-     'Drück auf die Schaltfläche, um auf die Orrery-Warteliste zu kommen. Ich schreibe dir dann einmal, wenn Orrery fertig ist. Du kannst die Liste jederzeit über das <a href="/contact?topic=privacy">Kontaktformular</a> verlassen.', 1),
+    ('Press the button to join the Orrery waitlist. I then write to you once, when Orrery is ready. You can leave the list at any time with the <a href="/?topic=privacy#talk">contact form</a>.',
+     'Drück auf die Schaltfläche, um auf die Orrery-Warteliste zu kommen. Ich schreibe dir dann einmal, wenn Orrery fertig ist. Du kannst die Liste jederzeit über das <a href="/?topic=privacy#talk">Kontaktformular</a> verlassen.', 1),
     ('Confirming needs JavaScript: turn it on and open the link in the email again.',
      'Zum Bestätigen braucht es JavaScript: Schalte es ein und öffne den Link aus der E-Mail noch einmal.', 1),
     ('>Join the waitlist</button>', '>Auf die Warteliste</button>', 1),
