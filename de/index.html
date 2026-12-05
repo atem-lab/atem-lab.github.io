@@ -23,7 +23,7 @@
 <link rel="icon" href="/favicon.ico?v=6" sizes="32x32">
 <link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
-<link rel="manifest" href="/site.webmanifest?v=6">
+<link rel="manifest" href="/site.webmanifest?v=7">
 <script type="application/ld+json">
 { "@context": "https://schema.org", "@graph": [
   { "@type": "Organization", "@id": "https://atem-lab.com/#org", "name": "ATEM", "alternateName": ["ATEM Lab", "atem-lab"], "url": "https://atem-lab.com/", "logo": "https://atem-lab.com/icon-512.png", "sameAs": ["https://github.com/atem-lab"] },
@@ -148,10 +148,9 @@
   html:active-view-transition-type(next)::view-transition-new(root) { animation: vt-from-right 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
   html:active-view-transition-type(back)::view-transition-old(root) { animation: vt-to-right 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
   html:active-view-transition-type(back)::view-transition-new(root) { animation: vt-from-left 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
-  .go { display: inline-block; background: var(--tone); color: #000; text-decoration: none; text-transform: uppercase; font-weight: 900; font-stretch: 110%; font-size: clamp(14px, calc(var(--u) * 0.9), 26px); padding: 0.75em 1.1em 0.7em; }
-  .go:hover { background: var(--paper); }
+  .go { display: inline-block; color: #000; text-decoration: none; text-transform: uppercase; font-weight: 900; font-stretch: 110%; font-size: clamp(14px, calc(var(--u) * 0.9), 26px); padding: 0.75em 1.1em 0.7em; }
   .go.line { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 2px var(--paper); }
-  .go.line:hover { background: var(--paper); color: #000; }
+  .go.line:hover { color: #000; }
 
   /* Forms: the one form is the sheet's (below); these are its bare fields. */
   input, textarea { all: unset; box-sizing: border-box; min-width: 0; font: 650 clamp(15px, calc(var(--u) * 0.92), 26px)/1.25 'Mona Sans', sans-serif; }
@@ -356,8 +355,7 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
   }
 
   /* 6. Talk to us: a whole screen, the sheet at its foot; above it, only the stone. */
-  .page.ft-sheet { height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--bar) 0 0; }
-  html.loose .page.ft-sheet { height: auto; min-height: 100svh; }
+  .page.ft-sheet { display: flex; flex-direction: column; justify-content: flex-end; padding: var(--bar) 0 0; }
   .ft-sheet .sheet { background: var(--sheet); color: #000; }
   .ft-sheet ::selection { background: #000; color: var(--sheet); }
   .fwrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--m) * 2.2); align-items: start; padding: calc(var(--m) * 1.8) var(--m) calc(var(--m) * 1.2); }
@@ -561,8 +559,8 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
     <h2 class="big cond" style="--s: 8">Wer wir sind</h2>
     <div class="wc-lead"><p class="lead">Wir stehen am Anfang, und das ist uns recht. Was wir als Nächstes bauen, formen die Menschen, die jetzt mit uns sprechen: die Probleme, die sie mitbringen, die Ideen, bei denen sie feststecken, die Dinge, die noch nicht funktionieren.</p><a class="go wgo" href="#talk">Sprich mit uns<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></div>
     <div class="wc-people">
-      <div class="cp"><div class="ring"><img src="/team/atahan.webp" alt="Atahan Kılıç" class="a"></div><div><h3>Atahan Kılıç</h3><p class="role">Mitgründer</p><p class="edu"><b>TUM</b>M.Sc. Informatik</p><p class="links"><a href="https://www.linkedin.com/in/atahan-kilic" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a href="https://atahankilc.github.io/" rel="noopener">Website<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
-      <div class="cp"><div class="ring"><img src="/team/melike.webp" alt="Melike Köse"></div><div><h3>Melike Köse</h3><p class="role">Mitgründerin</p><p class="edu"><b>TUM</b>M.Sc. Management &amp; Technology</p><p class="links"><a href="https://www.linkedin.com/in/melike-k%C3%B6se/" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
+      <div class="cp"><div class="ring"><img src="/team/atahan.webp" loading="lazy" decoding="async" alt="Atahan Kılıç" class="a"></div><div><h3>Atahan Kılıç</h3><p class="role">Mitgründer</p><p class="edu"><b>TUM</b>M.Sc. Informatik</p><p class="links"><a href="https://www.linkedin.com/in/atahan-kilic" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a href="https://atahankilc.github.io/" rel="noopener">Website<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
+      <div class="cp"><div class="ring"><img src="/team/melike.webp" loading="lazy" decoding="async" alt="Melike Köse"></div><div><h3>Melike Köse</h3><p class="role">Mitgründerin</p><p class="edu"><b>TUM</b>M.Sc. Management &amp; Technology</p><p class="links"><a href="https://www.linkedin.com/in/melike-k%C3%B6se/" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
     </div>
     <div class="mm"><span class="k">Entsteht bei</span><span><b>Manage and More</b>, dem Entrepreneurship-Programm von UnternehmerTUM in München</span><a href="https://www.manageandmore.de" rel="noopener">manageandmore.de<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></div>
   </section>
@@ -601,7 +599,7 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
     </div>
     <footer>
       <nav aria-label="Rechtliches"><a href="/de/impressum">Impressum</a><a href="/de/privacy">Datenschutz</a><a href="/de/terms">Bedingungen</a></nav>
-      <nav class="c lang" role="group" aria-label="Sprache"><a href="/" hreflang="en" lang="en">EN</a><a href="/de/" hreflang="de" lang="de" aria-current="true">DE</a></nav>
+      <nav class="lang" role="group" aria-label="Sprache"><a href="/" hreflang="en" lang="en">EN</a><a href="/de/" hreflang="de" lang="de" aria-current="true">DE</a></nav>
     </footer>
    </div>
   </section>
@@ -616,13 +614,15 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
   const touch = matchMedia('(pointer: coarse)');
 
   // A giant line still too wide for its page shrinks until it fits.
+  // All are reset first and measured together, so the page is laid out once, not once per line.
   const fit = () => {
-    for (const el of document.querySelectorAll('.big')) {
-      el.style.fontSize = '';
-      const box = el.parentElement.clientWidth - parseFloat(getComputedStyle(el.parentElement).paddingLeft) - parseFloat(getComputedStyle(el.parentElement).paddingRight);
-      const w = el.getBoundingClientRect().width;
-      if (w > box) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * box / w * 0.99 + 'px';
-    }
+    const els = [...document.querySelectorAll('.big')];
+    for (const el of els) el.style.fontSize = '';
+    const sizes = els.map((el) => {
+      const ps = getComputedStyle(el.parentElement), box = el.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+      return [el, box, el.getBoundingClientRect().width, parseFloat(getComputedStyle(el).fontSize)];
+    });
+    for (const [el, box, w, size] of sizes) if (w > box) el.style.fontSize = size * box / w * 0.99 + 'px';
   };
 
   // Pages lock when every one fits its screen; if one doesn't (a very short window), the page scrolls freely instead.
@@ -699,8 +699,8 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
   const dots = document.querySelector('.dots');
   dots.innerHTML = pages.map((p, i) => `<a href="#${p.id}" aria-label="Seite ${i + 1}"></a>`).join('');
   // The stone wears the colour of the page on screen (a product's), and none elsewhere. The backdrop (the module at the end) may not have
-  // started yet when the first page is marked, so this waits for it.
-  const hue = () => { const c = pages[at].dataset.hue || null; if (window.tone) window.tone(c); else setTimeout(hue, 60); };
+  // started yet when the first page is marked: it takes window.hue when it starts.
+  const hue = () => { window.hue = pages[at].dataset.hue || null; if (window.tone) window.tone(window.hue); };
   const mark = () => {
     [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === at));
     document.querySelectorAll('.bar nav .pn').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + pages[at].id));
@@ -852,18 +852,30 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
 
   // Sending: the message goes to the contact function: a product or "something else" as a question with its topic
   // written above it, your data and reports as what they are. For Orrery, with the box ticked, the email also goes to
-  // the waitlist (which sends its own link to confirm). Local tries can point both elsewhere: 127.0.0.1/?api=<url>.
+  // the waitlist at the same time (which sends its own link to confirm). Local tries can point both elsewhere:
+  // 127.0.0.1/?api=<url>.
   {
     const local = location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('api');
     const API = local || 'https://europe-west1-north-star-db.cloudfunctions.net';
     const NAMES = { 'north-star': 'North Star', orrery: 'Orrery', other: 'Something else' };
     const note = msg.querySelector('.note'), button = msg.querySelector('button[type=submit]'), first = note.innerHTML, sent = document.querySelector('.sent');
     const say = (text, state) => { note.textContent = text; note.dataset.state = state || ''; };
-    // A server that never answers: give up after 15 s, as if it couldn't be reached.
-    const post = (path, body) => { const c = new AbortController(); setTimeout(() => c.abort(), 15000);
-      return fetch(`${API}/${path}`, { signal: c.signal, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); };
+    // A server that never answers: give up after 30 s, as if it couldn't be reached. (A function that has slept starts
+    // in about 4 s, and sending the mail takes a few more: 15 s was sometimes too short, and a message given up on
+    // could still arrive.)
+    const post = (path, body, ms = 30000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+      return fetch(`${API}/${path}`, { signal: c.signal, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).finally(() => clearTimeout(t)); };
+    // The functions sleep when nobody has written for a while, and the first request then waits for one to start. So
+    // both are woken as soon as someone heads for the form (its page comes up, or the form is pointed at or used): with
+    // a request the server drops as a bot's (the trap field filled in), which carries nothing and sends nothing.
+    let woke = false;
+    const wake = () => { if (woke) return; woke = true; for (const path of ['contact', 'joinWaitlist']) post(path, { website: 'wake' }, 10000).catch(() => {}); };
+    const talk = document.getElementById('talk');
+    new MutationObserver(() => { if (talk.classList.contains('on')) wake(); }).observe(talk, { attributes: true, attributeFilter: ['class'] });
+    msg.addEventListener('pointerenter', wake); msg.addEventListener('focusin', wake);
     msg.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (button.disabled) return;
       const f = msg.elements, v = chosen(), report = v === 'report', email = f.email.value.trim(), text = f.message.value.trim(), name = f.name.value.trim(), link = f.link.value.trim();
       if (report && !name) { f.name.focus(); return say('Gib deinen Namen ein.', 'error'); }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { f.email.focus(); return say('Das sieht nicht nach einer E-Mail-Adresse aus.', 'error'); }
@@ -873,19 +885,22 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
       const lang = document.documentElement.lang, website = f.website.value;
       const body = NAMES[v] ? { topic: 'question', message: `About: ${NAMES[v]}\n\n${text}` } : { topic: v, message: text };
       button.disabled = true; say('Wird gesendet…');
+      // A slow answer says it is still on its way, so the form never looks stuck.
+      const slow = setTimeout(() => say('Wird noch gesendet. Nach einer ruhigen Weile dauert das ein paar Sekunden.'), 4000);
+      // Orrery's waitlist is asked at the same time as the message, not after it: the two never wait for each other.
+      const listing = v === 'orrery' && f.waitlist.checked ? post('joinWaitlist', { email, product: 'orrery', website, lang }).then((r) => r.ok, () => false) : Promise.resolve(false);
       try {
         const res = await post('contact', { ...body, name, email, link: report ? link : '', goodFaith: report && f.goodFaith.checked, website, lang });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'Etwas ist schiefgelaufen. Versuch es noch einmal.');
-        let listed = false;
-        if (v === 'orrery' && f.waitlist.checked) listed = await post('joinWaitlist', { email, product: 'orrery', website, lang }).then((r) => r.ok, () => false);
+        const listed = await listing;
         sent.querySelector('.thanks').hidden = report; sent.querySelector('.taken').hidden = !report;
         sent.querySelector('small').hidden = !listed;
-        msg.reset(); topic(); msg.classList.add('done'); sent.focus({ preventScroll: true });
+        msg.reset(); topic(); msg.classList.add('done'); layout(); sent.focus({ preventScroll: true });
       } catch (err) {
         // A request that never got an answer is a TypeError in every browser; one we gave up on is an AbortError.
         say(err instanceof TypeError || err.name === 'AbortError' ? 'Wir waren nicht erreichbar. Versuch es noch einmal.' : err.message, 'error');
-      } finally { button.disabled = false; }
+      } finally { clearTimeout(slow); button.disabled = false; }
     });
     msg.addEventListener('input', () => { if (note.dataset.state === 'error') { note.innerHTML = first; note.dataset.state = ''; } });
   }
@@ -905,6 +920,7 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
   // window.tone), the form's topic while it is pointed at or in use ([data-tone]).
   const tone = (c) => field.setTint(c || null, c ? 0.82 : 0);
   window.tone = tone;
+  if (window.hue) tone(window.hue);
   for (const el of document.querySelectorAll('[data-tone]')) {
     const on = () => tone(el.dataset.tone), off = () => tone(null);
     el.addEventListener('pointerenter', on); el.addEventListener('pointerleave', off);

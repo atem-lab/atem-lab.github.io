@@ -10,11 +10,20 @@
   // North Star lived at /north-star/ until 2026-11-24 and is now at its own address: its old links go on to the same place.
   const old = location.pathname.match(/^\/north-star\/(.+)$/);
   if (old) location.replace('https://north-star.atem-lab.com/' + old[1].replace(/^\/+/, '') + location.search + location.hash);
+  // /contact is gone: writing to us is the home page's last screen. North Star and its emails still say
+  // "atem-lab.com/contact", so that address goes on to the form, in German from /de/contact or for a visitor who chose
+  // German, with its topic (?topic=privacy and ?topic=report choose the same, a question is "something else").
+  else if (/^\/(de\/)?contact(\.html)?\/?$/.test(location.pathname)) {
+    let t = new URLSearchParams(location.search).get('topic'), de = location.pathname.startsWith('/de/');
+    try { de = de || (localStorage.getItem('lang') || (/^de/i.test(navigator.language || '') ? 'de' : 'en')) === 'de'; } catch (e) {}
+    t = { question: 'other', privacy: 'privacy', report: 'report' }[t];
+    location.replace((de ? '/de/' : '/') + (t ? '?topic=' + t : '') + '#talk');
+  }
 </script>
 <link rel="icon" href="/favicon.ico?v=6" sizes="32x32">
 <link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
-<link rel="manifest" href="/site.webmanifest?v=6">
+<link rel="manifest" href="/site.webmanifest?v=7">
 <link rel="stylesheet" href="/kit/v0.10.0/src/fonts.css">
 <link rel="preload" href="/kit/v0.10.0/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="/kit/v0.10.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.10.0/src/field.js">

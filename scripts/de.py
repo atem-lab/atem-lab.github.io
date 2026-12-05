@@ -39,7 +39,7 @@ import scene  # noqa: E402
 LOCK = HERE / 'de' / 'legal.lock'
 SITEMAP = ROOT / 'sitemap.xml'
 # Pages that exist in both languages: a link to one of them from a German page goes to its German twin.
-TWINS = ('/', '/north-star/', '/impressum', '/privacy', '/terms', '/contact', '/confirm')
+TWINS = ('/', '/north-star/', '/impressum', '/privacy', '/terms', '/confirm')
 BLOCK = re.compile(r'<(h1|h2|p|li)((?:\s[^>]*)?)>(.*?)</\1>', re.S)
 
 

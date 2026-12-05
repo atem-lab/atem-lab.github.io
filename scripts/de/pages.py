@@ -174,6 +174,7 @@ HOME = [
     ('say("That doesn\'t look like an email.", \'error\')', "say('Das sieht nicht nach einer E-Mail-Adresse aus.', 'error')", 1),
     ("say('Write a message.', 'error')", "say('Schreib eine Nachricht.', 'error')", 1),
     ("say('Sending…')", "say('Wird gesendet…')", 1),
+    ("say('Still sending. After a quiet while this takes a few seconds.')", "say('Wird noch gesendet. Nach einer ruhigen Weile dauert das ein paar Sekunden.')", 1),
     ('>Privacy</a><a href="/terms">Terms</a></nav>', '>Datenschutz</a><a href="/terms">Bedingungen</a></nav>', 1),
 ] + SORRY
 
@@ -250,13 +251,6 @@ IMPRESSUM = FRAME + [
     ('<footer lang="en">', '<footer>', 1),
 ]
 
-# Only a way on now: to the home page's form, the German one from here.
-CONTACT = [
-    ('<html lang="en">', '<html lang="de">', 1),
-    ('<title>Contact · ATEM</title>', '<title>Kontakt · ATEM</title>', 1),
-    ('content="0; url=/#talk"', 'content="0; url=/de/#talk"', 1),
-    ('>Talk to us</a>', '>Sprich mit uns</a>', 1),
-]
 
 CONFIRM = FRAME + SORRY + [
     ('<html lang="en">', '<html lang="de">', 1),
@@ -278,6 +272,5 @@ PAGES = [
     ('privacy.html', 'de/privacy.html', PRIVACY),
     ('terms.html', 'de/terms.html', TERMS),
     ('impressum.html', 'de/impressum.html', IMPRESSUM),
-    ('contact.html', 'de/contact.html', CONTACT),
     ('confirm.html', 'de/confirm.html', CONFIRM),
 ]

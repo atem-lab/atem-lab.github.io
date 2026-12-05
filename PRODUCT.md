@@ -34,7 +34,7 @@ A static site on GitHub Pages (pushing `main` deploys). English pages are the so
 ## Capabilities and Constraints
 
 - The home page's background is the kit's **obsidian** backdrop (a WebGL relief of black polished stone; it takes a product's colour while that product's screen is on). The North Star page keeps the ASCII backdrop.
-- The home page's form ("Talk to us") is the only way to write to us: North Star, Orrery, something else, your data, or a report of illegal content (DSA). It sends to the contact function (in the north-star repo) and, for Orrery, also to the waitlist. `/contact` only forwards to it.
+- The home page's form ("Talk to us") is the only way to write to us: North Star, Orrery, something else, your data, or a report of illegal content (DSA). It sends to the contact function (in the north-star repo) and, for Orrery, also to the waitlist. `/contact` is no page: the 404 page forwards it to the form.
 - Animations always play; never gate on `prefers-reduced-motion` (user, binding).
 - Made-up company names only in examples; no invented customers, metrics, testimonials or press.
 - Legal pages (Impressum, Privacy, Terms), the form and the language switch stay reachable from every page.
