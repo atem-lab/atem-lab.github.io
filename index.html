@@ -358,7 +358,10 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
   .about input { position: absolute; opacity: 0; pointer-events: none; }
   .pills { display: flex; flex-wrap: wrap; gap: 0.35em 0.3em; }
   /* The two that are not a conversation: small underlined words, the chosen one heavy and underlined thick. */
+  /* Your data and a report are not offered here: they show only when a link asks for one (/?topic=privacy#talk from the
+     privacy policy, /?topic=report#talk from the Impressum and the terms), and then only the one asked for. */
   .side { display: flex; flex-wrap: wrap; gap: 0.3em 1.1em; }
+  .side label:not(.asked) { display: none; }
   .side span { display: block; padding: 0.3em 0; font-weight: 700; font-stretch: 105%; font-size: clamp(12px, calc(var(--u) * 0.72), 20px); color: #55534f; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: color 200ms; }
   .side label:hover span { color: #000; }
   .side input:checked + span { color: #000; font-weight: 900; text-decoration-thickness: 3px; }
@@ -833,7 +836,7 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
   msg.addEventListener('change', (e) => { if (e.target.name !== 'topic') return; const was = msg.classList.contains('is-report'); topic(); if (was !== msg.classList.contains('is-report')) layout(); });
   // A link can choose the topic: /?topic=report#talk (the old contact page sends its links here so).
   const asked = new URLSearchParams(location.search).get('topic');
-  if (TOPICS.includes(asked)) msg.querySelector(`.about input[value="${asked}"]`).checked = true;
+  if (TOPICS.includes(asked)) { const r = msg.querySelector(`.about input[value="${asked}"]`); r.checked = true; r.closest('.side label')?.classList.add('asked'); }
   topic();
 
   // Sending: the message goes to the contact function: a product or "something else" as a question with its topic

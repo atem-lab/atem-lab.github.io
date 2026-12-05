@@ -111,7 +111,7 @@ This covers the home page (`index.html`, and its German twin from `scripts/de.py
 keeps its own world: the ASCII backdrop and pieces drawn after the app. The legal pages (`legal.css`, `legal.js`) are
 the same world read at length, in two panels: at the left the bar and a giant condensed title on the stone (obsidian),
 staying put while you read; at the right the sheet with all the text, sections opened by a 2px rule with a mono number and
-a condensed-capitals name, the legal links and languages at its foot as under the form. Under 1100px wide the panels
+a condensed-capitals name, the legal links and languages at its foot as under the form; they open as they are, with no motion. Under 1100px wide the panels
 stack: the stone is a band at the top (drawn only while in view, fading into black under the title) and the sheet follows.
 
 ## Overview
@@ -224,7 +224,7 @@ product's own control).
 - **Style:** 2px black outline, black uppercase words; when chosen or hovered the ground fills from the left with the topic's colour (cyan, red, or black for the others, whose words then turn to sheet).
 
 ### Inputs / Fields
-- **Style:** no box: words on the sheet over a 2px black underline, a small uppercase label above. The message field's placeholder is one sentence per topic that runs on into examples. Topics sit in one row: the three pills (North Star, Orrery, something else) at the left, and at the right, smaller and quieter, your data and a report as plain underlined words (black and heavier when chosen). The line under the message keeps its room for the topic that needs it (Orrery's waitlist box, a report's good-faith promise); only a report grows the sheet, upwards, by its one field (where the content is).
+- **Style:** no box: words on the sheet over a 2px black underline, a small uppercase label above. The message field's placeholder is one sentence per topic that runs on into examples. Topics sit in one row: the three pills (North Star, Orrery, something else). Your data and a report are not offered on the page: a link from the privacy policy (`/?topic=privacy#talk`) or from the Impressum and the terms (`/?topic=report#talk`) opens the form on that one, shown at the right of the pills as a plain underlined word. The line under the message keeps its room for the topic that needs it (Orrery's waitlist box, a report's good-faith promise); only a report grows the sheet, upwards, by its one field (where the content is).
 - **Error:** the note under the form turns deep red and says what to fix.
 
 ### Demo screen (signature)
