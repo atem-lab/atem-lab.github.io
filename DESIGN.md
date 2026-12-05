@@ -238,7 +238,7 @@ product's own control).
 ### Do:
 - **Do** size everything in `--u` so each page fits its screen; check 1280×650, 1440×800 and 2560×1300 with the pager locked.
 - **Do** tint the stone with a product's colour only while that product's page is on screen (`data-hue`), at 0.82.
-- **Do** keep the motion where it tells something: the product pages and why open with their reveal; who we are has none; the talk sheet slides in whole from the bottom left as you arrive.
+- **Do** keep the motion where it tells something: the product pages and why open with their reveal; who we are and talk to us have none.
 - **Do** let animations always play; this site never gates motion on `prefers-reduced-motion`.
 - **Do** take shared faces, colours and the backdrop from the kit (`/kit/<tag>/`), never from a third-party host.
 - **Do** use made-up company names inside demos.
