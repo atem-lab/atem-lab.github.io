@@ -109,9 +109,10 @@ components:
 
 This covers the home page (`index.html`, and its German twin from `scripts/de.py`). The North Star page (`north-star/`)
 keeps its own world: the ASCII backdrop and pieces drawn after the app. The legal pages (`legal.css`, `legal.js`) are
-the same world read at length: the bar and a giant condensed title on the stone (obsidian, drawn only while in view, fading
-into black under the title), the text in black on the sheet below in one measure, sections opened by a 2px rule with a mono
-number and a condensed-capitals name, the legal links and languages at the sheet's foot as under the form.
+the same world read at length, in two panels: at the left the bar and a giant condensed title on the stone (obsidian),
+staying put while you read; at the right the sheet with all the text, sections opened by a 2px rule with a mono number and
+a condensed-capitals name, the legal links and languages at its foot as under the form. Under 1100px wide the panels
+stack: the stone is a band at the top (drawn only while in view, fading into black under the title) and the sheet follows.
 
 ## Overview
 
@@ -185,8 +186,10 @@ screen on the right (16 : 10), its controls above it, outside the screen. Who we
 beside it, the two founders in one row split by a hairline, a programme strip under a rule. Talk to us: the sheet at the
 foot of the screen with the plain stone above it, two columns (heading and say; the form), the footer on the sheet.
 
-The pager locks only if every page fits; otherwise (phones under 760px wide, very short windows) the page scrolls freely
-and pages may grow taller than the screen. A thin column of marks at the right shows the page (in ink while the paper sheet of the last screen is under them); the bar's small mark
+The pager locks only on a mouse, trackpad or keyboard and only if every page fits. On any touch screen, on phones under
+760px wide and in very short windows the page scrolls freely under the finger, with no snapping, and pages may grow taller
+than the screen. On a phone the demos are laid out again rather than shrunk: North Star's plane stacks the problems over
+the customer and the idea under its problem, the package two by two; Orrery's chat stands over what Orrery knows. A thin column of marks at the right shows the page (in ink while the paper sheet of the last screen is under them); the bar's small mark
 appears once the first page is left.
 
 ## Elevation & Depth
@@ -221,7 +224,7 @@ product's own control).
 - **Style:** 2px black outline, black uppercase words; when chosen or hovered the ground fills from the left with the topic's colour (cyan, red, or black for the others, whose words then turn to sheet).
 
 ### Inputs / Fields
-- **Style:** no box: words on the sheet over a 2px black underline, a small uppercase label above. The message field's placeholder is one sentence per topic that runs on into examples. Topics sit in two rows: North Star, Orrery, something else; then your data and a report. The line under the message keeps its room for the topic that needs it (Orrery's waitlist box, a report's good-faith promise); only a report grows the sheet, upwards, by its one field (where the content is).
+- **Style:** no box: words on the sheet over a 2px black underline, a small uppercase label above. The message field's placeholder is one sentence per topic that runs on into examples. Topics sit in one row: the three pills (North Star, Orrery, something else) at the left, and at the right, smaller and quieter, your data and a report as plain underlined words (black and heavier when chosen). The line under the message keeps its room for the topic that needs it (Orrery's waitlist box, a report's good-faith promise); only a report grows the sheet, upwards, by its one field (where the content is).
 - **Error:** the note under the form turns deep red and says what to fix.
 
 ### Demo screen (signature)
@@ -235,6 +238,7 @@ product's own control).
 ### Do:
 - **Do** size everything in `--u` so each page fits its screen; check 1280×650, 1440×800 and 2560×1300 with the pager locked.
 - **Do** tint the stone with a product's colour only while that product's page is on screen (`data-hue`), at 0.82.
+- **Do** keep the motion where it tells something: the product pages and why open with their reveal; who we are has none; the talk sheet slides in whole from the bottom left as you arrive.
 - **Do** let animations always play; this site never gates motion on `prefers-reduced-motion`.
 - **Do** take shared faces, colours and the backdrop from the kit (`/kit/<tag>/`), never from a third-party host.
 - **Do** use made-up company names inside demos.

@@ -93,7 +93,7 @@ HOME = [
     ('<span>Test: lobby pickup, two offices</span><em>€180</em>', '<span>Test: Abholung in der Lobby, zwei Büros</span><em>180 €</em>', 1),
     ("C.cu, C.pr, 'FOR')", "C.cu, C.pr, 'FÜR')", 1),
     ("'PART OF')", "'TEIL VON')", 2),
-    ("'SOLVES')", "'LÖST')", 1),
+    ("'SOLVES')", "'LÖST')", 2),
     ("const Q = 'three weeks, €3,000. what kills this first?';", "const Q = 'drei wochen, 3.000 €. woran scheitert das zuerst?';", 1),
     ("const A = [['The walk. ', 1], ['In ', 0], ['d1', 2], ['Interviews, seven of twelve said they won’t walk. ', 0], ['Test lobbies first: €180, one week.', 1]];",
      "const A = [['Der Weg. ', 1], ['In ', 0], ['d1', 2], ['Interviews, sieben von zwölf sagten, dass sie nicht hinlaufen. ', 0], ['Teste zuerst Lobbys: 180 €, eine Woche.', 1]];", 1),
