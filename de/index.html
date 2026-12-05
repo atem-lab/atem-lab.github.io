@@ -31,394 +31,828 @@
     "description": "ATEM ist ein Software-Lab. North Star ist ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein Agent, der alles davon kennt. Orrery, die Kontextschicht für KI, kommt demnächst.", "publisher": { "@id": "https://atem-lab.com/#org" } }
 ] }
 </script>
-<script>document.documentElement.classList.add('js');if(/[?&]bg=aura(&|$)/.test(location.search))document.documentElement.classList.add('bg-aura')</script>
+<script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="/kit/v0.8.0/src/fonts.css">
-<link rel="stylesheet" href="/kit/v0.8.0/src/tokens.css">
-<link rel="stylesheet" href="/kit/v0.8.0/src/name.css">
-<script>
-  // The words come in once their faces are there (asked for after fonts.css, which names them) and the field has had
-  // its first beat (0.4 s); after 1.2 s without the faces they come anyway.
-  (function () { var go = function () { document.documentElement.classList.add('in'); }; setTimeout(go, 1200);
-    var beat = new Promise(function (r) { setTimeout(r, 400); });
-    if (document.fonts) Promise.all(["400 1em Michroma", "400 1em 'JetBrains Mono'", "400 1em Inter", "500 1em 'Geist Mono'"].map(function (f) { return document.fonts.load(f); }).concat(beat)).then(go, function () { beat.then(go); });
-    else beat.then(go); })();
-</script>
 <link rel="modulepreload" href="/kit/v0.8.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.8.0/src/looks.js"><link rel="modulepreload" href="/kit/v0.8.0/src/backdrop.js"><link rel="modulepreload" href="/kit/v0.8.0/src/field.js">
-<link rel="preload" href="/kit/v0.8.0/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.8.0/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.8.0/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.8.0/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.8.0/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* The colours, faces and easings are the kit's (tokens.css, loaded above). */
-  :root {
-    --fg: var(--atem-fg); --dim: var(--atem-dim); --strong: var(--atem-white); --line: var(--atem-line);
-    --cyan: var(--atem-cyan); --magenta: var(--atem-magenta); --orrery: var(--atem-orrery);
-    --mono: var(--atem-mono);
-    --sans: var(--atem-sans);
-    --ease: var(--atem-ease-out);
-    --ease-move: var(--atem-ease-move);
-  }
-  html, body { margin: 0; min-height: 100%; background: #000; color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-  body { overflow-x: hidden; }
-  canvas.field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-  /* Opening, in two beats: the field comes up first, then the words rise in over it one after another (the
-     name and the links, the label, each row), once their faces have arrived (the script in the head), so no word is
-     seen changing face. Without JavaScript the words are simply there. */
-  canvas.field { animation: field-in 900ms var(--ease-move) both; }
-  @keyframes field-in { from { opacity: 0; } }
-  html.js :is(header, .label, .item) { opacity: 0; transform: translateY(14px); }
-  html.js.in :is(header, .label, .item) { opacity: 1; transform: none; transition: opacity 600ms var(--ease-move), transform 700ms var(--ease); }
-  html.js.in .label { transition-delay: 90ms; }
-  html.js.in .item { transition-delay: 170ms; }
-  html.js.in .item + .item { transition-delay: 260ms; }
+  /* ATEM's home page, told as a story, one screen at a time: who we are, why, North Star, Orrery (each ends in a conversation),
+     who we are, talk to us. A scroll moves one whole page. Every size is set in --u, a
+     unit that follows the screen's width but never outgrows its height, so each page fits any screen it is on. */
+  :root { --sheet: #dcd8cc; --paper: #f2f0ea; --cyan: #2de2e6; --red: #e8264f; --mute: #9a9894;
+          --u: min(1vw, 1.75vh); --m: calc(var(--u) * 2.2); --bar: max(46px, calc(var(--u) * 2.8));
+          --barmark: max(22px, calc(var(--u) * 1.6)); --t: clamp(15px, calc(var(--u) * 0.86), 26px); --say: clamp(20px, calc(var(--u) * 2), 56px); --body: clamp(16px, calc(var(--u) * 1.05), 30px); }
+  * { box-sizing: border-box; }
+  html { background: #000; color: var(--paper); font: 600 var(--t)/1.3 'Mona Sans', 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; scrollbar-width: none; overflow-x: clip; }
+  html::-webkit-scrollbar { display: none; }
+  body { margin: 0; overflow-x: clip; }
+  ::selection { background: var(--paper); color: #000; }
+  a { color: inherit; text-decoration: underline; text-decoration-thickness: 0.1em; text-underline-offset: 0.16em; }
+  a:hover { text-decoration-thickness: 0.2em; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  canvas.field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+  main { position: relative; z-index: 1; }
+  p, h1, h2, h3 { margin: 0; }
 
-  /* A lab's index: the products are the page, in rows as big as a title. Pointing at one turns the whole field to its
-     colour (North Star cyan, Orrery red) and opens its row. */
-  .page { position: relative; z-index: 1; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; padding: 16px 24px 24px; }
-  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-  /* The name is a prompt: atem and a block cursor, drawn by the kit's name.css as on every page. An open row types a
-     slash and its product, in that product's own face and colour; atem steps back. */
-  h1 { flex: none; margin: 0; }
-  /* Keeps the line's height and baseline while nothing is typed yet. */
-  .lab::before { content: ''; display: inline-block; }
-  /* The cursor stands still while it types. */
-  h1[data-typing]::after { animation: none; }
-  /* atem comes forward again as it stepped back, and pointing at the name changes nothing: here it is no link. */
-  h1 .lab { transition: color 120ms; }
-  h1.name[data-of]:hover .lab { color: var(--dim); }
-  main { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
-  /* The rows' contents sit a little in from the page's edge, on the same edge as the name ATEM's ink (measured below);
-     their lines and the label run to the page's edge. */
-  .rows { position: relative; --inset: 0px; }
-  /* The field never runs bright under words: a black shade rising from the foot behind the rows. */
-  .rows::before {
-    content: ''; position: absolute; inset: -96px -24px -24px; z-index: -1; pointer-events: none;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 55%, rgba(0, 0, 0, 0));
-  }
-  /* Behind the aura (?bg=aura), a shade as long as half the screen and as soft, so no edge of it is seen. */
-  html.bg-aura .rows::before {
-    inset: -50vh -24px -24px;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.6) 18%, rgba(0, 0, 0, 0.42) 38%, rgba(0, 0, 0, 0.24) 58%, rgba(0, 0, 0, 0.1) 78%, rgba(0, 0, 0, 0) 100%);
-  }
-  .label { margin: 0 0 12px; font: 500 12px/1 'Geist Mono', var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
-  .item { border-top: 1px dashed var(--line); --tone: var(--strong); }
-  .item:last-child { border-bottom: 1px dashed var(--line); }
-  .head {
-    display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 16px; width: 100%;
-    padding: 18px 0 14px var(--inset); background: none; border: 0; color: inherit; text-align: left; cursor: pointer; font: inherit;
-  }
-  .title {
-    display: inline-block; font: 500 clamp(48px, 10vw, 168px)/0.92 var(--sans); letter-spacing: -0.045em; color: var(--strong);
-    transition: color 500ms var(--ease-move), transform 600ms var(--ease-move), filter 700ms var(--ease-move), opacity 700ms var(--ease-move);
-  }
-  .state { font: 500 12px/1 'Geist Mono', var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); display: inline-flex; align-items: center; gap: 8px; }
-  .lamp { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; }
-  .item[data-live] .state { color: var(--cyan); }
-  .item[data-live] .lamp { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
-  .item[data-soon] .state { color: var(--orrery); }
-  .item.open .title { color: var(--tone); }
-  /* A row that is a link: all of it, details too, and an arrow at its end. */
-  .item.ns { position: relative; }
-  a.head { text-decoration: none; box-sizing: border-box; outline: none; }
-  a.head::after { content: ''; position: absolute; inset: 0; }
-  .go { align-self: center; width: clamp(28px, 5vw, 84px); height: auto; fill: none; stroke: var(--dim); stroke-width: 1.7; transform: translateX(-16%); transition: transform 600ms var(--ease-move), stroke 500ms var(--ease-move); }
-  .item.open .go { stroke: var(--tone); transform: none; }
-  /* Each name is pulled left by its first letter's own side space (measured below), so its ink starts where the text
-     under it starts. */
-  .title { margin-left: calc(var(--pull, 0) * -1px); }
-  /* North Star's name exactly as its own landing sets it (Landing.module.css .title): JetBrains Mono, regular,
-     tracking -0.045em, line height 1. */
-  .ns .title { font: 400 clamp(48px, 10vw, 168px)/1 var(--mono); letter-spacing: -0.045em; }
-  /* A row opens to its details: 600 ms, eased so the move is seen. */
-  .more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 600ms var(--ease-move); }
-  .item.open .more { grid-template-rows: 1fr; }
-  .more > div { overflow: hidden; }
-  .inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding: 0 0 24px var(--inset); }
-  .inner p { margin: 0; max-width: 420px; font-size: 16px; line-height: 1.5; color: var(--fg); }
-  .inner form { display: flex; gap: 8px; width: min(420px, 100%); }
-  .formwrap { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
-  .formwrap .note { max-width: 420px; text-align: right; text-wrap: balance; }
+  /* Pages: each exactly one screen (on phones at least one), its content inside. */
+  .page { position: relative; height: 100vh; height: 100svh; padding: calc(var(--bar) + var(--m)) var(--m) var(--m); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: calc(var(--m) * 0.9); overflow: hidden; }
+  .page > * { min-width: 0; }
+  html.loose .page { height: auto; min-height: 100svh; overflow: visible; }
 
-  /* North Star's page button (Button md): a white pill, the accent wiping in from the left on hover. */
-  .button {
-    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
-    height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: #000;
-    font: 500 14px/1 var(--sans); text-decoration: none; cursor: pointer; isolation: isolate; overflow: hidden;
-    transition: color 200ms var(--ease), transform 70ms var(--ease);
-  }
-  .button::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--accent, var(--magenta));
-    transform: scaleX(0); transform-origin: left; transition: transform 400ms var(--ease);
-  }
-  .button:hover::before, .button:focus-visible::before { transform: scaleX(1); }
-  .button:focus-visible { outline: none; }
-  .button:active { transform: scale(0.97); }
-  .button:disabled { opacity: 0.5; cursor: default; }
-  .button:disabled::before { display: none; }
-  /* North Star's field: a round well, a cyan ring from the keyboard. */
-  .well {
-    flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 16px;
-    border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.05);
-    color: var(--strong); font: 400 14px var(--sans); outline: none;
-    transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
-  }
-  .well::placeholder { color: var(--dim); }
-  .well:focus-visible { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
-  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-  .note { min-height: 1.4em; margin: 0; font-size: 12px; color: var(--dim); }
-  .note[data-state=ok] { color: var(--cyan); }
-  .note[data-state=error] { color: var(--magenta); }
-  .legal a { color: inherit; text-decoration: none; }
-  .note a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 3px; }
-  .note a:hover, .legal a:hover { color: var(--strong); }
-  /* The two languages, at the end of the links: a small white pill, as the buttons are, the page's own language black. */
-  .lang { display: inline-flex; padding: 3px; border-radius: 999px; background: #fff; font-size: 11px; line-height: 1; }
-  .legal .lang a { padding: 5px 9px; border-radius: 999px; color: rgba(0, 0, 0, 0.6); transition: color 200ms, background-color 200ms; }
-  .legal .lang a:hover { color: #000; }
-  .legal .lang a[aria-current] { background: #000; color: #fff; }
-  /* The legal pages, quiet at the top right, across from the name. */
-  .legal { display: flex; align-items: center; gap: 16px; font: 500 12px/1 'Geist Mono', var(--mono); letter-spacing: 0.06em; color: var(--dim); }
+  /* Giant lines: their size is set in --u (style="--s: 9"); a line that would still be too wide shrinks to fit. */
+  .big { display: block; width: max-content; max-width: none; white-space: nowrap; text-transform: uppercase; font-weight: 900; line-height: 0.9; text-box: trim-both cap alphabetic; font-size: calc(var(--u) * var(--s, 8)); letter-spacing: -0.01em; }
+  .cond { font-stretch: 75%; }
+  .ext { font-stretch: 125%; letter-spacing: -0.035em; }
+  .faint { color: rgba(242, 240, 234, 0.4); }
+  /* The mark: ATEM in its heaviest, widest cut, and the terminal cell swollen into a slab a full em tall. */
+  .slab { display: inline-block; width: 0.5em; height: 1em; vertical-align: baseline; background: currentColor; margin-left: 0.12em; }
+  .mark { display: inline-flex; align-items: baseline; font-weight: 900; font-stretch: 125%; letter-spacing: -0.04em; text-transform: uppercase; text-decoration: none; }
+  @keyframes blink { 55% { opacity: 0; } }
 
-  /* Orrery: a thin mono for everything in its section (North Star keeps Inter, in its own only); its name in Major Mono
-     Display, red, and out of focus until you come close, then sharp and bright. */
-  .g, .g .well, .g .button, .g .note, .g .inner p { font-family: var(--mono); }
-  .g .inner p { font-weight: 300; font-size: 15px; letter-spacing: 0.01em; }
-  .g .well, .g .button { font-size: 13px; }
-  /* The face sits low in its line: the foot padding makes the space under the letters the same as over them. */
-  .g .title { font: 400 clamp(44px, 9vw, 150px)/0.95 'Major Mono Display', var(--mono); padding-bottom: 0.13em; text-transform: lowercase; color: var(--orrery); filter: blur(clamp(3px, 0.4vw, 6px)); opacity: 0.9; }
-  .g.open .title { color: var(--orrery); filter: blur(0); opacity: 1; }
-  /* Still being made: the row's bottom line a thin red light that runs from left to right, again and again, like
-     something loading. */
-  .item.g { position: relative; }
-  .item.g::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
-    background: linear-gradient(90deg, transparent, var(--orrery) 40%, var(--orrery) 60%, transparent) no-repeat;
-    background-size: 40% 100%; animation: loading 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  }
-  @keyframes loading { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+  /* The bar: small, on no ground of its own; the mark joins it once the first page, where the mark is large, is gone. */
+  .bar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; height: var(--bar); display: flex; justify-content: space-between; align-items: center; gap: 1em; padding: 0 calc(var(--m) - 0.55em); text-transform: uppercase; font-size: clamp(11px, calc(var(--u) * 0.62), 17px); text-shadow: 0 0 10px rgba(0, 0, 0, 0.9); }
+  .bar .home { font-size: max(18px, calc(var(--u) * 1.25)); margin-left: 0.3em; opacity: 0; transform: translateY(-0.2em); pointer-events: none; transition: opacity 450ms ease, transform 450ms ease; }
+  html.past .bar .home { opacity: 1; transform: none; pointer-events: auto; }
+  .bar nav { display: flex; align-items: center; gap: 0.15em; font-weight: 800; font-stretch: 112%; letter-spacing: 0.04em; }
+  .bar nav .prod { color: var(--tone); }
+  .bar nav .sep { width: 1px; height: 1.2em; margin: 0 0.6em; background: rgba(242, 240, 234, 0.25); }
+  .langs { display: flex; gap: 0.15em; }
+  /* Every button in the bar answers the same way: its ground fills in from the left, and its words turn to the
+     opposite colour. The products fill with their own colour; the rest with paper. */
+  .bar nav a { position: relative; z-index: 0; display: block; padding: 0.55em 0.6em 0.5em; color: var(--paper); text-decoration: none; white-space: nowrap; transition: color 300ms cubic-bezier(0.7, 0, 0.2, 1), text-shadow 300ms; }
+  .bar nav a.prod { color: var(--tone); }
+  .bar nav a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--tone, var(--paper)); transform: scaleX(0); transform-origin: left; transition: transform 320ms cubic-bezier(0.7, 0, 0.2, 1); }
+  .bar nav a:hover, .bar nav a:focus-visible { color: #000; text-shadow: none; }
+  .bar nav a:hover::before, .bar nav a:focus-visible::before { transform: scaleX(1); }
+  .bar nav a:focus-visible { outline: none; }
+  /* Where you are: a short rule under the page's own button. */
+  .bar nav a::after { content: ''; position: absolute; left: 0.6em; right: 0.6em; bottom: 0.15em; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 300ms; }
+  .bar nav a[aria-current=true]::after { transform: scaleX(1); }
 
-  /* Nothing to point with: a tap goes straight to the product, so its line is there already. */
-  @media (hover: none) { .ns .more { grid-template-rows: 1fr; } }
-  /* Without JavaScript nothing opens a row: both stand open, Orrery in focus; the waitlist needs JavaScript to send. */
-  html:not(.js) .more { grid-template-rows: 1fr; }
-  html:not(.js) .g .title { filter: none; opacity: 1; }
-  html:not(.js) .formwrap { display: none; }
+  /* Where you are: a thin column of marks at the right edge, one per page. */
+  .dots { position: fixed; right: calc(var(--m) * 0.5); top: 50%; transform: translateY(-50%); z-index: 6; display: grid; gap: 10px; }
+  .dots a { display: block; width: 4px; height: 22px; background: rgba(242, 240, 234, 0.3); transition: background 300ms, height 300ms; }
+  .dots a[aria-current=true] { background: var(--paper); height: 40px; }
+  .dots a:hover { background: var(--paper); }
+  html.loose .dots { display: none; }
+
+  /* 1. Who we are. */
+  .hero { align-content: end; }
+  .hero .slab { animation: blink 1.1s steps(1) infinite; }
+
+  /* 2. Why. */
+  .red { color: var(--red); }
+  /* The word that matters, selected: its ground sweeps in from the left as its page arrives, like a hand selecting
+     it, and the letters turn to black on it. */
+  .sel { position: relative; z-index: 0; color: var(--red); transition: color 160ms linear 0.95s; }
+  .sel::before { content: ''; position: absolute; z-index: -1; left: -0.05em; right: -0.05em; top: 0.3em; bottom: 0.25em; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 650ms cubic-bezier(0.7, 0, 0.2, 1) 0.45s; }
+  .on .sel { color: #000; }
+  .on .sel::before { transform: scaleX(1); }
+  /* The full stop, set clear of the selection's ground. */
+  .dot { margin-left: 0.12em; }
+  /* A block: its giant lines set its width, and the words under them take exactly that width, on the same left edge,
+     so a page reads as one piece of type. (width: 0 + min-width: 100% lets the words fill the block without widening it.) */
+  .block { display: grid; grid-template-columns: minmax(0, 1fr); width: max-content; max-width: 100%; row-gap: calc(var(--m) * 0.75); }
+  .block .lead { width: 0; min-width: 100%; margin-top: calc(var(--m) * 0.5); padding-top: calc(var(--m) * 0.7); border-top: 2px solid rgba(242, 240, 234, 0.5); font-weight: 650; font-stretch: 94%; line-height: 1.28; text-shadow: 0 0 14px #000, 0 0 4px #000; text-wrap: pretty; }
+  .hero .lead { font-size: clamp(18px, calc(var(--u) * 1.45), 40px); line-height: 1.22; }
+  .hero .lead a { font-weight: 900; text-decoration-thickness: 0.08em; }
+  .why .lead { font-size: var(--body); }
+  /* A small label over the page's first line: the mono of the products' screens, quiet. */
+  .kick { display: flex; align-items: center; gap: 0.7em; margin-bottom: calc(var(--m) * 0.15); font: 500 clamp(12px, calc(var(--u) * 0.78), 20px)/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--mute); text-shadow: 0 0 10px #000; }
+  .kick::before { content: ''; width: 0.6em; height: 0.6em; background: var(--red); }
+  .cols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--m) * 1.2); }
+
+  /* 3 & 4. The products: faces. */
+  :root { --mono: 'JetBrains Mono', ui-monospace, monospace; }
+  .ns-face { font-family: var(--mono); font-weight: 500; letter-spacing: -0.06em; }
+  .or-face { font-family: 'Major Mono Display', ui-monospace, monospace; font-weight: 400; text-transform: lowercase; letter-spacing: -0.03em; }
+  /* Into North Star's page: everything but the stone and the name steps back, then the page changes, with a fade. */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 500ms; }
+  html.leaving :is(.bar, .dots, .page:not(#north-star)), html.leaving :is(#north-star .demo, #north-star .lead-in > :not(h2), #north-star h2 .state) { opacity: 0; transition: opacity 380ms; }
+  html.leaving #north-star h2 { transform: scale(1.06); transform-origin: left center; transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .go { display: inline-block; background: var(--tone); color: #000; text-decoration: none; text-transform: uppercase; font-weight: 900; font-stretch: 110%; font-size: clamp(14px, calc(var(--u) * 0.9), 26px); padding: 0.75em 1.1em 0.7em; }
+  .go:hover { background: var(--paper); }
+  .go.line { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 2px var(--paper); }
+  .go.line:hover { background: var(--paper); color: #000; }
+
+  /* Forms. */
+  input, textarea { all: unset; box-sizing: border-box; min-width: 0; background: #151515; color: var(--paper); padding: 0.7em 0.85em; font: 650 clamp(15px, calc(var(--u) * 0.92), 26px)/1.25 'Mona Sans', sans-serif; caret-color: var(--tone, var(--paper)); }
+  .row { display: flex; flex-wrap: wrap; }
+  .row input { flex: 1 1 10em; }
+  textarea { display: block; width: 100%; height: 3.9em; resize: none; border-top: 2px solid #000; }
+  input::placeholder, textarea::placeholder { color: var(--mute); }
+  input:focus, textarea:focus { background: #222; }
+  .row input + input { border-left: 2px solid #000; }
+  button { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; background: var(--tone, var(--paper)); color: #000; padding: 0.7em 1.1em; font: 900 clamp(14px, calc(var(--u) * 0.9), 26px)/1.2 'Mona Sans', sans-serif; font-stretch: 110%; text-transform: uppercase; text-align: center; }
+  button:hover { background: var(--paper); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--tone, var(--paper)); outline-offset: 0; }
+  .check { display: flex; gap: 0.6em; align-items: center; margin-top: 0.7em; font-weight: 600; cursor: pointer; }
+  .check input { all: unset; flex: none; width: 1em; height: 1em; box-shadow: inset 0 0 0 2px var(--paper); cursor: pointer; }
+  .check input:checked { background: var(--tone); box-shadow: inset 0 0 0 2px var(--tone), inset 0 0 0 4px #000; }
+  .note { margin-top: 0.6em; color: var(--mute); font-weight: 600; font-size: 0.88em; }
+  .note a { color: var(--paper); }
+  .sent { display: none; font-size: var(--say); font-weight: 800; font-stretch: 88%; line-height: 1.06; }
+  form.done > * { display: none; } form.done + .sent { display: block; }
+
+  /* 3 & 4. The products: the words on the left, the product on a screen on the right. The screen is neutral (the
+     stone already carries the product's colour); it plays its story once and stays on the last step. */
+.scr button, .ctl button { all: unset; box-sizing: border-box; cursor: pointer; }
+.say { font-size: var(--say); line-height: 1.08; font-weight: 800; font-stretch: 88%; letter-spacing: -0.012em; }
+.p-prod { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; align-content: center; column-gap: calc(var(--m) * 2); }
+.intro { align-self: stretch; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--m) * 1.2); container-type: inline-size; }
+.lead-in { display: grid; justify-items: start; gap: calc(var(--m) * 0.75); }
+.p-prod h2 { position: relative; display: inline-block; font-size: min(calc(var(--u) * 6.2), 12.5cqw); line-height: 0.85; color: var(--tone); white-space: nowrap; }
+.p-prod h2 .state { position: absolute; left: 100%; top: -0.05em; margin-left: 0.5em; display: inline-flex; align-items: center; gap: 0.5em; font: 900 clamp(11px, calc(var(--u) * 0.75), 20px)/1 'Mona Sans', sans-serif; font-stretch: 112%; text-transform: uppercase; letter-spacing: 0.08em; color: var(--paper); }
+.p-prod h2 .state::before { content: ''; width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--tone); }
+.lead-in .say { font-size: clamp(19px, calc(var(--u) * 1.65), 48px); max-width: 22em; }
+.p-prod .acts { display: flex; flex-wrap: wrap; gap: calc(var(--m) * 0.4); margin-top: calc(var(--m) * 0.2); }
+.p-prod .h3 { font-weight: 900; font-stretch: 80%; text-transform: uppercase; line-height: 0.95; }
+.p-prod .shade { text-shadow: 0 0 14px #000, 0 0 4px #000; }
+.p-prod .body { font-size: var(--body); line-height: 1.3; font-weight: 600; font-stretch: 94%; }
+/* Orrery's way to talk: apart from what Orrery is, under a line, its own small block. */
+.ask { display: grid; justify-items: start; gap: calc(var(--m) * 0.45); padding-top: calc(var(--m) * 1.1); border-top: 1px solid rgba(242, 240, 234, 0.3); }
+.ask .h3 { font-size: clamp(18px, calc(var(--u) * 1.45), 40px); }
+.ask .body { max-width: 26em; color: #d6d4ce; }
+.p-prod .go { text-shadow: none; }
+.ar { display: inline-block; width: 0.95em; height: 0.95em; margin-left: 0.5em; vertical-align: -0.1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; transition: transform 250ms cubic-bezier(0.3, 0.7, 0.2, 1); }
+a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
+.p-prod .go:not(.line) { background: var(--paper); color: #000; }
+.p-prod .go:not(.line):hover { background: var(--tone); }
+.p-prod .go.line { background: rgba(0, 0, 0, 0.35); }
+.p-prod .go.line:hover { background: var(--paper); }
+
+/* The demo: its controls on the stone, above a screen with soft corners. */
+.demo { --cf: clamp(12px, calc(var(--u) * 0.75), 20px); min-width: 0; display: grid; gap: calc(var(--m) * 0.35); }
+.ctl { display: flex; justify-content: center; align-items: center; height: calc(var(--cf) * 3); font: 500 var(--cf)/1 var(--mono); color: #8a8a8a; text-shadow: 0 0 12px #000, 0 0 4px #000; }
+.stage { position: relative; min-width: 0; width: 100%; aspect-ratio: 16 / 10; max-height: calc(100svh - var(--bar) - var(--m) * 2.6 - var(--cf) * 3); perspective: 1800px; }
+.scr { --line: #222225; position: absolute; inset: 0; display: flex; flex-direction: column; text-align: left; background: #08080a; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px #2e2e32, 0 40px 120px rgba(0, 0, 0, 0.85); transform-origin: 50% 100%; transform: rotateX(26deg); opacity: 0.15; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s, opacity 0.8s 0.1s; }
+.on .scr { transform: none; opacity: 1; }
+@supports (corner-shape: squircle) { .scr { border-radius: 44px; corner-shape: squircle; } }
+
+/* North Star: the steps. */
+.steps { display: flex; gap: 0.2em; }
+.steps button { position: relative; padding: 0.75em 0.8em; color: #8a8a8a; white-space: nowrap; }
+.steps button span { display: inline-block; min-width: 1.4em; color: inherit; }
+.steps button:hover { color: var(--paper); }
+.steps button.done { color: #c4c2bc; } .steps button[aria-current=true] { color: var(--paper); }
+.steps button::after { content: ''; position: absolute; left: 0.8em; right: 0.8em; bottom: 0; height: 2px; background: var(--paper); transform: scaleX(0); transform-origin: left; }
+.steps button[aria-current=true]::after { transform: scaleX(var(--p, 1)); }
+
+/* North Star: the canvas, drawn like North Star's plane (its own card colours, wires and package), with two people
+   on it, and its agent opening as a drawer at the end. */
+.cv { position: relative; flex: 1; min-height: 0; container-type: size; background-image: radial-gradient(#26262a 1px, transparent 1.2px); background-size: 18px 18px; overflow: hidden; }
+.cv > * { --f: min(1.42cqw, 3.3cqh); }
+.ptab { position: absolute; left: 2.5%; top: 3.5%; display: flex; font: 600 calc(var(--f) * 0.82)/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.ptab span { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.55em 0.8em; background: #161618; color: var(--paper); }
+.ptab span:first-child { background: #e9e7e1; color: #000; } .ptab svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.ptab i { font-style: normal; color: #ff4f9a; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.wires path { fill: none; stroke: var(--wc); stroke-width: 1.6; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 600ms cubic-bezier(0.6, 0, 0.2, 1); }
+.wires .w { --wc: #8d8d93; } .wires .w.part { --wc: #4f8cff; } .wires .w.solves { --wc: #8b7cff; }
+.wires g g { opacity: 0; transition: opacity 300ms 350ms; }
+.wires .show path { stroke-dashoffset: 0; } .wires .show g { opacity: 1; }
+.wires rect { fill: #0b0b0d; stroke: var(--wc); } .wires text { fill: #e6e4de; font: 600 10px var(--mono); letter-spacing: 0.08em; }
+.card { --cb: #3b3b3e; --cl: #f2f0ea; position: absolute; padding: 0.7em 0.85em 0.9em; border-radius: 0.6em; background: var(--cb); color: #f4f4f4; font: 600 var(--f)/1.25 'Mona Sans', sans-serif; font-stretch: 96%; box-shadow: 0 8px 24px rgba(0,0,0,.45); opacity: 0; transform: translateY(10px) scale(0.97); transition: opacity 400ms, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 300ms; }
+.card.show { opacity: 1; transform: none; }
+.card.sm { font-size: calc(var(--f) * 0.86); }
+.card .k { display: flex; justify-content: space-between; align-items: center; gap: 0.5em; margin-bottom: 0.6em; font: 600 0.62em/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; }
+.card .k b { background: var(--cl); color: #000; padding: 0.38em 0.55em; border-radius: 0.35em; font-weight: 700; }
+.card .k span { color: #b3b1ab; text-transform: none; letter-spacing: 0; font-weight: 500; white-space: nowrap; } .card .k span::before { content: '○ '; }
+.card .k span.v::before { content: '● '; color: var(--cl); } .card .k span.t::before { content: '◐ '; }
+.card .ev { display: flex; gap: 0.3em; margin-top: 0.7em; } .card .ev i { width: 0.55em; height: 0.55em; background: #f2f0ea; }
+.cu { --cb: #24473a; --cl: #3fe08a; } .pr { --cb: #4b2740; --cl: #ff4f9a; } .id { --cb: #3a3a3d; --cl: #f2f0ea; } .fe { --cb: #173f42; --cl: #2de2e6; }
+.card.hit { box-shadow: 0 0 0 2px #ffd34d, 0 8px 24px rgba(0,0,0,.45); }
+.pack { position: absolute; left: 2.5%; right: 2.5%; top: 67%; bottom: 5%; display: flex; flex-direction: column; border: 2px solid #3d66e0; border-radius: 0.9em; background: rgba(28, 46, 110, 0.28); opacity: 0; transform: translateY(10px); transition: opacity 400ms, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); font-size: var(--f); }
+.pack.show { opacity: 1; transform: none; }
+.pack .ph { display: flex; align-items: center; gap: 0.7em; padding: 0.5em 0.8em; background: #2a4fc2; color: #fff; border-radius: 0.7em 0.7em 0 0; font: 600 0.95em/1 'Mona Sans', sans-serif; }
+.pack .ph b { background: #fff; color: #1d3b9c; padding: 0.35em 0.55em; border-radius: 99em; font: 700 0.7em/1 var(--mono); letter-spacing: 0.06em; } .pack .ph em { margin-left: auto; font: 500 0.8em/1 var(--mono); font-style: normal; opacity: 0.8; }
+.pack .fx { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9em; padding: 0.8em; align-items: stretch; }
+.pack .card { position: relative; font-size: calc(var(--f) * 0.92); }
+.cur { --cc: #ffd34d; position: absolute; left: 0; top: 0; z-index: 4; display: flex; align-items: flex-start; pointer-events: none; opacity: 0; transition: left 0.9s cubic-bezier(0.5, 0, 0.2, 1), top 0.9s cubic-bezier(0.5, 0, 0.2, 1), opacity 300ms; font: 600 calc(var(--f) * 0.85)/1 var(--mono); }
+.cur.show { opacity: 1; } .cur svg { width: 1.3em; height: 1.3em; fill: var(--cc); stroke: #000; stroke-width: 1; }
+.cur b { margin: 1em 0 0 -0.2em; padding: 0.35em 0.65em; border-radius: 99em; background: var(--cc); color: #000; font-weight: 600; }
+.cur.you { --cc: #2de2e6; }
+.agent { position: absolute; right: 2%; top: 3%; width: 40%; z-index: 5; display: flex; flex-direction: column; gap: 0.85em; padding: 1em; border-radius: 0.9em; background: #0c0c0e; box-shadow: inset 0 0 0 1px #2e2e32, 0 24px 60px rgba(0,0,0,.7); font: 600 var(--f)/1.4 'Mona Sans', sans-serif; opacity: 0; transform: translateX(1.5em); transition: opacity 400ms, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.agent.show { opacity: 1; transform: none; }
+.agent .ah { display: flex; align-items: center; gap: 0.55em; font: 500 0.74em/1 var(--mono); color: #d8d6d0; } .agent .ah i { width: 0.65em; height: 0.65em; border-radius: 50%; background: #d8d6d0; } .agent .ah span { color: #6f6f6f; }
+.agent .pr2 { padding: 0.7em 1em; border-radius: 99em; background: #070708; box-shadow: inset 0 0 0 1px #2e2e32; font: 500 0.84em/1.35 var(--mono); color: var(--paper); min-height: 2.6em; } .agent .pr2::before { content: '> '; color: #ff4f9a; }
+.agent .ans { color: #a9a7a1; min-height: 4.2em; } .agent .ans b { color: var(--paper); font-weight: 700; }
+.agent .ans .ref { font: 600 0.8em var(--mono); color: #2de2e6; border-bottom: 1px dashed #2de2e6; margin-right: 0.25em; }
+.agent .evd, .agent .res { padding: 0.65em 0.8em; border-radius: 0.6em; opacity: 0; transform: translateY(6px); transition: opacity 350ms, transform 350ms; }
+.agent .evd.show, .agent .res.show { opacity: 1; transform: none; }
+.agent .evd { background: #133537; box-shadow: inset 0 0 0 1px #2a7e81; } .agent .evd small { display: block; margin-bottom: 0.35em; font: 500 0.72em/1 var(--mono); color: #2de2e6; }
+.agent .res { display: flex; justify-content: space-between; gap: 0.6em; background: #15362a; box-shadow: inset 0 0 0 1px #2f8a5c; } .agent .res em { font: 500 0.82em var(--mono); font-style: normal; color: #b8d8c8; white-space: nowrap; } .agent .res span::before { content: '✓  '; color: #3fe08a; }
+.tc { display: inline-block; width: 0.5em; height: 1.05em; vertical-align: -0.17em; margin-left: 0.1em; background: currentColor; animation: blink 0.9s steps(1) infinite; }
+
+/* Orrery: the switch, in the screen's own greys. */
+.ctl .switch { background: rgba(0, 0, 0, 0.55); display: inline-flex; align-items: center; gap: 0.7em; padding: 0.35em 0.4em 0.35em 0.8em; color: #9a9a9a; border-radius: 99em; box-shadow: inset 0 0 0 1px #333; }
+.ctl .switch:hover { color: var(--paper); }
+.switch .tr { display: block; flex: none; position: relative; width: 2.6em; height: 1.4em; border-radius: 99em; background: #2a2a2a; transition: background 250ms; }
+.switch .tr::after { content: ''; position: absolute; top: 0.2em; left: 0.2em; width: 1em; height: 1em; border-radius: 50%; background: #888; transition: transform 250ms cubic-bezier(0.3, 0.7, 0.2, 1), background 250ms; }
+.ctl .switch[aria-checked=true] { color: var(--paper); box-shadow: inset 0 0 0 1px #5a5a5a; }
+.switch[aria-checked=true] .tr { background: var(--paper); } .switch[aria-checked=true] .tr::after { transform: translateX(1.2em); background: #000; }
+.switch b { font-weight: 500; min-width: 6.4em; text-align: left; }
+/* Orrery: a chat app (header, the question, the answer, a composer) and, beside it, the context Orrery gives it. */
+.split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); container-type: size; }
+.split > * { --f: min(1.75cqw, 4.2cqh); }
+.chat { min-width: 0; display: flex; flex-direction: column; font: 600 var(--f)/1.4 'Mona Sans', sans-serif; letter-spacing: -0.005em; border-right: 1px solid var(--line); }
+.chead { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 1em; padding: 0.9em 1.3em; border-bottom: 1px solid var(--line); font: 500 0.74em/1 var(--mono); color: #8a8a8a; }
+.chead .model { display: inline-flex; align-items: center; gap: 0.6em; color: #d8d6d0; } .chead .model i { width: 0.7em; height: 0.7em; border-radius: 50%; background: #5a5a5a; transition: background 300ms; }
+.ctx .chead .model i { background: var(--paper); }
+.chip { padding: 0.45em 0.8em; border-radius: 99em; box-shadow: inset 0 0 0 1px #333; color: #8a8a8a; transition: background 300ms, color 300ms; } .ctx .chip { background: var(--paper); color: #000; box-shadow: none; }
+.msgs { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 1.2em; padding: 1em 1.4em; }
+.msgs .q { align-self: flex-end; max-width: 80%; padding: 0.7em 1em; border-radius: 1.1em 1.1em 0.3em 1.1em; background: #1f1f22; color: var(--paper); }
+.msgs .old { display: flex; flex-direction: column; gap: 1.2em; opacity: 0.45; } .msgs .old .a { min-height: 0; color: #9d9b96; }
+.reply { display: flex; gap: 0.8em; align-items: flex-start; }
+.reply .av { flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; background: #232326; box-shadow: inset 0 0 0 1px #3a3a3e; transition: background 300ms; } .ctx .reply .av { background: var(--paper); }
+.reply > div { min-width: 0; }
+.msgs .a { color: #9d9b96; min-height: 4.4em; } .ctx .msgs .a { color: #cfcdc7; }
+.msgs .a mark { background: none; color: var(--paper); font-weight: 750; }
+.msgs .a sup { display: inline-block; min-width: 1.45em; margin-left: 0.25em; padding: 0.2em 0.35em; border-radius: 99em; background: #2c2c30; color: var(--paper); font: 600 0.62em/1 var(--mono); text-align: center; vertical-align: 0.35em; }
+.cites { display: flex; flex-wrap: wrap; gap: 0.45em; margin-top: 0.8em; font: 500 0.72em/1 var(--mono); opacity: 0; transform: translateY(4px); transition: opacity 350ms, transform 350ms; }
+.cites.show { opacity: 1; transform: none; } .cites span { padding: 0.5em 0.75em; border-radius: 99em; background: #19191c; box-shadow: inset 0 0 0 1px #2e2e32; color: #bdbbb5; }
+.composer { flex: none; display: flex; justify-content: space-between; align-items: center; margin: 0 1.2em 1.1em; padding: 0.55em 0.55em 0.55em 1.1em; border-radius: 99em; box-shadow: inset 0 0 0 1px #2c2c30; background: #0d0d0f; color: #55555a; font-size: 0.9em; }
+.composer i { width: 1.9em; height: 1.9em; border-radius: 50%; background: #232326; display: grid; place-items: center; } .composer i svg { width: 0.9em; height: 0.9em; fill: none; stroke: #8a8a8a; stroke-width: 2.2; }
+.knows { min-width: 0; display: flex; flex-direction: column; gap: 0.65em; padding: 1.1em 1.1em; font-size: var(--f); background: #0b0b0d; }
+.knows h4 { display: flex; justify-content: space-between; margin: 0 0 0.3em; font: 500 0.74em/1 var(--mono); color: #8a8a8a; text-transform: uppercase; letter-spacing: 0.08em; } .knows h4 em { font-style: normal; color: #555; } .ctx .knows h4 em { color: var(--paper); }
+.src { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75em; align-items: center; padding: 0.7em 0.75em; border-radius: 0.75em; background: #111113; box-shadow: inset 0 0 0 1px #1f1f22; color: #4a4a4a; transition: color 300ms, box-shadow 300ms, background 300ms; }
+.src .ic { width: 2em; height: 2em; border-radius: 0.55em; display: grid; place-items: center; background: #1a1a1d; } .src .ic svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.src small { display: block; margin-bottom: 0.3em; font: 500 0.72em/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
+.src .t { display: block; font: 600 0.86em/1.3 'Mona Sans', sans-serif; filter: blur(0.25em); transition: filter 300ms; }
+.src .n { width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; font: 600 0.66em/1 var(--mono); color: #555; box-shadow: inset 0 0 0 1px #2a2a2e; }
+.ctx .src { color: #a9a7a1; } .ctx .src .t { filter: none; } .ctx .src .ic { background: #222225; color: #d8d6d0; }
+.ctx .src.lit { background: #18181b; box-shadow: inset 0 0 0 1px #4a4a50; color: var(--paper); } .ctx .src.lit .n { background: var(--paper); color: #000; box-shadow: none; }
+.knows .kf { margin-top: auto; font: 500 0.72em/1.4 var(--mono); color: #5f5f5f; } .ctx .knows .kf { color: #9a9a9a; }
+
+
+@media (max-width: 1100px) {
+  .p-prod { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--m) * 1.2); align-content: start; }
+  .stage { max-height: none; }
+}
+@media (max-width: 760px) {
+  .p-prod h2 { font-size: min(15vw, 12.5cqw); }
+  .stage { aspect-ratio: auto; height: 118vw; max-height: none; }
+  .steps button { padding: 0.75em 0.4em; } .steps button span { min-width: 0; margin-right: 0.3em; }
+  .split { grid-template-columns: minmax(0, 1fr); } .knows { display: none; }
+  #north-star .stage { overflow-x: auto; overflow-y: hidden; } #north-star .scr { position: relative; inset: auto; width: 820px; height: 100%; transform: none; opacity: 1; }
+  .split > * { --f: 15px; } .msgs { justify-content: flex-start; }
+}
+
+
+  .who .lead { max-width: 34em; margin-top: calc(var(--m) * 0.5); font-size: var(--body); line-height: 1.3; font-weight: 650; font-stretch: 94%; text-shadow: 0 0 14px #000, 0 0 4px #000; }
+  /* 6. Who we are. */
+  .wv .lead { max-width: 32em; font-size: var(--body); line-height: 1.32; font-weight: 650; font-stretch: 94%; text-shadow: 0 0 14px #000, 0 0 4px #000; }
+  .wv .wgo { margin-top: calc(var(--m) * 0.7); background: var(--paper); color: #000; text-shadow: none; }
+  .wv .wgo:hover { background: #fff; }
+  .wv h3 { margin: 0; font-weight: 900; font-stretch: 110%; text-transform: uppercase; font-size: clamp(20px, calc(var(--u) * 1.75), 50px); line-height: 0.95; }
+  .wv .role { margin-top: 0.5em; display: flex; align-items: center; gap: 0.55em; font-weight: 800; font-stretch: 112%; text-transform: uppercase; letter-spacing: 0.06em; font-size: clamp(11px, calc(var(--u) * 0.7), 19px); }
+  .wv .role::before { content: ''; width: 0.6em; height: 0.6em; border-radius: 50%; background: currentColor; }
+  .wv .edu { margin-top: 0.7em; font-size: var(--body); font-weight: 600; color: var(--mute); } .wv .edu b { color: inherit; font-weight: 800; margin-right: 0.4em; color: var(--paper); }
+  .wv .links { display: flex; flex-wrap: wrap; gap: 0.3em 1.2em; margin-top: 0.7em; font-size: var(--body); }
+  .wv .links a { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  .wv .ring { flex: none; border-radius: 50%; overflow: hidden; background: #111; }
+  .wv .ring img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.06); transition: filter 600ms, transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .wv .ring img.a { transform: scale(1.05); }
+  /* The programme, as a line. */
+  .mm { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1.4em; padding-top: calc(var(--m) * 0.6); border-top: 1px solid rgba(242, 240, 234, 0.3); font-size: var(--body); font-weight: 600; color: #cfcdc7; text-shadow: 0 0 12px #000, 0 0 4px #000; }
+  .mm .k { font: 500 clamp(11px, calc(var(--u) * 0.66), 18px)/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .mm b { color: var(--paper); font-weight: 900; }
+  .mm a { color: var(--paper); font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  .mm .lg { display: none; margin-left: auto; padding: 0.6em 1.4em; outline: 1px dashed rgba(242, 240, 234, 0.4); font: 500 clamp(10px, calc(var(--u) * 0.58), 15px)/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); text-shadow: none; }
+  /* The motion of the page: each piece swept in from the left as the page arrives. */
+  .js .who .rv { clip-path: inset(0 100% 0 0); transition: clip-path 1s cubic-bezier(0.75, 0, 0.15, 1) calc(0.2s + var(--d, 0s)); }
+  .js .who.on .rv { clip-path: inset(-20% -20% -20% -20%); }
+  /* C. */
+  .wv-c { align-content: center; gap: calc(var(--m) * 0.9); }
+  .wc-lead { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(var(--m) * 0.5) calc(var(--m) * 1.5); }
+  .wc-lead .wgo { margin-top: 0; }
+  .wc-people { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: calc(var(--m) * 0.4); }
+  .wc-people .cp { display: flex; align-items: center; gap: calc(var(--m) * 0.9); padding: calc(var(--m) * 0.4) var(--m) calc(var(--m) * 0.4) 0; text-shadow: 0 0 14px #000, 0 0 4px #000; }
+  .wc-people .cp + .cp { padding-left: var(--m); border-left: 1px solid rgba(242, 240, 234, 0.3); }
+  .wc-people .ring { width: calc(var(--u) * 9); aspect-ratio: 1; }
+  .wc-people .cp img { filter: none; }
   @media (max-width: 760px) {
-    header { gap: 8px; }
-    /* One under the other: the name grows with a product's, and the links must not move for it. */
-    .legal { flex-direction: column; align-items: flex-end; gap: 6px; line-height: 1.4; }
-    .page { padding: 16px; }
-    .rows::before { inset: -96px -16px -16px; }
-    html.bg-aura .rows::before { inset: -40vh -16px -16px; }
-    .inner { flex-direction: column; align-items: flex-start; }
-    .formwrap { align-items: flex-start; width: 100%; }
-    .formwrap .note { text-align: left; white-space: normal; }
+    .wc-people { grid-template-columns: minmax(0, 1fr); }
+    .wc-people .cp + .cp { border-left: 0; padding-left: 0; border-top: 1px solid rgba(242,240,234,.3); } .mm .lg { margin-left: 0; }
   }
+
+  /* 7. Talk to us: a whole screen, the sheet at its foot; above it, only the stone. */
+  .page.ft-sheet { height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--bar) 0 0; }
+  html.loose .page.ft-sheet { height: auto; min-height: 100svh; }
+  .ft-sheet .sheet { background: var(--sheet); color: #000; }
+  .ft-sheet ::selection { background: #000; color: var(--sheet); }
+  .fwrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--m) * 2.2); align-items: start; padding: calc(var(--m) * 1.8) var(--m) calc(var(--m) * 1.2); }
+  .fwrap > * { min-width: 0; }
+  .fwrap .say { max-width: 13em; margin-top: calc(var(--m) * 0.8); font-size: clamp(20px, calc(var(--u) * 2.1), 58px); }
+  .ft-sheet footer { text-shadow: none; border-top: 2px solid #000; margin: 0 var(--m); padding-left: 0; padding-right: 0; }
+  .ft-sheet footer a { color: #000; } .ft-sheet footer a::before { background: #000; } .ft-sheet footer a:hover, .ft-sheet footer a:focus-visible { color: var(--sheet); }
+  /* The form: a plain sheet of paper. Its height never changes with the topic (the Orrery box keeps its room). */
+  .msg { --tone: #000; display: grid; gap: calc(var(--m) * 0.75); color: #000; }
+  .msg ::selection { background: #000; color: var(--paper); }
+  .msg legend, .f > span { display: block; padding: 0; margin-bottom: 0.6em; font-weight: 800; font-stretch: 110%; text-transform: uppercase; letter-spacing: 0.04em; font-size: clamp(11px, calc(var(--u) * 0.7), 19px); color: #55534f; }
+  .about { border: 0; padding: 0; min-width: 0; }
+  .about label { display: inline-block; cursor: pointer; margin: 0 0.4em 0.4em 0; }
+  .about input { position: absolute; opacity: 0; pointer-events: none; }
+  .about span { position: relative; z-index: 0; display: block; padding: 0.75em 1.1em 0.7em; box-shadow: inset 0 0 0 2px #000; color: #000; font-weight: 900; font-stretch: 110%; text-transform: uppercase; font-size: clamp(13px, calc(var(--u) * 0.85), 24px); transition: color 300ms cubic-bezier(0.7, 0, 0.2, 1); }
+  .about span::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c); transform: scaleX(0); transform-origin: left; transition: transform 320ms cubic-bezier(0.7, 0, 0.2, 1); }
+  .about label:hover span::before, .about input:checked + span::before { transform: scaleX(1); }
+  .about label:last-child:hover span, .about label:last-child input:checked + span { color: var(--sheet); }
+  .about input:focus-visible + span { outline: 3px solid #000; outline-offset: 3px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--m) * 0.9); }
+  .f { display: block; min-width: 0; }
+  .msg .f input, .msg .f textarea { display: block; width: 100%; background: transparent; color: #000; caret-color: #000; padding: 0.35em 0 0.5em; border: 0; border-bottom: 2px solid #000; font-size: var(--body); }
+  .msg .f textarea { height: 4.9em; line-height: 1.3; }
+  .msg .f input:focus, .msg .f textarea:focus { background: transparent; box-shadow: 0 2px 0 #000; }
+  .msg .f input:focus-visible, .msg .f textarea:focus-visible { outline: none; }
+  .msg ::placeholder { color: #8a8884; }
+  .msg .check.orr { visibility: hidden; margin: 0; } .msg.is-orrery .check.orr { visibility: visible; }
+  .msg .check input { box-shadow: inset 0 0 0 2px #000; } .msg .check input:checked { background: var(--red); box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px var(--sheet); }
+  .msg .send { display: flex; justify-content: space-between; align-items: center; gap: 1em; flex-wrap: wrap; }
+  .msg .send .note { margin: 0; color: #55534f; } .msg .note a { color: #000; }
+  .msg button { width: auto; background: #000; color: var(--paper); padding: 0.85em 1.4em 0.8em; }
+  .msg button:hover { background: #333; }
+  .msg button:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+  .tr > .sent { color: #000; }
+
+  @media (max-width: 760px) {
+    .fwrap { grid-template-columns: minmax(0, 1fr); } .msg .f textarea { height: 8.2em; }
+  }
+
+  /* The footer answers like the bar: small, on the stone, every link filling in from the left on hover. */
+  footer { padding: calc(var(--m) * 0.3) calc(var(--m) - 0.55em) calc(var(--m) * 0.45); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4em 1em; text-transform: uppercase; font-size: clamp(11px, calc(var(--u) * 0.62), 17px); text-shadow: 0 0 10px rgba(0, 0, 0, 0.9); }
+  footer nav { display: flex; align-items: center; gap: 0.15em; font-weight: 800; font-stretch: 112%; letter-spacing: 0.04em; }
+  footer .sep { width: 1px; height: 1.2em; margin: 0 0.6em; background: rgba(242, 240, 234, 0.25); }
+  footer a { position: relative; z-index: 0; display: block; padding: 0.55em 0.6em 0.5em; color: var(--paper); text-decoration: none; white-space: nowrap; transition: color 300ms cubic-bezier(0.7, 0, 0.2, 1); }
+  footer a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper); transform: scaleX(0); transform-origin: left; transition: transform 320ms cubic-bezier(0.7, 0, 0.2, 1); }
+  footer a:hover, footer a:focus-visible { color: #000; text-shadow: none; text-decoration: none; }
+  footer a:hover::before, footer a:focus-visible::before { transform: scaleX(1); }
+  footer a:focus-visible { outline: none; }
+  footer a::after { content: ''; position: absolute; left: 0.6em; right: 0.6em; bottom: 0.15em; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 300ms; }
+  footer a[aria-current=true]::after { transform: scaleX(1); }
+
+  /* The one motion: each field is laid down like a sheet pasted on a wall, swept in from its own side as its page arrives. */
+  .js .band, .js .msg { will-change: clip-path; clip-path: inset(0 100% 0 0); transition: clip-path 1.05s cubic-bezier(0.75, 0, 0.15, 1) 0.15s; }
+  .js .ns { clip-path: inset(0 0 0 100%); }
+  .js .on .band, .js .on .msg { clip-path: inset(0 0 0 0); }
+
+  /* Phones: pages at least a screen tall, snapping, free to grow when their words need it. */
+  @media (max-width: 760px) {
+    :root { --u: 1.9vw; --m: 18px; --bar: 48px; }
+    html { scroll-snap-type: y proximity; }
+    .page { height: auto; min-height: 100svh; overflow: visible; scroll-snap-align: start; }
+    .bar nav a[href="#why"], .bar nav a[href="#who"], .bar nav .sep, .bar .langs { display: none; }
+    .bar { font-size: 11.5px; } .bar nav { letter-spacing: 0.02em; } .bar nav a { padding: 0.55em 0.45em 0.5em; }
+    .dots { display: none; }
+    .cols2 { grid-template-columns: 1fr; gap: 1em; }
+    .row input { flex-basis: 100%; }
+    .row input + input { border-left: 0; border-top: 2px solid #000; }
+    .two { grid-template-columns: minmax(0, 1fr); }
+    footer { justify-content: center; }
+  }
+  .msg .note[data-state=error] { color: #a3122f; }
+  .msg button[disabled] { opacity: 0.55; cursor: progress; }
+  .msg .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .sent small { display: block; margin-top: 0.6em; font-size: var(--body); font-weight: 600; }
 </style>
 </head>
-<body>
-<canvas class="field" aria-hidden="true"></canvas>
-<div class="page">
-  <header><h1 class="name" aria-label="ATEM"><span class="lab" aria-hidden="true">atem</span><span class="slash" aria-hidden="true"></span><span class="of" aria-hidden="true"></span></h1><script>document.querySelector('.lab').textContent = ''</script><nav class="legal" aria-label="Rechtliches"><a href="/de/impressum">Impressum</a><a href="/de/privacy">Datenschutz</a><a href="/de/terms">Bedingungen</a><a href="/de/contact">Kontakt</a><span class="lang" role="group" aria-label="Sprache"><a href="/" hreflang="en" lang="en">EN</a><a href="/de/" hreflang="de" lang="de" aria-current="true">DE</a></span></nav></header>
+<body><canvas class="field" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="home mark" href="#top" aria-label="ATEM, Startseite">ATEM<span class="slab"></span></a>
+  <nav>
+    <a class="pn prod" href="#north-star" style="--tone: var(--cyan)">North Star</a><a class="pn prod" href="#orrery" style="--tone: var(--red)">Orrery</a>
+    <span class="sep" aria-hidden="true"></span>
+    <a class="pn" href="#why">Warum</a><a class="pn" href="#who">Wer wir sind</a><a class="pn" href="#talk">Sprich mit uns</a>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="langs lang" role="group" aria-label="Sprache"><a href="/" hreflang="en" lang="en">EN</a><a href="/de/" hreflang="de" lang="de" aria-current="true">DE</a></span>
+  </nav>
+</header>
+<nav class="dots" aria-label="Seiten"></nav>
+
 <main>
-    <div class="rows">
-      <p class="label">Unsere Produkte</p>
-      <section class="item ns" data-live style="--tone:var(--cyan)">
-        <a class="head" href="/de/north-star/">
-          <span class="title">North Star</span><svg class="go" viewBox="0 0 32 24" aria-hidden="true"><path d="M1 12h29M20 2l10 10-10 10"/></svg>
-        </a>
-        <div class="more"><div><div class="inner">
-          <p>Ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein Agent, der alles davon kennt.</p>
-        </div></div></div>
-      </section>
-      <section class="item g" data-soon style="--tone:var(--orrery)">
-        <button class="head" type="button" aria-expanded="false">
-          <span class="title">Orrery</span> <span class="state"><span class="lamp"></span>demnächst</span> 
-        </button>
-        <div class="more"><div><div class="inner">
-          <p>Die Kontextschicht für KI.</p>
-          <div class="formwrap">
-            <form data-waitlist method="post" novalidate onsubmit="event.preventDefault()">
-              <input class="well" type="email" name="email" placeholder="du@beispiel.de" autocomplete="email" aria-label="Deine E-Mail-Adresse">
-              <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-              <button class="button" type="submit" style="--accent:var(--orrery)">auf die warteliste</button>
-            </form>
-            <p class="note" data-note role="status">Nur, um dir zu sagen, wenn Orrery fertig ist. Wir schicken dir einen Link zum Bestätigen. <a href="/de/privacy">Datenschutz</a></p>
-          </div>
-        </div></div></div>
-      </section>
+  <!-- 1. Who we are, in one breath. -->
+  <section class="page hero" id="top">
+    <div class="block">
+      <span class="big ext hold" style="--s: 15" aria-label="ATEM">ATEM<span class="slab"></span></span>
+      <h1 class="big cond lab" style="--s: 9.7">Ein Software-Lab</h1>
+      <p class="lead">Wir sind ein junges Software-Lab. Wir bauen Werkzeuge, die KI den Kontext geben, den sie braucht, um bei der Arbeit nützlich zu sein. <a href="#talk">Erzähl uns, woran du arbeitest.</a></p>
     </div>
-  </main>
-</div>
-<!-- The page itself imports nothing: if the kit can't load, only the backdrop is missing. -->
-<script type="module">
-  // Every first letter has its own side space. Draw the first letters on a canvas and find where their ink really starts:
-  // each row's text then starts its ink on ATEM's ink edge, and its name is pulled left to the same edge.
-  const inkLeft = (font, ch) => {
-    const c = document.createElement('canvas'); c.width = 400; c.height = 300;
-    const x = c.getContext('2d', { willReadFrequently: true });
-    x.font = font; x.textBaseline = 'middle'; x.fillText(ch, 100, 150);
-    const d = x.getImageData(0, 0, 400, 300).data;
-    for (let col = 0; col < 400; col++) for (let row = 0; row < 300; row++) if (d[(row * 400 + col) * 4 + 3] > 40) return col - 100;
-    return 0;
-  };
-  const fontOf = (el) => { const cs = getComputedStyle(el); return `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; };
-  const align = () => {
-    const h1 = document.querySelector('h1');
-    const edge = h1.getBoundingClientRect().left + inkLeft(fontOf(h1.querySelector('.lab')), 'a');
-    const rowsLeft = document.querySelector('.rows').getBoundingClientRect().left;
-    for (const t of document.querySelectorAll('.title')) {
-      const item = t.closest('.item'), p = item.querySelector('.inner p');
-      const first = getComputedStyle(t).textTransform === 'lowercase' ? t.textContent[0].toLowerCase() : t.textContent[0];
-      const pInk = inkLeft(fontOf(p), p.textContent.trim()[0]);
-      item.style.setProperty('--inset', `${Math.max(0, edge - rowsLeft - pInk).toFixed(1)}px`);
-      t.style.setProperty('--pull', (inkLeft(fontOf(t), first) - pInk).toFixed(1));
+  </section>
+
+  <!-- 2. Why. -->
+  <section class="page why" id="why">
+    <div class="block">
+      <p class="kick">Woran wir glauben</p>
+      <h2 class="big cond" style="--s: 8">KI ist klug genug.</h2>
+      <span class="big cond red" style="--s: 8">Ihr fehlt <span class="sel">Kontext</span><span class="dot">.</span></span>
+      <div class="lead cols2">
+        <p>Die meisten Firmen holen noch wenig aus KI heraus. Nicht, weil die Modelle nicht intelligent wären: Das sind sie. Sondern weil sie nichts über <strong>dich</strong> wissen: deine Firma, deine Leute, deine Ideen und wie deine Arbeit wirklich erledigt wird.</p>
+        <p>An diesem Problem arbeiten wir, ein Produkt nach dem anderen. North Star gibt einer Idee einen Agenten, der alles davon kennt. Orrery wird der KI einer ganzen Firma den Kontext geben, der ihr fehlt.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 & 4. The products. The stone takes the product's colour while its page is the one on screen (data-hue). -->
+  <section class="page p-prod" id="north-star" data-hue="#2de2e6" style="--tone: var(--cyan)">
+    <div class="intro">
+      <div class="lead-in shade">
+        <h2 class="ns-face">North Star<span class="state">Live</span></h2>
+        <p class="say">Ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein Agent, der alles davon kennt.</p>
+        <div class="acts"><a class="go" href="/de/north-star/" data-leave>So funktioniert’s<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a class="go line" href="#talk" data-topic="north-star">Sprich mit uns</a></div>
+      </div>
+    </div>
+    <div class="demo">
+    <div class="ctl"><div class="steps" role="group" aria-label="Schritte"><button data-s="1"><span>1</span>Problem</button><button data-s="2"><span>2</span>Idee</button><button data-s="3"><span>3</span>Plan</button><button data-s="4"><span>4</span>Fragen</button></div></div>
+    <div class="stage"><div class="scr" id="ns">
+      <div class="cv" id="cv">
+        <div class="ptab"><span><svg viewBox="0 0 16 16"><path d="M2 2h6v5H2zM8 9h6v5H8zM5 7v4.5h3"/></svg>Plane</span><span><i>01</i>Mittag</span></div>
+        <svg class="wires" aria-hidden="true"></svg>
+        <div class="card pr sm" data-s="1" data-k="s1" style="left: 33%; top: 12%; width: 17%"><p class="k"><b>Problem</b><span>Hypothese</span></p>Gebühren fressen 4,70 € pro Bestellung</div>
+        <div class="card pr sm" data-s="1" data-k="s2" style="left: 52%; top: 12%; width: 17%"><p class="k"><b>Problem</b><span>Hypothese</span></p>Es kommt kalt an</div>
+        <div class="card cu" data-s="1" data-k="cu" style="left: 2.5%; top: 36%; width: 22%"><p class="k"><b>Kunde</b><span class="v">validiert</span></p>Büroangestellte</div>
+        <div class="card pr" data-s="1" data-k="pr" style="left: 33%; top: 36%; width: 27%"><p class="k"><b>Problem</b><span class="v">validiert</span></p>Lieferessen ist fettig und kostet 14 €<p class="ev"><i></i><i></i><i></i></p></div>
+        <div class="card id" data-s="2" data-k="id" style="left: 71%; top: 36%; width: 26.5%"><p class="k"><b>Idee</b><span class="t">im Test</span></p>Hobbyköche verkaufen das Mittagessen von morgen</div>
+        <div class="pack" data-s="3"><p class="ph"><b>PAKET</b>Start in der Factory<em>[-] 4</em></p>
+          <div class="fx">
+            <div class="card fe" data-s="3"><p class="k"><b>Feature</b></p>Vorbestellen bis 21 Uhr</div>
+            <div class="card fe" data-s="3" data-k="shelf"><p class="k"><b>Feature</b></p>Abholregal mit QR-Code</div>
+            <div class="card fe" data-s="3"><p class="k"><b>Feature</b></p>Portionszähler</div>
+            <div class="card fe" data-s="3"><p class="k"><b>Feature</b></p>Die Zahl um neun schicken</div>
+          </div></div>
+        <div class="cur" id="ayla"><svg viewBox="0 0 16 16"><path d="M2 1.5 14 7.6 8.4 8.9 6 14.5z"/></svg><b>Ayla</b></div>
+        <div class="cur you" id="you"><svg viewBox="0 0 16 16"><path d="M2 1.5 14 7.6 8.4 8.9 6 14.5z"/></svg><b>du</b></div>
+        <div class="agent" data-s="4">
+          <p class="ah"><i></i>Agent<span>· kennt diese Plane</span></p>
+          <p class="pr2" id="pq"></p>
+          <p class="ans" id="pa"></p>
+          <p class="evd" id="pe"><small>Dokument · d1</small>7 von 12: „Da laufe ich nicht hin“</p>
+          <p class="res" id="pr"><span>Test: Abholung in der Lobby, zwei Büros</span><em>180 €</em></p>
+        </div>
+      </div>
+    </div></div>
+    </div>
+  </section>
+
+  <section class="page p-prod" id="orrery" data-hue="#e8264f" style="--tone: var(--red)">
+    <div class="intro">
+      <div class="lead-in shade">
+        <h2 class="or-face">Orrery<span class="state">Bald</span></h2>
+        <p class="say">Deine Firma hat KI. Sie ist klug genug. Was ihr fehlt, ist Kontext: Wissen über deine Firma, deine Leute und wie eure Prozesse wirklich laufen.</p>
+      </div>
+      <div class="ask shade"><p class="h3">Ist das dein Problem?</p>
+        <p class="body">Erzähl uns, wo KI in deiner Firma zu kurz kommt. Wir lesen jede Antwort und sprechen sie mit dir durch.</p>
+        <div class="acts"><a class="go" href="#talk" data-topic="orrery">Sag uns, wo KI zu kurz kommt<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></div></div>
+    </div>
+    <div class="demo">
+    <div class="ctl"><button class="switch" role="switch" aria-checked="false" id="sw"><b id="swl">Kontext: aus</b><span class="tr"></span></button></div>
+    <div class="stage"><div class="scr" id="or">
+      <div class="split">
+        <div class="chat">
+          <div class="chead"><span class="model"><i></i>Die KI deiner Firma</span><span class="chip" id="chip">kein Kontext</span></div>
+          <div class="msgs">
+            <div class="old"><p class="q">Entwirf die Mail zur Vertragsverlängerung an die Müller GmbH.</p>
+              <div class="reply"><span class="av"></span><div><p class="a">Fertig. Ich habe die Konditionen vom letzten Jahr übernommen und den Preis für dich offen gelassen.</p></div></div></div>
+            <p class="q">Können wir der Müller GmbH 15 % Rabatt auf die Verlängerung geben?</p>
+            <div class="reply"><span class="av"></span><div><p class="a" id="oa"></p><p class="cites" id="cites"><span>1 Vertrag</span><span>2 Freigaben</span><span>3 Kunde</span></p></div></div>
+          </div>
+          <div class="composer"><span>Frag irgendwas</span><i><svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></i></div>
+        </div>
+        <div class="knows"><h4>Kontext <em id="kn">aus</em></h4>
+          <div class="src"><span class="ic"><svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5zM9.5 1.5v3h3M6 8h4.5M6 10.5h4.5"/></svg></span><div><small>Vertrag · Müller 2025</small><span class="t">Rabatt höchstens 10 %</span></div><b class="n">1</b></div>
+          <div class="src"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2 3h5v4H2zM9 9h5v4H9zM4.5 7v4h4.5"/></svg></span><div><small>Prozess · Preise</small><span class="t">Über 10 % entscheidet der CFO</span></div><b class="n">2</b></div>
+          <div class="src"><span class="ic"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.5 14.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/></svg></span><div><small>Personen · Kunde Müller</small><span class="t">Jana betreut ihn; gab im März 12 %</span></div><b class="n">3</b></div>
+          <div class="src"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2 3.5h12v7.5H7l-3 2.5V11H2z"/></svg></span><div><small>Thread · #sales</small><span class="t">Müller wollte am Montag 15 %</span></div><b class="n">·</b></div>
+          <p class="kf" id="kf">Deine KI hat nichts davon je gesehen.</p>
+        </div>
+      </div>
+    </div></div>
+    </div>
+  </section>
+
+  <!-- 6. Who we are: the two founders in one row on the stone; the programme ATEM is built in, under a line. -->
+  <section class="page who wv wv-c" id="who">
+    <h2 class="big cond" style="--s: 8">Wer wir sind</h2>
+    <div class="wc-lead"><p class="lead">Wir stehen am Anfang, und das ist uns recht. Was wir als Nächstes bauen, formen die Menschen, die jetzt mit uns sprechen: die Probleme, die sie mitbringen, die Ideen, bei denen sie feststecken, die Dinge, die noch nicht funktionieren.</p><a class="go wgo" href="#talk">Sprich mit uns<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></div>
+    <div class="wc-people">
+      <div class="cp rv" style="--d: 0.0s"><div class="ring"><img src="/team/atahan.webp" alt="Atahan Kılıç" class="a"></div><div><h3>Atahan Kılıç</h3><p class="role">Mitgründer</p><p class="edu"><b>TUM</b>M.Sc. Informatik</p><p class="links"><a href="https://www.linkedin.com/in/atahan-kilic" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a href="https://atahankilc.github.io/" rel="noopener">Website<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
+      <div class="cp rv" style="--d: 0.15s"><div class="ring"><img src="/team/melike.webp" alt="Melike Köse"></div><div><h3>Melike Köse</h3><p class="role">Mitgründerin</p><p class="edu"><b>TUM</b>M.Sc. Management &amp; Technology</p><p class="links"><a href="https://www.linkedin.com/in/melike-k%C3%B6se/" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
+    </div>
+    <div class="mm rv"><span class="k">Entsteht bei</span><span><b>Manage and More</b>, dem Entrepreneurship-Programm von UnternehmerTUM in München</span><a href="https://www.manageandmore.de" rel="noopener">manageandmore.de<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></div>
+  </section>
+
+  <!-- 7. Talk to us: a sheet of paper at the foot of the last screen; above it only the stone. The legal links close it. -->
+  <section class="page ft-sheet" id="talk">
+   <div class="sheet">
+    <div class="fwrap">
+      <div class="tl"><h2 class="big cond" style="--s: 8">Sprich mit uns</h2><p class="say">Eine Idee, ein Problem, eine Frage. Oder einfach hallo.</p></div>
+      <div class="tr"><form class="msg" id="msg" data-tone="" method="post" novalidate onsubmit="event.preventDefault()">
+          <fieldset class="about"><legend>Worum geht’s</legend>
+            <label style="--c: var(--cyan)"><input type="radio" name="topic" value="north-star"><span>North Star</span></label>
+            <label style="--c: var(--red)"><input type="radio" name="topic" value="orrery"><span>Orrery</span></label>
+            <label style="--c: #000"><input type="radio" name="topic" value="other" checked><span>Etwas anderes</span></label>
+          </fieldset>
+          <div class="two">
+            <label class="f"><span>Name</span><input type="text" name="name" autocomplete="name"></label>
+            <label class="f"><span>E-Mail</span><input type="email" name="email" autocomplete="email" required></label>
+          </div>
+          <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="f"><span>Nachricht</span><textarea name="message" required placeholder="Was beschäftigt dich?"></textarea></label>
+          <label class="check orr"><input type="checkbox" name="waitlist" checked> Sag mir auch, wenn Orrery fertig ist</label>
+          <div class="send"><p class="note" role="status">Nur, um dir zu antworten. <a href="/de/privacy">Datenschutz</a></p><button type="submit">Nachricht senden<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></button></div>
+        </form>
+        <p class="sent" tabindex="-1">Danke. Wir schreiben dir bald zurück.<small hidden>Schau auch in dein Postfach: Ein Link dort bestätigt deinen Platz auf der Warteliste für Orrery.</small></p></div>
+    </div>
+    <footer>
+      <nav><a href="/de/impressum">Impressum</a><a href="/de/privacy">Datenschutz</a><a href="/de/terms">Bedingungen</a><a href="/de/contact">Kontakt</a></nav>
+      <nav class="c lang" role="group" aria-label="Sprache"><a href="/" hreflang="en" lang="en">EN</a><a href="/de/" hreflang="de" lang="de" aria-current="true">DE</a></nav>
+    </footer>
+   </div>
+  </section>
+
+</main>
+
+<script>
+  const root = document.documentElement;
+  const pages = [...document.querySelectorAll('.page')];
+  const phone = matchMedia('(max-width: 760px)');
+
+  // A giant line still too wide for its page shrinks until it fits.
+  const fit = () => {
+    for (const el of document.querySelectorAll('.big, .name')) {
+      el.style.fontSize = '';
+      const box = el.parentElement.clientWidth - parseFloat(getComputedStyle(el.parentElement).paddingLeft) - parseFloat(getComputedStyle(el.parentElement).paddingRight);
+      const w = el.getBoundingClientRect().width;
+      if (w > box) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * box / w * 0.99 + 'px';
     }
   };
-  // The name is typed later, so its face isn't asked for yet: ask.
-  // A face that can't load (blocked, offline) aligns with the fallback.
-  Promise.all([document.fonts.load(fontOf(document.querySelector('.lab')), 'a'), document.fonts.ready]).catch(() => {}).then(align);
 
-  addEventListener('resize', align);
-
-  // The name, typed: atem as the page opens, then a slash and the open row's product; letter by letter erased again.
-  // `lab` and `n` are how much is on screen of atem and of "/product"; every step goes one letter towards what is wanted.
-  const name = (() => {
-    const h1 = document.querySelector('h1'), labEl = h1.querySelector('.lab'), of = h1.querySelector('.of');
-    const LAB = 'atem', START = 450, TYPE_LAB = 130, TYPE = 48, ERASE = 22, REST = 350;
-    let lab = 0, n = 0, shown = null, wanted = null, timer = 0;
-    const text = (item) => (item ? '/' + item.querySelector('.title').textContent : '');
-    const draw = () => {
-      labEl.textContent = LAB.slice(0, lab);
-      if (n) h1.dataset.of = shown.classList.contains('ns') ? 'ns' : 'orrery'; else h1.removeAttribute('data-of');
-      of.textContent = text(shown).slice(1, Math.max(1, n));
-    };
-    const step = () => {
-      timer = 0;
-      let wait = 0;
-      if (lab < LAB.length) { lab++; wait = TYPE_LAB; }
-      else if (shown !== wanted && n > 0) { n--; wait = ERASE; }
-      else {
-        shown = wanted;
-        if (n < text(shown).length) { n++; wait = TYPE; }
-      }
-      draw();
-      if (wait) { h1.dataset.typing = ''; timer = setTimeout(step, wait); }
-      else timer = setTimeout(() => { timer = 0; h1.removeAttribute('data-typing'); if (shown !== wanted) step(); }, REST);
-    };
-    const start = () => { clearTimeout(timer); step(); };
-    // Coming back is not opening: the name is simply there.
-    const entry = performance.getEntriesByType('navigation')[0];
-    if (entry && entry.type === 'back_forward') { lab = LAB.length; draw(); }
-    else timer = setTimeout(step, START);
-    return {
-      set(item) {
-        if (item === wanted) return;
-        wanted = item;
-        if (lab === LAB.length) start();
-      },
-      reset() {
-        clearTimeout(timer);
-        timer = 0; lab = LAB.length; n = 0; shown = wanted = null;
-        h1.removeAttribute('data-typing');
-        draw();
-      },
-    };
-  })();
-
-  // One row open at a time: pointing opens it, a press keeps it open (touch has no pointing), leaving goes back to the
-  // kept one.
-  const items = [...document.querySelectorAll('.item')];
-  let kept = null;
-  const show = (item) => {
-    for (const it of items) {
-      const on = it === item;
-      it.classList.toggle('open', on);
-      const head = it.querySelector('button.head');
-      if (head) head.setAttribute('aria-expanded', on);
-    }
-    name.set(item);
-    // The row's own colour (--tone: the kit's tokens), for the field to lean to (the backdrop's script below).
-    dispatchEvent(new CustomEvent('atem:tone', { detail: item ? getComputedStyle(item).getPropertyValue('--tone').trim() : null }));
+  // Pages lock when every one fits its screen; if one doesn't (a very short window), the page scrolls freely instead.
+  // (Measured by what is drawn: every child of a page inside the page's box.)
+  const fits = () => pages.every((p) => { const r = p.getBoundingClientRect(); return [...p.querySelectorAll(':scope > *, .fwrap > *')].every((c) => { const q = c.getBoundingClientRect(); return (!q.width && !q.height) || q.top >= r.top - 2 && q.bottom <= r.bottom + 2; }); });
+  const layout = () => {
+    fit();
+    root.classList.remove('loose');
+    if (phone.matches || !fits()) root.classList.add('loose');
+    if (locked()) scrollTo(0, restAt(at));
+    past();
   };
-  for (const it of items) {
-    it.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(it); });
-    it.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !it.querySelector(':focus-visible')) show(kept); });
-    const head = it.querySelector('button.head');
-    if (head) head.addEventListener('click', () => { kept = kept === it ? null : it; show(kept); });
-    it.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) show(it); });
-  }
-  // The browser keeps this page as it was left and hands it back on "back", the followed row still open and focused.
-  // Leave it closed; on return the pointer may already be over a row, which says nothing until it moves.
-  const rest = () => {
-    if (document.activeElement) document.activeElement.blur();
-    kept = null;
-    show(null);
-    name.reset();
+  const locked = () => !root.classList.contains('loose');
+  const restAt = (i) => Math.min(pages[i].offsetTop, document.documentElement.scrollHeight - innerHeight);
+
+  // The pager: one gesture, one page.
+  let at = 0, busy = false;
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const go = (i) => {
+    i = Math.max(0, Math.min(pages.length - 1, i));
+    if (!locked()) { pages[i].scrollIntoView({ behavior: 'smooth' }); return; }
+    if (i === at && Math.abs(scrollY - restAt(i)) < 2) return;
+    at = i; busy = true; mark();
+    const from = scrollY, to = restAt(i), t0 = performance.now(), D = 850;
+    const step = (now) => { const k = Math.min(1, (now - t0) / D); scrollTo(0, from + (to - from) * ease(k)); if (k < 1) requestAnimationFrame(step); else busy = false; };
+    requestAnimationFrame(step);
   };
-  addEventListener('pagehide', rest);
-  addEventListener('pageshow', (e) => {
-    if (!e.persisted) return;
-    rest();
-    addEventListener('pointermove', (m) => {
-      const it = m.pointerType === 'mouse' && m.target.closest && m.target.closest('.item');
-      if (it) show(it);
-    }, { once: true });
+  // One gesture, one page, on any wheel or trackpad. A gesture is new after a quiet moment (220 ms without a wheel
+  // event), or when the wheel clearly speeds up again: the mean of the last 8 events is 1.5x the 8 before (a trackpad's
+  // momentum only ever slows down, on average, however noisy single events are). Nothing moves again until the page
+  // turn has finished, with a little to spare. Deltas are read in pixels whatever the device reports.
+  let armed = true, lastT = 0, acc = 0, hold = 0, hist = [];
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  addEventListener('wheel', (e) => {
+    if (!locked() || e.ctrlKey) return;
+    const ta = e.target.closest && e.target.closest('textarea');
+    if (ta && ta.scrollHeight > ta.clientHeight) return;
+    e.preventDefault();
+    const now = performance.now(), d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+    if (now - lastT > 220) { armed = true; acc = 0; hist = []; }
+    lastT = now;
+    hist.push(Math.abs(d)); if (hist.length > 16) hist.shift();
+    if (!armed && now > hold && hist.length === 16 && mean(hist.slice(8)) > mean(hist.slice(0, 8)) * 1.5 && Math.abs(d) > 20) { armed = true; acc = 0; }
+    if (!armed || busy || now < hold) return;
+    acc += d;
+    if (Math.abs(acc) < 30) return;
+    armed = false; hist = []; hold = now + 1050;
+    go(at + Math.sign(acc)); acc = 0;
+  }, { passive: false });
+  addEventListener('keydown', (e) => {
+    if (!locked() || e.target.closest('input, textarea, select, button')) return;
+    const k = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
+    if (k) { e.preventDefault(); if (!busy) go(at + k); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); } else if (e.key === 'End') { e.preventDefault(); go(pages.length - 1); }
   });
+  let ty = null;
+  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', (e) => { if (locked() && !e.target.closest('textarea')) e.preventDefault(); }, { passive: false });
+  addEventListener('touchend', (e) => { if (!locked() || ty === null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 40 && !busy) go(at + Math.sign(d)); ty = null; });
+  // Links to a page go to that page; tabbing into a page brings it.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    const t = a.getAttribute('href') === '#' ? null : document.querySelector(a.getAttribute('href'));
+    if (!t) return; e.preventDefault();
+    if (a.dataset.topic) { const r = document.querySelector(`.msg input[value="${a.dataset.topic}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } }
+    go(pages.indexOf(t.closest('.page')));
+  });
+  document.addEventListener('focusin', (e) => { const p = e.target.closest('.page'); if (p && locked() && pages.indexOf(p) !== at) go(pages.indexOf(p)); });
 
-  // The waitlist (D-429 in North Star's memory bank): the email goes to the joinWaitlist function, which keeps it in
-  // Firestore. Local tries can point it elsewhere: 127.0.0.1/?endpoint=<url>.
-  (() => {
-    const local = location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('endpoint');
-    const ENDPOINT = local || 'https://europe-west1-north-star-db.cloudfunctions.net/joinWaitlist';
-    const form = document.querySelector('[data-waitlist]');
-    const note = document.querySelector('[data-note]');
-    const button = form.querySelector('button');
-    const first = note.innerHTML;
+  // The marks at the right, the bar's current link, and the fields pasting in as their page arrives.
+  const dots = document.querySelector('.dots');
+  dots.innerHTML = pages.map((p, i) => `<a href="#${p.id}" aria-label="Seite ${i + 1}"></a>`).join('');
+  // The stone wears the colour of the page on screen (a product's), and none elsewhere. The backdrop (the module at the end) may not have
+  // started yet when the first page is marked, so this waits for it.
+  const hue = () => { const c = pages[at].dataset.hue || null; if (window.tone) window.tone(c); else setTimeout(hue, 60); };
+  const mark = () => {
+    [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === at));
+    document.querySelectorAll('.bar nav .pn').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + pages[at].id));
+    pages[at].classList.add('on');
+    hue();
+  };
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); if (!locked()) { at = pages.indexOf(e.target); mark(); } } }), { threshold: 0.45 });
+  pages.forEach((p) => io.observe(p));
+  addEventListener('scroll', () => { if (locked() && !busy) { let i = 0; pages.forEach((p, k) => { if (Math.abs(restAt(k) - scrollY) < Math.abs(restAt(i) - scrollY)) i = k; }); if (i !== at) { at = i; mark(); } } }, { passive: true });
+
+  // The bar's mark shows once the first page is left behind.
+  const past = () => root.classList.toggle('past', scrollY > innerHeight * 0.5);
+  addEventListener('scroll', past, { passive: true });
+
+
+  // Product screens: each plays its story once when its page arrives, and stays on the last step.
+  {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Types parts in, three characters at a time: [text, kind] where kind 1 is bold, 2 a source tag (North Star) and,
+// in Orrery, a number marks a cited phrase.
+const typer = (paint) => async (el, parts, alive, ms = 14, each) => {
+  const total = parts.reduce((n, [t]) => n + t.length, 0);
+  for (let n = 0; ; n = Math.min(total, n + 3)) {
+    if (!alive()) return false;
+    el.innerHTML = paint(parts, n) + (n < total ? '<span class="tc"></span>' : '');
+    if (each) each(n);
+    if (n >= total) return true;
+    await sleep(ms);
+  }
+};
+
+// ---- North Star: a problem, an idea, a plan, then the agent is asked about it. ----
+const cv = document.getElementById('cv'), svg = cv.querySelector('.wires'), nsPage = document.getElementById('north-star');
+const stepB = [...nsPage.querySelectorAll('.steps button')];
+const ayla = document.getElementById('ayla'), you = document.getElementById('you');
+let cur = 0, nsRun = 0;
+const box = (k) => { const q = cv.querySelector(`[data-k="${k}"]`); let l = 0, t = 0; for (let e = q; e && e !== cv; e = e.offsetParent) { l += e.offsetLeft; t += e.offsetTop; } return { l, t, r: l + q.offsetWidth, b: t + q.offsetHeight, w: q.offsetWidth, h: q.offsetHeight }; };
+// Where the two people are at each step ([who, card, x, y] as fractions of the card), or hidden.
+const PEOPLE = { 1: [[ayla, 'pr', 0.82, 0.92]], 2: [[ayla, 'id', 0.7, 0.95]], 3: [[ayla, 'id', 0.7, 0.95], [you, 'shelf', 0.75, 0.8]], 4: [] };
+const people = (s) => {
+  for (const el of [ayla, you]) el.classList.remove('show');
+  for (const [el, k, fx, fy] of PEOPLE[s] || []) { const b = box(k); el.style.left = b.l + b.w * fx + 'px'; el.style.top = b.t + b.h * fy + 'px'; el.classList.add('show'); }
+};
+const paintSteps = (s) => {
+  cv.querySelectorAll('[data-s]').forEach((el) => el.classList.toggle('show', +el.dataset.s <= s));
+  svg.querySelectorAll('.w').forEach((el) => el.classList.toggle('show', +el.dataset.s <= s));
+  stepB.forEach((b, k) => { b.classList.toggle('done', k + 1 < s); b.setAttribute('aria-current', k + 1 === s); });
+  people(s);
+};
+const wire = () => {
+  const C = { cu: box('cu'), pr: box('pr'), id: box('id'), s1: box('s1'), s2: box('s2') };
+  const lab = (x, y, t) => `<g><rect x="${x - t.length * 3.6 - 8}" y="${y - 9.5}" width="${t.length * 7.2 + 16}" height="19" rx="2"/><text x="${x}" y="${y + 3.5}" text-anchor="middle">${t}</text></g>`;
+  const h = (s, k, a, b, t) => { const x1 = a.r, y1 = a.t + a.h / 2, x2 = b.l, y2 = b.t + b.h / 2, mx = (x1 + x2) / 2; return `<g data-s="${s}" class="w ${k}"><path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>${lab(mx, (y1 + y2) / 2, t)}</g>`; };
+  const v = (s, k, a, b, t) => { const x1 = a.l + a.w / 2, y1 = a.b, x2 = Math.max(b.l + 20, Math.min(b.r - 20, x1 + (b.l + b.w / 2 - x1) * 0.5)), y2 = b.t; return `<g data-s="${s}" class="w ${k}"><path d="M${x1},${y1} L${x2},${y2}"/>${lab((x1 + x2) / 2, (y1 + y2) / 2, t)}</g>`; };
+  svg.innerHTML = h(1, 'for', C.cu, C.pr, 'FÜR') + v(1, 'part', C.s1, C.pr, 'TEIL VON') + v(1, 'part', C.s2, C.pr, 'TEIL VON') + h(2, 'solves', C.pr, C.id, 'LÖST');
+  svg.querySelectorAll('path').forEach((p) => p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 1));
+  paintSteps(cur);
+};
+const Q = 'drei wochen, 3.000 €. woran scheitert das zuerst?';
+const A = [['Der Weg. ', 1], ['In ', 0], ['d1', 2], ['Interviews sagten sieben von zwölf, dass sie nicht hinlaufen. ', 0], ['Teste zuerst Lobbys: 180 €, eine Woche.', 1]];
+const nsPaint = (parts, n) => { let left = n, h = ''; for (const [t, k] of parts) { if (left <= 0) break; const p = t.slice(0, left); left -= t.length; h += k === 1 ? `<b>${p}</b>` : k === 2 ? `<span class="ref">${p}</span>` : p; } return h; };
+const nsType = typer(nsPaint);
+const pq = document.getElementById('pq'), pa = document.getElementById('pa'), pe = document.getElementById('pe'), pr = document.getElementById('pr'), shelf = cv.querySelector('[data-k="shelf"]');
+const agentReset = () => { pq.innerHTML = ''; pa.innerHTML = ''; pe.classList.remove('show'); pr.classList.remove('show'); shelf.classList.remove('hit'); };
+const agentDone = () => { pq.textContent = Q; pa.innerHTML = nsPaint(A, 1e9); pe.classList.add('show'); pr.classList.add('show'); shelf.classList.add('hit'); };
+const tour = async () => {
+  const run = ++nsRun, alive = () => run === nsRun;
+  for (let s = 1; s <= 3; s++) {
+    cur = s; paintSteps(s);
+    const t0 = performance.now(), hold = 1700;
+    while (performance.now() - t0 < hold) { stepB[s - 1].style.setProperty('--p', (performance.now() - t0) / hold); await sleep(40); if (!alive()) return; }
+  }
+  cur = 4; paintSteps(4); stepB.forEach((b) => b.style.setProperty('--p', 1));
+  agentReset(); await sleep(500); if (!alive()) return;
+  if (!(await nsType(pq, [[Q, 0]], alive, 22))) return;
+  await sleep(300); if (!alive()) return;
+  if (!(await nsType(pa, A, alive))) return;
+  await sleep(250); pe.classList.add('show'); shelf.classList.add('hit');
+  await sleep(350); pr.classList.add('show');
+};
+stepB.forEach((b, k) => b.addEventListener('click', () => { nsRun++; stepB.forEach((x) => x.style.setProperty('--p', 1)); cur = k + 1; paintSteps(cur); if (cur === 4) agentDone(); else agentReset(); }));
+document.fonts.ready.then(wire); addEventListener('resize', wire); wire();
+const nsStart = () => { if (nsPage.classList.contains('on') && !nsRun) tour(); };
+new MutationObserver(nsStart).observe(nsPage, { attributes: true, attributeFilter: ['class'] }); nsStart();
+
+// ---- Orrery: the same question, context off, then on; it stays on. ----
+const or = document.getElementById('or'), orPage = document.getElementById('orrery'), sw = document.getElementById('sw');
+const oa = document.getElementById('oa'), swl = document.getElementById('swl'), chip = document.getElementById('chip'), kn = document.getElementById('kn'), kf = document.getElementById('kf'), cites = document.getElementById('cites');
+const srcs = [...or.querySelectorAll('.src')];
+const OFF = [['Rabatte bei Verlängerungen hängen meist von deinen Margen und der Kundenbeziehung ab. Viele Firmen geben 10 bis 20 %.']];
+const ON = [['Nicht ohne Freigabe. '], ['Ihr Vertrag deckelt Rabatte bei 10 %', 1], [', und '], ['alles darüber entscheidet der CFO', 2], ['. '], ['Jana betreut den Kunden', 3], ['; frag sie zuerst.']];
+let orRun = 0;
+const orPaint = (parts, n) => { let left = n, h = ''; for (const [t, s] of parts) { if (left <= 0) break; const p = t.slice(0, left); left -= t.length; h += s ? `<mark>${p}</mark>${p.length === t.length ? `<sup>${s}</sup>` : ''}` : p; } return h; };
+const orType = typer(orPaint);
+const setMode = (on) => {
+  or.classList.toggle('ctx', on); sw.setAttribute('aria-checked', on); swl.textContent = on ? 'Kontext: Orrery' : 'Kontext: aus';
+  chip.textContent = on ? 'Orrery · 3 Quellen' : 'kein Kontext'; kn.textContent = on ? 'an' : 'aus';
+  kf.textContent = on ? 'Von Orrery aktuell gehalten.' : 'Deine KI hat nichts davon je gesehen.';
+  srcs.forEach((s) => s.classList.remove('lit')); cites.classList.remove('show');
+};
+const lightUpTo = (n) => { let left = n; for (const [t, s] of ON) { if (s && left >= t.length) srcs[s - 1].classList.add('lit'); left -= t.length; } };
+const answer = async (on, alive, instant) => {
+  setMode(on); const parts = on ? ON : OFF;
+  if (instant) { oa.innerHTML = orPaint(parts, 1e9); if (on) { lightUpTo(1e9); cites.classList.add('show'); } return true; }
+  oa.innerHTML = '<span class="tc"></span>'; await sleep(350); if (!alive()) return false;
+  if (!(await orType(oa, parts, alive, 12, on ? lightUpTo : null))) return false;
+  if (on) { await sleep(200); cites.classList.add('show'); }
+  return true;
+};
+const orPlay = async () => {
+  const run = ++orRun, alive = () => run === orRun;
+  if (!(await answer(false, alive))) return;
+  await sleep(1600); if (!alive()) return;
+  await answer(true, alive);
+};
+sw.addEventListener('click', () => { orRun++; answer(sw.getAttribute('aria-checked') !== 'true', () => true, true); });
+const orStart = () => { if (orPage.classList.contains('on') && !orRun) orPlay(); };
+new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilter: ['class'] }); orStart();
+  }
+
+  // The way into North Star's page.
+  document.querySelectorAll('[data-leave]').forEach((a) => a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault(); root.classList.add('leaving');
+    setTimeout(() => { location.href = a.href; }, 420);
+  }));
+  addEventListener('pageshow', () => root.classList.remove('leaving'));
+
+  // The talk form: the topic gives it its colour (and the stone's, while you are in it), its question, and for
+  // Orrery the waitlist box.
+  const msg = document.getElementById('msg');
+  const TOPIC = { 'north-star': ['var(--cyan)', '#2de2e6'], orrery: ['var(--red)', '#e8264f'], other: ['var(--paper)', ''] };
+  // One prompt per topic, written as a sentence that goes on into examples.
+  const PROMPTS = {
+    'north-star': 'Erzähl uns von deiner Idee, oder wo du damit feststeckst. Vielleicht hast du eine Idee für eine App, weißt aber nicht, ob jemand sie braucht, oder dein Team streitet jede Woche über Prioritäten.',
+    orrery: 'Wo kommt KI in deiner Firma zu kurz? Vielleicht kennt euer Support-Bot eure Erstattungsregeln nicht, neue Leute fragen, was im Wiki längst steht, oder eure KI schreibt gute Mails, nennt aber falsche Preise.',
+    other: 'Was beschäftigt dich? Eine Frage, eine Idee oder einfach hallo. Vielleicht arbeitest du an etwas Ähnlichem und willst dich austauschen, oder du möchtest mit uns arbeiten.',
+  };
+  const topic = () => { const v = msg.querySelector('.about input:checked').value, [c, hex] = TOPIC[v]; msg.dataset.tone = hex; msg.classList.toggle('is-orrery', v === 'orrery'); msg.querySelector('textarea').placeholder = PROMPTS[v]; if (msg.contains(document.activeElement) || msg.matches(':hover')) window.tone && window.tone(hex || null); };
+  msg.addEventListener('change', topic); topic();
+
+  // Sending: the message goes to the contact function (as a question, its topic written above it), and for Orrery,
+  // with the box ticked, the email also to the waitlist (which sends its own link to confirm). Local tries can point
+  // both elsewhere: 127.0.0.1/?api=<url>.
+  {
+    const local = location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('api');
+    const API = local || 'https://europe-west1-north-star-db.cloudfunctions.net';
+    const NAMES = { 'north-star': 'North Star', orrery: 'Orrery', other: 'Something else' };
+    const note = msg.querySelector('.note'), button = msg.querySelector('button[type=submit]'), first = note.innerHTML, sent = document.querySelector('.sent');
     const say = (text, state) => { note.textContent = text; note.dataset.state = state || ''; };
     // A server that never answers: give up after 15 s, as if it couldn't be reached.
-    const giveUp = () => { const c = new AbortController(); setTimeout(() => c.abort(), 15000); return c.signal; };
-    form.addEventListener('submit', async (e) => {
+    const post = (path, body) => { const c = new AbortController(); setTimeout(() => c.abort(), 15000);
+      return fetch(`${API}/${path}`, { signal: c.signal, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); };
+    msg.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = form.email.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return say('Das sieht nicht nach einer E-Mail-Adresse aus.', 'error');
-      button.disabled = true;
-      say('Wird gesendet…');
+      const f = msg.elements, v = msg.querySelector('.about input:checked').value, email = f.email.value.trim(), text = f.message.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { f.email.focus(); return say('Das sieht nicht nach einer E-Mail-Adresse aus.', 'error'); }
+      if (!text) { f.message.focus(); return say('Schreib eine Nachricht.', 'error'); }
+      const lang = document.documentElement.lang, website = f.website.value;
+      button.disabled = true; say('Wird gesendet…');
       try {
-        const res = await fetch(ENDPOINT, {
-          signal: giveUp(),
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, product: 'orrery', website: form.website.value, lang: document.documentElement.lang }),
-        });
+        const res = await post('contact', { topic: 'question', name: f.name.value, email, link: '', message: `About: ${NAMES[v]}\n\n${text}`, goodFaith: false, website, lang });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'Etwas ist schiefgelaufen. Versuch es noch einmal.');
-        form.reset();
-        say('Schau in dein Postfach und bestätige: Wir haben dir einen Link geschickt.', 'ok');
+        let listed = false;
+        if (v === 'orrery' && f.waitlist.checked) listed = await post('joinWaitlist', { email, product: 'orrery', website, lang }).then((r) => r.ok, () => false);
+        sent.querySelector('small').hidden = !listed;
+        msg.reset(); topic(); msg.classList.add('done'); sent.focus({ preventScroll: true });
       } catch (err) {
-        // A request that never got an answer is a TypeError in every browser (its message differs in each); one we gave
-        // up on is an AbortError.
+        // A request that never got an answer is a TypeError in every browser; one we gave up on is an AbortError.
         say(err instanceof TypeError || err.name === 'AbortError' ? 'Wir waren nicht erreichbar. Versuch es noch einmal.' : err.message, 'error');
-      } finally {
-        button.disabled = false;
-      }
+      } finally { button.disabled = false; }
     });
-    form.email.addEventListener('input', () => { if (note.dataset.state === 'error') { note.innerHTML = first; note.dataset.state = ''; } });
-  })();
+    msg.addEventListener('input', () => { if (note.dataset.state === 'error') { note.innerHTML = first; note.dataset.state = ''; } });
+  }
+
+  addEventListener('resize', layout);
+  phone.addEventListener('change', layout);
+  document.fonts.ready.then(layout);
+  layout(); mark();
 </script>
+<!-- The backdrop. The page imports nothing else: if the kit can't load, only the stone is missing. -->
 <script type="module">
   import { obsidian } from '/kit/v0.8.0/src/obsidian.js';
-  // The field as obsidian. A try-out: ?bg=aura draws it as the kit's prototype aura instead (with a softer shade behind
-  // the rows, the class set in the head); any other word, or none, is obsidian.
-  const canvas = document.querySelector('canvas.field');
-  const field = document.documentElement.classList.contains('bg-aura')
-    ? (await import('/kit/v0.8.0/src/prototype.js')).prototype(canvas, { look: 'aura' })
-    : obsidian(canvas);
-  // The open row's colour, eased: 0.82 of the way to it.
-  const tone = (color) => field.setTint(color || null, color ? 0.82 : 0);
-  addEventListener('atem:tone', (e) => tone(e.detail));
-  const open = document.querySelector('.item.open');
-  if (open) tone(getComputedStyle(open).getPropertyValue('--tone').trim());
+  const field = obsidian(document.querySelector('canvas.field'));
+  // The stone leans to a colour, 0.82 of the way: a product's while its page is on screen (the pager calls
+  // window.tone), the form's topic while it is pointed at or in use ([data-tone]).
+  const tone = (c) => field.setTint(c || null, c ? 0.82 : 0);
+  window.tone = tone;
+  for (const el of document.querySelectorAll('[data-tone]')) {
+    const on = () => tone(el.dataset.tone), off = () => tone(null);
+    el.addEventListener('pointerenter', on); el.addEventListener('pointerleave', off);
+    el.addEventListener('focusin', on); el.addEventListener('focusout', off);
+  }
 </script>
 </body>
 </html>
