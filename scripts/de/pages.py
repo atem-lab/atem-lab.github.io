@@ -180,8 +180,7 @@ HOME = [
 
 NORTH_STAR = [
     ('aria-label="ATEM, home"', 'aria-label="ATEM, Startseite"', 1),
-    ('<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/#talk">Talk to us</a>',
-     '<a href="/privacy">Datenschutz</a><a href="/terms">Bedingungen</a><a href="/#talk">Sprich mit uns</a>', 1),
+    ('<a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>', '<a href="/privacy">Datenschutz</a><a href="/terms">Bedingungen</a></nav>', 1),
     ('<html lang="en">', '<html lang="de">', 1),
     ('<title>North Star: one workspace for your idea · ATEM</title>',
      '<title>North Star: ein Arbeitsbereich für deine Idee · ATEM</title>', 1),
@@ -199,10 +198,10 @@ NORTH_STAR = [
     ('"description": "North Star is one workspace for your idea: work it out on a canvas, test whether it holds, plan the tasks, and ask an agent that knows all of it."',
      '"description": "North Star ist ein Arbeitsbereich für deine Idee: Arbeite sie auf einem Canvas aus, prüfe, ob sie trägt, plane die Aufgaben und frag einen Agenten, der alles davon kennt."', 1),
     ('</span>scroll</div>', '</span>scrollen</div>', 1),
-    ('</style><script>addEventListener', '.cap .c{max-width:min(67vw,980px)}.mast .button .sm{display:none}@media(max-width:520px){.mast .button .lg{display:none}.mast .button .sm{display:inline}}</style><script>addEventListener', 1),
-    # At the top, on a phone, the name stands right beside the button and "North Star öffnen" does not fit: there it says "Öffnen".
-    ('>Open North Star</a><span class="lang"', '><span class="lg">North Star öffnen</span><span class="sm">Öffnen</span></a><span class="lang"', 1),
-    ('>Open North Star</a>', '>North Star öffnen</a>', 2),
+    ('</style><script>addEventListener', '.cap .c{max-width:min(67vw,980px)}</style><script>addEventListener', 1),
+    ('>Open North Star</a>', '>North Star öffnen</a>', 1),
+    ('>Open North Star<svg', '>North Star öffnen<svg', 2),
+    ('>Talk to us</a>', '>Sprich mit uns</a>', 2),
     ('<p>One workspace for your idea: its canvas, tasks and conversations, and an agent that knows all of it.</p>',
      '<p>Ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein Agent, der alles davon kennt.</p>', 1),
     ('<h2>Somebody has a problem</h2><p>That is where an idea starts, not with the idea. Put the person and what bothers them on a card each, in one plain sentence.</p>',
@@ -231,8 +230,6 @@ NORTH_STAR = [
      '<h2>Dein Agent schon.</h2><p>Jede Karte, jede Verbindung, jedes Dokument und Gespräch, bis ganz nach unten. Er sieht, was du nicht auf dem Bildschirm hast.</p>', 1),
     ('<h2>Ask it what matters</h2>', '<h2>Frag ihn, was zählt</h2>', 1),
     ('<h2>Bring an idea.</h2>', '<h2>Bring eine Idee mit.</h2>', 1),
-    ('<a href="/de/north-star/" hreflang="de" lang="de">Deutsch</a>',
-     '<a href="/north-star/" hreflang="en" lang="en">English</a>', 1),
 ]
 
 PRIVACY = FRAME + [
