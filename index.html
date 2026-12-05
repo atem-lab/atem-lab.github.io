@@ -845,7 +845,7 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
   };
   // A report's extra field makes the sheet taller: the pages are measured again (a very short window may then scroll).
   msg.addEventListener('change', (e) => { if (e.target.name !== 'topic') return; const was = msg.classList.contains('is-report'); topic(); if (was !== msg.classList.contains('is-report')) layout(); });
-  // A link can choose the topic: /?topic=report#talk (the old contact page sends its links here so).
+  // A link can choose the topic: /?topic=report#talk (so do the legal pages, and the 404 page for the old /contact address).
   const asked = new URLSearchParams(location.search).get('topic');
   if (TOPICS.includes(asked)) { const r = msg.querySelector(`.about input[value="${asked}"]`); r.checked = true; r.closest('.side label')?.classList.add('asked'); }
   topic();
