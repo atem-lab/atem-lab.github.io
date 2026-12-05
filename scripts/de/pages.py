@@ -4,15 +4,14 @@ the English stands in the page. Links keep their English paths: de.py points the
 
 # The two languages, in every page's head (the same in English and German pages; de.py refuses a page without it).
 # Someone coming from outside whose browser is set to German, or who chose German here before, gets the German page;
-# a language chosen with the switch at the top is kept in this browser (localStorage "lang") and decides from then
+# a language chosen with the switch (the home page's bar, the legal pages' foot) is kept in this browser (localStorage "lang") and decides from then
 # on; moving inside the site never redirects, so the switch always takes you where it says. It stands in the page,
 # not in a file of its own, so a German visitor is sent on before anything else is asked for.
 LANG_JS = "<script>(function(){try{var w=localStorage.getItem('lang')||(/^de/i.test(navigator.language||'')?'de':'en'),r=document.referrer,i=r&&new URL(r).origin===location.origin;if(!/^\\/de(\\/|$)/.test(location.pathname)&&w==='de'&&!i)location.replace('/de'+location.pathname+location.search+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lang a');if(a)try{localStorage.setItem('lang',a.lang)}catch(e){}})})()</script>"
 
-# The legal pages' frame (legal.css): the bar at the top (the name, the products, the form), the legal links at the foot.
+# The legal pages' frame (legal.css): the name with a way back to the home page at the top, the legal links at the foot.
 FRAME = [
-    ('aria-label="ATEM, home"', 'aria-label="ATEM, Startseite"', 1),
-    ('<a href="/#talk">Talk to us</a>', '<a href="/#talk">Sprich mit uns</a>', 1),
+    ('aria-label="ATEM, back to the home page"', 'aria-label="ATEM, zurück zur Startseite"', 1),
     ('<nav aria-label="Legal">', '<nav aria-label="Rechtliches">', 1),
     ('>Privacy</a><a href="/terms"', '>Datenschutz</a><a href="/terms"', 1),
     ('>Terms</a></nav>', '>Bedingungen</a></nav>', 1),

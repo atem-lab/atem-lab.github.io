@@ -109,7 +109,7 @@ components:
 
 This covers the home page (`index.html`, and its German twin from `scripts/de.py`). The North Star page (`north-star/`)
 keeps its own world: the ASCII backdrop and pieces drawn after the app. The legal pages (`legal.css`, `legal.js`) are
-the same world read at length, in two panels: at the left the bar and a giant condensed title on the stone (obsidian),
+the same world read at length, in two panels: at the left only the name, with an arrow back to the home page, and a giant condensed title on the stone (obsidian),
 staying put while you read; at the right the sheet with all the text, sections opened by a 2px rule with a mono number and
 a condensed-capitals name, the legal links and languages at its foot as under the form; they open as they are, with no motion. Under 1100px wide the panels
 stack: the stone is a band at the top (drawn only while in view, fading into black under the title) and the sheet follows.
