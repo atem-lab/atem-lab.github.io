@@ -1,0 +1,21 @@
+/* ATEM's shared tokens. tokens.js says the same in JS: change both together. */
+:root {
+  --atem-black: #000000;
+  --atem-white: #ffffff;
+  --atem-fg: #e6e6e6;
+  --atem-dim: #8a8a8a;
+  --atem-line: rgba(255, 255, 255, 0.16);
+  --atem-cyan: #2de2e6;
+  --atem-blue: #3d7bff;
+  --atem-magenta: #ff3d9a;
+  --atem-yellow: #ffd23f;
+  --atem-green: #3dff8a;
+  --atem-orrery: #e8264f;
+  --atem-paper: #f2f0ea;
+  --atem-sheet: #dcd8cc;
+  --atem-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --atem-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --atem-sans: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --atem-display: 'Mona Sans', 'Helvetica Neue', Arial, sans-serif; /* the name too: at 900, font-stretch 125 %, in capitals (name.css) */
+}
+/* The cursor's blink is name.css's (name-blink), as tokens.js's `blink` says it. */

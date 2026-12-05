@@ -3,14 +3,15 @@
    paper with everything there is to read, the legal links and the languages at its foot, as under the home page's
    form. On a narrow screen the stone is a band at the top (drawn only while in view) and the sheet follows it. */
 :root {
-  --paper: #f2f0ea; --sheet: #dcd8cc; --mute: #9a9894; --ink-soft: #55534f;
+  /* The kit's tokens (tokens.css, loaded before this), with their values in case it doesn't come. */
+  --paper: var(--atem-paper, #f2f0ea); --sheet: var(--atem-sheet, #dcd8cc); --mute: #9a9894; --ink-soft: #55534f;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   --m: clamp(18px, 2.2vw, 56px); --bar: max(46px, calc(min(1vw, 1.75vh) * 2.8));
   --top: max(320px, 52svh);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { background: #000; color: var(--paper); font: 600 clamp(15px, 0.86vw, 22px)/1.3 'Mona Sans', 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+html { background: #000; color: var(--paper); font: 600 clamp(15px, 0.86vw, 22px)/1.3 var(--atem-display, 'Mona Sans', 'Helvetica Neue', Arial, sans-serif); -webkit-font-smoothing: antialiased; }
 body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; }
 [hidden] { display: none !important; }
 ::selection { background: var(--paper); color: #000; }
