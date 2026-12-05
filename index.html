@@ -32,9 +32,9 @@
 ] }
 </script>
 <script>document.documentElement.classList.add('js');if(/[?&]bg=aura(&|$)/.test(location.search))document.documentElement.classList.add('bg-aura')</script>
-<link rel="stylesheet" href="/kit/v0.7.1/src/fonts.css">
-<link rel="stylesheet" href="/kit/v0.7.1/src/tokens.css">
-<link rel="stylesheet" href="/kit/v0.7.1/src/name.css">
+<link rel="stylesheet" href="/kit/v0.8.0/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.8.0/src/tokens.css">
+<link rel="stylesheet" href="/kit/v0.8.0/src/name.css">
 <script>
   // The words come in once their faces are there (asked for after fonts.css, which names them) and the field has had
   // its first beat (0.4 s); after 1.2 s without the faces they come anyway.
@@ -43,11 +43,11 @@
     if (document.fonts) Promise.all(["400 1em Michroma", "400 1em 'JetBrains Mono'", "400 1em Inter", "500 1em 'Geist Mono'"].map(function (f) { return document.fonts.load(f); }).concat(beat)).then(go, function () { beat.then(go); });
     else beat.then(go); })();
 </script>
-<link rel="modulepreload" href="/kit/v0.7.1/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.7.1/src/looks.js"><link rel="modulepreload" href="/kit/v0.7.1/src/backdrop.js"><link rel="modulepreload" href="/kit/v0.7.1/src/field.js">
-<link rel="preload" href="/kit/v0.7.1/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.7.1/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.7.1/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v0.7.1/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/kit/v0.8.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.8.0/src/looks.js"><link rel="modulepreload" href="/kit/v0.8.0/src/backdrop.js"><link rel="modulepreload" href="/kit/v0.8.0/src/field.js">
+<link rel="preload" href="/kit/v0.8.0/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.8.0/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.8.0/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v0.8.0/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* The colours, faces and easings are the kit's (tokens.css, loaded above). */
   :root {
@@ -407,12 +407,12 @@
   })();
 </script>
 <script type="module">
-  import { obsidian } from '/kit/v0.7.1/src/obsidian.js';
+  import { obsidian } from '/kit/v0.8.0/src/obsidian.js';
   // The field as obsidian. A try-out: ?bg=aura draws it as the kit's prototype aura instead (with a softer shade behind
   // the rows, the class set in the head); any other word, or none, is obsidian.
   const canvas = document.querySelector('canvas.field');
   const field = document.documentElement.classList.contains('bg-aura')
-    ? (await import('/kit/v0.7.1/src/prototype.js')).prototype(canvas, { look: 'aura' })
+    ? (await import('/kit/v0.8.0/src/prototype.js')).prototype(canvas, { look: 'aura' })
     : obsidian(canvas);
   // The open row's colour, eased: 0.82 of the way to it.
   const tone = (color) => field.setTint(color || null, color ? 0.82 : 0);

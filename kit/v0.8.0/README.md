@@ -13,7 +13,7 @@ ATEM's shared pieces, one source for atem-lab.com and every app.
 | `src/mark.js` | **The mark**: the cursor icon (solid or colour), the name (`atem/North Star▮`), the link preview, the favicon SVG. |
 | `src/tokens.js` · `src/tokens.css` | Colours, easings, the products (name, label, slug, colour, shades), the blink. |
 | `src/name.css` | The name in HTML and CSS, with its blinking cursor. |
-| `src/fonts.css` · `fonts/` | Michroma, JetBrains Mono, Inter, Geist Mono, Major Mono Display. The name and labels wait for their face; text shows at once in `'Inter Fallback'` (Arial, and Arial Bold from 600, with Inter's width and lines), so at regular and bold weights no line moves when Inter arrives (a light or very heavy one may by a word). |
+| `src/fonts.css` · `fonts/` | Michroma, JetBrains Mono, Inter, Geist Mono, Major Mono Display, Mona Sans (the home page's face: one variable file with width 75–125 % and weight 200–900, and one for Latin Extended). The name and labels wait for their face; text shows at once in `'Inter Fallback'` (Arial, and Arial Bold from 600, with Inter's width and lines), so at regular and bold weights no line moves when Inter arrives (a light or very heavy one may by a word). |
 | `scripts/icons.mjs` | `npm run icons [out]`: every product's favicons, touch and app icons, logo files (`logo.png`, `logo-light.png`: the name with the still colour cursor, on nothing) and link preview, drawn by `mark.js`. |
 | `scripts/check.mjs` | `npm run check`: the kit checks itself in headless Chrome (below). |
 | `demo.html` | `npm run demo`: every ASCII backdrop option live with its code, obsidian, the prototypes, the agent's moods, every mark. |
@@ -125,7 +125,10 @@ takes it, 0 … 1), `grain` (one speck per CSS px, holding still), `detail` and 
 `speed` is how fast the flow goes, not how often it steps: the steps come `fps` times a second of the page's time
 (obsidian 30, aura 60), so a slow flow moves less each step, not less often. The field itself is what costs, and it is
 smooth: it is worked out once on a small picture, the look is made from that at `detail` of the canvas px, and the
-last step smooths it up to every canvas px. On a 2560 × 1322 screen at 2x a frame takes 2 to 9 ms of the GPU's time.
+last step smooths it up to every canvas px (the aura, with nothing finer than a CSS px, has 1 canvas px per CSS px
+and leaves that step to the browser). Where the field has no form its strands aren't worked out, and obsidian's height
+skips the field's colour. On a 2560 × 1322 screen at 2x a frame of obsidian takes about 7 ms of the GPU's time, of the
+aura 2 ms.
 Its own clock starts 40 s in (the field's first moments are nearly empty). There is no mask, no glyph option and no
 `transparent`.
 
@@ -260,7 +263,8 @@ meet another version's.
   and an unknown look is the default; a canvas starts again after `stop()` and after a backdrop; brightness 0 and dim 0
   show nothing and `undefined` is the default again; paused it redraws on `set()` and on a resize; `setTint` leans to a
   colour and `setDim` stays at 0 or above; without WebGL the background and `onFrame`; it outlives an `onFrame` that
-  throws; a slow flow steps as often as a fast one; it gives way when its frames come slow.
+  throws; a slow flow steps as often as a fast one; on a 2x screen the aura draws 1 canvas px per CSS px and obsidian 2;
+  it gives way when its frames come slow.
 - **A mask**: all covered draws every cell, half revealed about half; an open cell shows the background, or on a
   transparent canvas the page; with no field nothing is lit.
 - **The fonts**: the name and labels wait for their face, and Inter's fallback has Inter's line height at every size
