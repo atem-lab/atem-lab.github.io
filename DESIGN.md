@@ -190,7 +190,7 @@ The pager locks only on a mouse, trackpad or keyboard and only if every page fit
 760px wide and in very short windows the page scrolls freely under the finger, with no snapping, and pages may grow taller
 than the screen. On a phone the demos are laid out again rather than shrunk: North Star's plane stacks the problems over
 the customer and the idea under its problem, the package two by two; Orrery's chat stands over what Orrery knows. A thin column of marks at the right shows the page (in ink while the paper sheet of the last screen is under them); the bar's small mark
-appears once the first page is left.
+appears once the first page is left. While the first page is up, a hint stands left of the marks: "scroll" in mono, on its side, over a hairline a short stroke keeps running down; it goes with the first page.
 
 ## Elevation & Depth
 

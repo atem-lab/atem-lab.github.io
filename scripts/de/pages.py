@@ -25,6 +25,7 @@ SORRY = [
 # The home page: one locked page per screen (hero, why, North Star, Orrery, who we are, talk to us); the words of its
 # demos stand in its script too. The topic names sent with a message stay English: they are for us.
 HOME = [
+    ('<span>Scroll</span><i></i>', '<span>Scrollen</span><i></i>', 1),
     ('<html lang="en">', '<html lang="de">', 1),
     ('<title>ATEM · North Star and Orrery</title>', '<title>ATEM · North Star und Orrery</title>', 1),
     ('<meta name="description" content="ATEM is a software lab. North Star is one workspace for your idea: its canvas, tasks and conversations, and an agent that knows all of it. Orrery, the context layer for AI, is coming soon.">',

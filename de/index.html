@@ -97,6 +97,15 @@
   /* On the last screen they stand on the paper sheet: there they are ink. */
   html.at-talk .dots a { background: rgba(0, 0, 0, 0.25); } html.at-talk .dots a[aria-current=true], html.at-talk .dots a:hover { background: #000; }
   html.loose .dots { display: none; }
+  /* While the first screen is up, a hint left of the page marks that there is more below: the word, turned on its side,
+     over a hairline a short stroke keeps running down. It goes once the first page is left. */
+  .hint { position: fixed; right: calc(var(--m) * 0.5 + 22px); top: 50%; transform: translateY(-50%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; transition: opacity 400ms, transform 400ms; }
+  .hint span { writing-mode: vertical-rl; font: 500 clamp(10px, calc(var(--u) * 0.55), 14px)/1 var(--mono); letter-spacing: 0.3em; text-transform: uppercase; color: var(--paper); opacity: 0.75; text-shadow: 0 0 10px #000; }
+  .hint i { position: relative; display: block; width: 1px; height: 64px; overflow: hidden; background: rgba(242, 240, 234, 0.2); }
+  .hint i::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: var(--paper); animation: hint 1.8s cubic-bezier(0.7, 0, 0.3, 1) infinite; }
+  @keyframes hint { from { transform: translateY(-100%); } to { transform: translateY(250%); } }
+  html.past .hint { opacity: 0; transform: translateY(-30%); }
+  html.loose .hint { right: calc(var(--m) * 0.5); }
 
   /* 1. What we are. */
   .hero { align-content: end; }
@@ -445,6 +454,7 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
   </nav>
 </header>
 <nav class="dots" aria-label="Seiten"></nav>
+<div class="hint" aria-hidden="true"><span>Scrollen</span><i></i></div>
 
 <main>
   <!-- 1. What we are, in one breath. -->
