@@ -71,7 +71,6 @@ HOME = [
     ('<nav class="dots" aria-label="Pages">', '<nav class="dots" aria-label="Seiten">', 1),
     ('<nav aria-label="Pages">', '<nav aria-label="Seiten">', 1),
     ('<nav aria-label="Legal">', '<nav aria-label="Rechtliches">', 1),
-    ('aria-label="Page ${i + 1}"', 'aria-label="Seite ${i + 1}"', 1),
     # 1. Hero.
     ('>A software lab</span></h1>', '>Ein Software-Lab</span></h1>', 1),
     ('We’re an early-stage software lab. We build tools that give AI the context it needs to be useful at work. <a href="#talk">Tell us what you’re working on.</a>',

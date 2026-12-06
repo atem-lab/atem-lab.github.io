@@ -111,13 +111,25 @@
   .bar nav a::after { content: ''; position: absolute; left: 0.6em; right: 0.6em; bottom: 0.15em; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 300ms; }
   .bar nav a[aria-current=true]::after { transform: scaleX(1); }
 
-  /* Where you are: a thin column of marks at the right edge, one per page. */
-  .dots { position: fixed; right: calc(var(--m) * 0.5); top: 50%; transform: translateY(-50%); z-index: 6; display: grid; gap: 10px; }
-  .dots a { display: block; width: 4px; height: 22px; background: rgba(242, 240, 234, 0.3); transition: background 300ms, height 300ms; }
-  .dots a[aria-current=true] { background: var(--paper); height: 40px; }
-  .dots a:hover { background: var(--paper); }
-  /* On the last screen they stand on the paper sheet: there they are ink. */
-  html.at-talk .dots a { background: rgba(0, 0, 0, 0.25); } html.at-talk .dots a[aria-current=true], html.at-talk .dots a:hover { background: #000; }
+  /* Where you are: a thin column of marks at the right edge, one per page. The one under the pointer, and only it, opens leftwards into a tab with its page's name, filled the way
+     the bar's buttons fill (a product in its own colour). Each mark's hit area runs the gap between marks, so the
+     pointer never falls between two. */
+  .dots { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 6; display: grid; justify-items: end; padding: 12px 0;
+          font-size: clamp(10px, calc(var(--u) * 0.58), 15px); font-weight: 800; font-stretch: 112%; letter-spacing: 0.04em; text-transform: uppercase; }
+  .dots a { display: flex; justify-content: flex-end; align-items: center; padding: 5px calc(var(--m) * 0.5) 5px 10px; text-decoration: none; outline: none; }
+  .dots b { display: flex; align-items: center; justify-content: flex-end; min-width: 4px; height: 22px; overflow: hidden; font-weight: inherit; background: rgba(242, 240, 234, 0.3);
+            transition: background 300ms, height 300ms cubic-bezier(0.7, 0, 0.2, 1), min-width 300ms cubic-bezier(0.7, 0, 0.2, 1); }
+  .dots a[aria-current=true] b { background: var(--paper); height: 40px; }
+  .dots span { display: block; max-width: 0; padding: 0; white-space: nowrap; color: #000; opacity: 0;
+               transition: max-width 320ms cubic-bezier(0.7, 0, 0.2, 1), padding 320ms cubic-bezier(0.7, 0, 0.2, 1), opacity 160ms; }
+  .dots a:hover b, .dots a:focus-visible b { background: var(--tone, var(--paper)); height: 28px; }
+  .dots a[aria-current=true]:hover b, .dots a[aria-current=true]:focus-visible b { height: 40px; }
+  .dots a:hover span, .dots a:focus-visible span { max-width: 14em; padding: 0 0.75em 0 0.8em; opacity: 1; transition-delay: 0s, 0s, 90ms; }
+  /* The hint would sit under an open tab on the first screen: it steps aside while the marks are in use. */
+  .dots:has(a:hover) ~ .hint, .dots:focus-within ~ .hint { opacity: 0; }
+  /* On the last screen they stand on the paper sheet: there they are ink, and a tab is ink with paper words. */
+  html.at-talk .dots b { background: rgba(0, 0, 0, 0.25); } html.at-talk .dots a[aria-current=true] b, html.at-talk .dots a:hover b, html.at-talk .dots a:focus-visible b { background: #000; }
+  html.at-talk .dots span { color: var(--paper); }
   html.loose .dots { display: none; }
   /* While the first screen is up, a hint left of the page marks that there is more below: the word, turned on its side,
      over a hairline a short stroke keeps running down. It goes once the first page is left. */
@@ -723,7 +735,10 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
 
   // The marks at the right, the bar's current link, and the fields pasting in as their page arrives.
   const dots = document.querySelector('.dots');
-  dots.innerHTML = pages.map((p, i) => `<a href="#${p.id}" aria-label="Seite ${i + 1}"></a>`).join('');
+  // Each mark carries its page's name, as the bar names it (the first page is ATEM), and a product's colour.
+  const named = (p) => document.querySelector(`.bar nav a[href="#${p.id}"]`) || null;
+  dots.innerHTML = pages.map((p) => { const a = named(p); const n = a ? a.textContent.trim() : 'ATEM'; const t = a && a.style.getPropertyValue('--tone');
+    return `<a href="#${p.id}" aria-label="${n}"${t ? ` style="--tone: ${t}"` : ''}><b><span aria-hidden="true">${n}</span></b></a>`; }).join('');
   // The stone wears the colour of the page on screen (a product's), and none elsewhere. The backdrop (the module at the end) may not have
   // started yet when the first page is marked: it takes window.hue when it starts.
   const hue = () => { window.hue = pages[at].dataset.hue || null; if (window.tone) window.tone(window.hue); };
