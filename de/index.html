@@ -588,6 +588,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
     fit();
     root.classList.remove('loose');
     if (phone.matches || touch.matches || !fits()) root.classList.add('loose');
+    listen(locked());
     if (locked()) scrollTo(0, restAt(at));
     past();
   };
@@ -612,7 +613,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   // turn has finished, with a little to spare. Deltas are read in pixels whatever the device reports.
   let armed = true, lastT = 0, acc = 0, hold = 0, hist = [];
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-  addEventListener('wheel', (e) => {
+  const wheel = (e) => {
     if (!locked() || e.ctrlKey) return;
     const ta = e.target.closest && e.target.closest('textarea');
     if (ta && ta.scrollHeight > ta.clientHeight) return;
@@ -627,7 +628,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
     if (Math.abs(acc) < 30) return;
     armed = false; hist = []; hold = now + 1050;
     go(at + Math.sign(acc)); acc = 0;
-  }, { passive: false });
+  };
   addEventListener('keydown', (e) => {
     if (!locked() || e.target.closest('input, textarea, select, button')) return;
     const k = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
@@ -636,7 +637,11 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   });
   let ty = null;
   addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
-  addEventListener('touchmove', (e) => { if (locked() && e.touches.length === 1 && !e.target.closest('textarea')) e.preventDefault(); }, { passive: false });
+  const drag = (e) => { if (locked() && e.touches.length === 1 && !e.target.closest('textarea')) e.preventDefault(); };
+  // The wheel and the finger are only held back while the pages are locked: a listener that may hold the scroll back
+  // makes the browser wait for the page's script before it scrolls, so on a free page (every phone) there is none.
+  let listening = false;
+  const listen = (on) => { if (on === listening) return; listening = on; const f = on ? 'addEventListener' : 'removeEventListener'; window[f]('wheel', wheel, { passive: false }); window[f]('touchmove', drag, { passive: false }); };
   addEventListener('touchend', (e) => { if (!locked() || ty === null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 40 && !busy) go(at + Math.sign(d)); ty = null; });
   // Links to a page go to that page; tabbing into a page brings it.
   document.addEventListener('click', (e) => {
