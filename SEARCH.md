@@ -13,7 +13,6 @@ up to date is in the README.
 - **"ATEM" alone won't rank.** The name is shared with Blackmagic Design's ATEM switchers, ATEM Structural Discovery
   (atem.bio) and atem.com. Titles and descriptions therefore carry what we do (software lab, AI context, context layer
   for AI, AI agent, idea workspace), and the structured data names ATEM Lab and atem-lab as other names.
-
 - **IndexNow** (2026-12-06): after each push to main, once Pages has published it, the Action
   `.github/workflows/indexnow.yml` runs `scripts/indexnow.py`, which tells IndexNow (Bing, Yandex, Seznam, Naver; not
   Google) which pages in `sitemap.xml` the push changed, so Bing needs no URL sent by hand. The key is the
@@ -26,7 +25,10 @@ up to date is in the README.
 - **Links to the site from elsewhere** (for a new site these count more than anything on it):
   - the founders' LinkedIn profiles (Experience: ATEM, with https://atem-lab.com) and atahankilc.github.io link here;
   - Manage and More / UnternehmerTUM: ask to be listed among the programme's teams, with a link;
-  - the GitHub organisation's profile (github.com/atem-lab): website field and a profile README naming North Star;
+  - done 2026-12-06: the GitHub organisation's profile (website, description, Munich, and a profile README from the
+    repo atem-lab/.github, `profile/README.md`, local ~/Documents/atem-github-profile; change it when a product changes).
+    Still open there: verify atem-lab.com for the organisation (Settings → Verified domains, a DNS TXT at GoDaddy) for
+    the "Verified" badge;
   - Product Hunt: launch North Star there when it is ready for strangers (a launch day brings visitors and a lasting link);
   - startup directories once there is something to show: Crunchbase, Dealroom, TUM's and Munich's startup lists.
 - **After each change to titles or structured data**: Google Search Console, URL inspection, request indexing for the
