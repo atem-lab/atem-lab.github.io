@@ -25,7 +25,11 @@ jobs:
         run: |
           for i in $(seq 1 60); do
             read -r status commit < <(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '"\(.status) \(.commit)"')
-            if [ "$status" = built ] && git merge-base --is-ancestor "$SHA" "$commit" 2>/dev/null; then echo "published ($commit)"; exit 0; fi
+            # A later push may be what Pages built: that commit came after this checkout, so fetch it before asking.
+            if [ "$status" = built ]; then
+              git cat-file -e "$commit^{commit}" 2>/dev/null || git fetch -q origin "$commit" 2>/dev/null || true
+              if git merge-base --is-ancestor "$SHA" "$commit" 2>/dev/null; then echo "published ($commit)"; exit 0; fi
+            fi
             if [ "$status" = errored ] && [ "$commit" = "$SHA" ]; then echo "the Pages build failed"; exit 1; fi
             sleep 10
           done
