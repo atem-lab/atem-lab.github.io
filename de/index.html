@@ -178,7 +178,6 @@
 
   /* 3 & 4. The products: faces. */
   :root { --mono: 'JetBrains Mono', ui-monospace, monospace; }
-  .ns-face { font-family: var(--mono); font-weight: 500; letter-spacing: -0.06em; }
   .or-face { font-family: 'Major Mono Display', ui-monospace, monospace; font-weight: 400; text-transform: lowercase; letter-spacing: -0.03em; }
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 500ms; }
@@ -261,7 +260,7 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
 .ya-going .ya-l > span + span { transform: none; opacity: 1; }
 
 /* While it opens: the home page's own marks step aside; the bar's ATEM takes North Star's name, as that page's bar. */
-html.ya-opening .dots, html.ya-opening .bar nav, html.ya-opening .dx { opacity: 0; transition: opacity 400ms; pointer-events: none; }
+html.ya-opening .dots, html.ya-opening .bar nav { opacity: 0; transition: opacity 400ms; pointer-events: none; }
 /* North Star's name as its page's bar has it (the kit's name.css, at that page's size: ATEM as large as here), so
    nothing moves when the page changes: ATEM's cursor gives way, and the bar, North Star and its cursor open after it. */
 .bar .home .ya-name { display: none; font-size: calc(1em / 1.016); line-height: 1.3; }
