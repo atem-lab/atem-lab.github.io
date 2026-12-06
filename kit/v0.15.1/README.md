@@ -54,7 +54,8 @@ b.stop();                                            // frees the GPU; the canva
 | `fps` · `clock` · `paused` | steps per second · a function giving seconds, to drive it from outside · hold the last frame (`frame(t)` moves it; `set()` and resizes redraw it) | 30 · its own · false |
 | `field` | `false`: only empty cells (a mask still covers with them) | true |
 | `transparent` | a canvas that shows the page through where a mask leaves it open (set at creation) | false |
-| `onFrame` | called every animation frame before drawing, with `(backdrop, dt)`, with or without WebGL | none |
+| `onFrame` | called every animation frame before drawing, with `(backdrop, dt)`, with or without WebGL (while there is one, frames keep coming) | none |
+| `onDrawn` | called just after it has drawn a frame on its canvas, with `(backdrop)`: the canvas can be read then | none |
 | `adapt` | `false`: always at full detail, however slow the frames come (see below) | true |
 
 A **mask** hides or shows it cell by cell, each cell at its own random moment: `setMask('covering', p)` covers as `p`
@@ -67,6 +68,16 @@ frames have come slower than 20 a second for two seconds it draws at half the ca
 glyphs as big as before, softer), and if that is still too slow, at most 12 times a second. Once, after ten smooth
 seconds, it tries one step finer again; slow a second time, it stays. `b.quality` says where it is (1, 0.5, 0.25);
 `adapt: false` keeps it at full.
+
+It asks for animation frames only while one could show something new: paused, or at `dim` 0, with nothing changed,
+nothing easing and no `onFrame`, it asks for none until `set()`, `setTint()`, `setDim()`, `setMask()`, `at()` or a new
+size of its canvas (a ResizeObserver; the size is measured then, never read each frame, which would lay the page out
+each frame). The time it spends at dim 0 still flows.
+
+Its shaders don't hold the page up: where the browser can (`KHR_parallel_shader_compile`, most GPUs) they are compiled
+side by side, out of the page's way, and asked each animation frame whether they are done; the first frame is drawn
+then (the canvas shows its background till then, as before any first frame; `webgl` is false meanwhile). `frame(t)`
+draws at once, waiting for them. Without it they are compiled as they always were, one by one.
 
 It holds up when WebGL doesn't: without WebGL, or when its shaders can't compile, the canvas shows the background,
 `onFrame` still runs and `b.webgl` is false; a GPU context the browser takes away is rebuilt when it comes back; and
@@ -102,7 +113,7 @@ o.set({ speed: 0.3 });  o.setTint('#e8264f', 0.82);  o.setDim(0.5);  o.frame(31)
 o.time;  o.at(120);                                  // the field's time now; its clock goes on from 120 s
 ```
 
-It takes `theme`, `background`, `colors`, `scale`, `calm`, `dim`, `clock`, `paused`, `onFrame` and `adapt` as the ASCII
+It takes `theme`, `background`, `colors`, `scale`, `calm`, `dim`, `clock`, `paused`, `onFrame`, `onDrawn` and `adapt` as the ASCII
 backdrop does, and has defaults of its own (`OBSIDIAN`): `density` 0.39 · `speed` 0.57 · `brightness` 0.88 (as the eye
 takes it, 0 … 1) · `relief` 0.8 · `polish` 11 · `spread` 0.5 · `detail` 0.5 · `fps` 30. `relief` is how steep the stone
 is, `polish` how small its highlights (higher: finer, sharper), `spread` how far their colours part. `speed` is how fast
@@ -115,7 +126,9 @@ px (said for a screen of 2 canvas px per CSS px), as a height, and its colour on
 stone is made from them, and the last step smooths it up to every canvas px. Where the field has no form its strands
 and colour aren't worked out, and where there is no ink neither is the stone's slope, nor on the dark theme the last
 step's light (the same picture, to the bit). On a 2560 × 1322 canvas (2x) a frame takes about 2.7 ms of an M1 Pro's GPU, more than half of it the field's
-height. Between steps nothing is drawn, and at `dim` 0 nothing is drawn as time passes. `obsidian.js` needs `field.js`
+height. Each of its pictures is drawn again only when what it is drawn from has changed: a tint easing redraws the
+colour, the stone and the screen but not the height (the tint doesn't go into it), a dim only the screen. Between steps
+nothing is drawn, at `dim` 0 nothing is drawn as time passes, and paused or at dim 0 it asks for no frames at all. `obsidian.js` needs `field.js`
 and nothing else.
 
 It holds up as the ASCII backdrop does, being built of the same parts (`life` in `field.js`): without WebGL the
@@ -127,8 +140,9 @@ machine that can't keep up gets half the canvas px, then fewer draws (`quality`)
 ## Carve
 
 The field set in glyphs, made from the other two backdrops at once: obsidian gives the light, the ASCII one the forms.
-Both draw on one clock out of sight (two canvases it puts in the page, hidden, and takes out at `stop()`), and carve reads
-them each step: a cell's value is the whole cell's light, eased over time (a glyph grows `. : - =` and fades the same
+Both draw on one clock in carve's own GPU context, each into a picture of its own, and carve reads those pictures each
+step as they are (one context, not three, and nothing copied from a canvas to the GPU: it was 37 MB a step on a
+2880 × 1626 canvas, 1.1 GB a second): a cell's value is the whole cell's light, eased over time (a glyph grows `. : - =` and fades the same
 way, it never pops) and smoothed with its neighbours (a lone bright cell melts into the ones round it); the glyph rises
 on a ramp that stops at `#`, as bright as it is heavy, in the field's colour.
 
@@ -142,15 +156,21 @@ c.setDim(0.25);  c.time;  c.stop();
 ```
 
 Options: `theme` (dark, light) · `cell` 9 (CSS px) · `live` 1 · `face` `'glyphs'` or `'stone'` · `start` 40 (the
-field's time to start at) · `dim` 1 · `paused`. `live` runs from the home page's calm (0: obsidian's pace, few muted
+field's time to start at) · `dim` 1 · `paused`. `set({ start, fresh: true })` starts the glyphs from that moment's
+own rather than easing on from the last ones shown: for a carve made paused (on a hover, say) and started later
+(`set({ paused: false, start: field.time, fresh: true })`); paused, it has drawn its first frame and asks for no frames,
+built and ready, so it starts at once. `live` runs from the home page's calm (0: obsidian's pace, few muted
 forms) to North Star's own life (1: about twice the pace, the forms denser, the field's own colours); a sweep takes it
 along with the wave (to 0 going to the stone, to 1 to the glyphs), so the change hides in it. A sweep (`SWEEP`) takes
 1.4 s, fast out and settling, from the point out in a circle; its edge is a clean circle with nothing drawn at the front (`'wave'`) or the stone set
 in glyphs first (`'melt'`). A sweep moves by the frames it draws, at most 50 ms of its time a frame, so a slow frame slows it and never skips
 it; between the field's steps only the glyphs are drawn again. `step(k)` is told each frame where it is, and 1 at its
 end however it ends (replaced, stopped, no GPU): hand it the pass's `seek` and the new page opens with the wave. Its stone is obsidian's to the pixel, so a page can hand the field to an obsidian backdrop (or
-take it from one) without a seam. It costs three pictures a step (the two backdrops and the glyphs), 30 steps a second.
-It holds up as the others do, built of the same `life`: no WebGL, a lost context, a canvas out of the page.
+take it from one) without a seam. It costs three pictures a step (the two backdrops and the glyphs, all in its one WebGL context), 30 steps a second.
+It holds up as the others do, built of the same `life`: no WebGL, a lost context (the two it is drawn from are built
+again with it), a canvas out of the page. Its programs (its own and the two backdrops', eight) are compiled side by
+side as theirs are; a sweep asked for before they are done waits for them (its time starts with its first frame), and
+a carve made paused on a hover is built and has drawn its first frame by the time it is started.
 
 ## The pass
 
@@ -210,8 +230,8 @@ Star's: each takes the look of its page's backdrop. Given a picture of the world
 ```js
 import { molten, drawMolten, mirror } from '@atem-lab/kit/molten.js';
 
-const w = mirror();                                   // a small copy of the backdrop, taken as it draws
-obsidian(bg, { onFrame: () => w.take(bg) });
+const w = mirror();                                   // a small copy of the backdrop, taken each time it draws
+obsidian(bg, { onDrawn: () => w.copy(bg) });
 const m = molten(canvas, { world: w });               // a living one, mirroring it
 m.set({ mood: 'talking' });                           // as agent()'s; its bands flow faster as it thinks
 drawMolten(ctx, 620, t, { glad: true, world: picture, worldStamp: frameNo });   // one frame
@@ -219,9 +239,11 @@ drawMolten(ctx, 620, t, { glad: true, world: picture, worldStamp: frameNo });   
 
 It draws with WebGL into one canvas of its own (one for the page) and then onto yours; without WebGL it draws the glyph
 agent. A picture sent once is kept while `worldStamp` stays the same (a mirror's own stamp counts its copies). A backdrop
-can't be mirrored by its canvas alone: a WebGL canvas reads back blank once its frame is on screen, so `mirror()`'s
-`take()` is called from the backdrop's `onFrame` hook and copies at the end of that frame's task, once the backdrop has
-drawn (the ASCII backdrop and obsidian have the hook; carve not yet, so a mirror of it keeps its last copy).
+can't be mirrored by its canvas at any moment: a WebGL canvas reads back blank once its frame is on screen, so
+`mirror()`'s `copy()` is called from the backdrop's `onDrawn` hook, just after it has drawn, and copies on the GPU
+(nothing read back). `take()` is for an `onFrame` hook (before it draws): it copies at the end of that frame's task,
+reading the copy back to see whether the backdrop drew. The ASCII backdrop and obsidian have both hooks; carve not yet,
+so a mirror of it keeps its last copy.
 
 ## The mark
 
@@ -275,19 +297,19 @@ The favicon is the colour cursor alone, with nothing under it: the whole height 
 **An app with a bundler** (North Star): a tagged version from GitHub.
 
 ```sh
-npm install github:atem-lab/kit#v0.14.1
+npm install github:atem-lab/kit#v0.15.1
 ```
 
 **A static site** (atem-lab.com): a copy of a tagged version in a folder of its own, served from the site itself.
 
 ```sh
-scripts/kit.sh v0.14.1        # in the site's repo: fetches the tag into /kit/v0.14.1/
+scripts/kit.sh v0.15.1        # in the site's repo: fetches the tag into /kit/v0.15.1/
 ```
 
 ```html
-<link rel="stylesheet" href="/kit/v0.14.1/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.15.1/src/fonts.css">
 <script type="module">
-  import { obsidian } from '/kit/v0.14.1/src/obsidian.js';   // or { ascii } from …/backdrop.js
+  import { obsidian } from '/kit/v0.15.1/src/obsidian.js';   // or { ascii } from …/backdrop.js
   obsidian(document.querySelector('canvas.field'));
 </script>
 ```
@@ -298,10 +320,10 @@ meet another version's.
 ## Changing it
 
 1. Change it here; look at it with `npm run demo`, and run `npm run check`.
-2. Raise `version` in `package.json`, commit, and tag it: `git tag v0.14.1 && git push origin main v0.14.1`.
+2. Raise `version` in `package.json`, commit, and tag it: `git tag v0.15.1 && git push origin main v0.15.1`.
    CI checks it again, and a tag gets a release with every product's icons (`icons.zip`).
 3. Once CI has made the release, move each place that uses it to the new tag, with its icons in the same step: in
-   North Star `npm run atem-kit -- v0.14.1`, on atem-lab.com `scripts/kit.sh v0.14.1` (it also points the pages at the
+   North Star `npm run atem-kit -- v0.15.1`, on atem-lab.com `scripts/kit.sh v0.15.1` (it also points the pages at the
    new folder; the folder they had stays for one release, for pages a browser has cached, and older ones no page asks
    for are removed).
 
@@ -319,14 +341,20 @@ meet another version's.
   keeps `setDim` at 0 or above (and `set({ dim })` after it is at once), outlives an `onFrame` that throws, and gives
   way when its frames come slow (not with `adapt: false`). The same options set every frame, its colours given anew
   among them, draw nothing new; at dim 0 time passing draws nothing (a frame asked for, or a mask, draws the screen
-  alone) and the background shows. It has no depth buffer.
+  alone) and the background shows. It has no depth buffer. At rest it draws fps × its two passes a second; paused and
+  settled, or at dim 0, it asks for no frames, and a change, a tint, a dim, a mask or a resize wakes it.
 - **The GPU context**: it survives a lost context and works without WebGL (the background, and `onFrame` still runs).
   It lets go of the context of a canvas taken out of the page, at once or later, and takes it back however soon the
   canvas returns (moved in one go, back a moment after, or a backdrop stopped before its context came back); a
   context the browser took and gave back to a canvas out of the page is let go; twenty canvases come and go and the
   first still draws. Obsidian lets go and takes back the same way, and either backdrop draws on a canvas whose other
   kind let go of its context, its background following the theme. A shader that doesn't compile leaves nothing on the
-  GPU.
+  GPU. Programs compiled side by side (the extension given by the check, as a driver done when it says): making
+  obsidian, the ASCII backdrop or carve asks nothing of them (no compile or link status, no uniforms) till the driver
+  is done, nothing is drawn till then, and the first frame is drawn after; a carve held paused is ready by its start
+  and starting it compiles nothing; a sweep asked for at once waits for them; `frame(t)` draws at once; a shader that
+  fails still leaves nothing on the GPU. (Elsewhere in the checks, on virtual time, programs are compiled one by one,
+  as without the extension.)
 - **Colours**: each one given is a stop, the default ribbon given as colours is the default, any CSS colour reads
   right (named, `rgb()`, `hsl()`, `oklch`, `lab`, `color()`), and what isn't a colour is passed over.
 - **Obsidian**: it draws in both themes and moves; its module needs `field.js` and nothing else; tinted, its highlights
@@ -335,10 +363,18 @@ meet another version's.
   `set()` and on a resize; `setTint` leans to a colour and `setDim` stays at 0 or above; without WebGL the background
   and `onFrame`; it outlives an `onFrame` that throws; a slow flow steps as often as a fast one; the same options set
   every frame draw nothing new; it gives way when its frames come slow; at dim 0 time passing draws nothing; it has no
-  depth buffer.
+  depth buffer. At rest it draws fps × its four passes a second, and a tint easing draws its height no more often; a
+  dim easing draws only the last step; paused and settled, or at dim 0, it asks for no frames, and a change wakes it.
 - **Carve**: it draws glyphs in both themes; its stone is obsidian's to the pixel; a sweep ends at its face, `live`
-  following; the front reaches the farthest corner by the end; its clock starts at `start`, and `stop()` takes its
-  hidden canvases out of the page; a canvas takes it after obsidian, and obsidian after it. Obsidian's `time` says its clock and `at(t)` goes on from t.
+  following; the front reaches the farthest corner by the end; its clock starts at `start`, and it puts no canvas of
+  its own in the page; it has one WebGL context, and a step copies no canvas to the GPU; a lost context comes back
+  with the two it is drawn from, the same picture; a canvas takes it after obsidian, and obsidian after it. Held paused it asks for no frames (nor do the two it is drawn
+  from) and starting it compiles nothing; `set({ start, fresh: true })` shows that moment's glyphs, and without `fresh`
+  they ease on; a set, a dim or a sweep wakes it, and it rests again; at the stone's face it doesn't work out the
+  glyphs. Obsidian's `time` says its clock and `at(t)` goes on from t.
+- **Every frame**: no backdrop reads its canvas's CSS box in a frame (a layout read), and a resize is still drawn.
+  A mirror copied from `onDrawn` reads nothing back.
+- **Bytes**: each module and all the fonts within a budget (`check.mjs`).
 - **The pass**: a modified click, another button or another site is left to the browser; `arrive()` reads the
   address once and takes it out, and not a stale one or another hash.
 - **A mask**: all covered draws every cell, half revealed about half; an open cell shows the background, or on a
