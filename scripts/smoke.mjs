@@ -101,7 +101,7 @@ async function visit(cdp, origin, page) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
   let loaded, mainId;
-  const documents = [];
+  const documents = [], urls = new Map();
   const load = new Promise((r) => { loaded = r; });
   const local = (u) => u.startsWith(origin);
   cdp.on(sessionId, (method, p) => {
@@ -113,11 +113,14 @@ async function visit(cdp, origin, page) {
       // A request's own failure is reported (once) from the network events below.
       if (e.level === 'error' && e.source !== 'network') problems.push(`${e.source} error: ${e.text}`);
       if (e.level === 'warning' && /preload/i.test(e.text)) problems.push(`preload warning: ${e.text}`);
-    } else if (method === 'Network.requestWillBeSent' && p.type === 'Document') { mainId ??= p.requestId; documents.push(p.request.url.slice(origin.length) + (p.request.urlFragment || '')); }
+    } else if (method === 'Network.requestWillBeSent') {
+      urls.set(p.requestId, p.request.url);
+      if (p.type === 'Document') { mainId ??= p.requestId; documents.push(p.request.url.slice(origin.length) + (p.request.urlFragment || '')); }
+    }
     else if (method === 'Network.responseReceived' && local(p.response.url) && p.response.status >= 400) {
       if (!(p.requestId === mainId && page.status === p.response.status)) problems.push(`${p.response.status} ${p.response.url.slice(origin.length)}`);
-    } else if (method === 'Network.loadingFailed' && !p.canceled && p.type !== 'Ping') {
-      problems.push(`request failed (${p.errorText}): ${p.requestId === mainId ? page.path : 'a ' + p.type}`);
+    } else if (method === 'Network.loadingFailed' && !p.canceled && local(urls.get(p.requestId) || origin)) {
+      problems.push(`request failed (${p.errorText}): ${(urls.get(p.requestId) || page.path).slice(origin.length)}`);
     }
   });
   for (const d of ['Page', 'Runtime', 'Log', 'Network']) await cdp.send(`${d}.enable`, {}, sessionId);
