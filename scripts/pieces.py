@@ -183,7 +183,7 @@ def node_check(text, where):
         f.write_text(text, encoding='utf-8')
         r = subprocess.run([node, '--check', str(f)], capture_output=True, text=True)
     if r.returncode:
-        msg = r.stderr.replace(str(f), where).strip()
+        msg = r.stderr.replace(str(f.resolve()), where).replace(str(f), where).strip()
         raise PiecesError(f'{where}: node --check fails:\n{msg}')
 
 

@@ -226,8 +226,8 @@ def check_scripts(s):
             f.write_text(body, encoding='utf-8')
             r = subprocess.run([node, '--check', str(f)], capture_output=True, text=True)
             if r.returncode:
-                err = [x for x in r.stderr.splitlines() if x.strip() and not x.startswith('Node.js')]
-                s.fail(where, 'node --check: ' + ' | '.join(err[-3:]).replace(str(f), 'here'))
+                err = [x for x in r.stderr.splitlines() if x.strip() and not x.startswith('Node.js') and not x.lstrip().startswith('at ')]
+                s.fail(where, 'node --check: ' + ' | '.join(err[-3:]).replace(str(f.resolve()), 'here').replace(str(f), 'here'))
 
 
 def check_stamps(s):

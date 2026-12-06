@@ -129,10 +129,23 @@ async function visit(cdp, origin, page) {
   // (The page it lands on may tidy its address at once: the request it was loaded with is what counts.)
   if (page.lands && !documents.includes(page.lands)) problems.push(`sent on to ${documents.slice(1).join(', ') || 'nowhere'}, not ${page.lands}`);
   if (page.status === 404 && !page.lands && !(await ev("document.title.startsWith('Not found')"))) problems.push('the 404 page was not shown');
-  // A page that preloads JetBrains Mono uses it (the warning above is Chrome's own word for the opposite).
-  if (await ev(`!!document.querySelector('link[rel=preload][href*="jetbrains-mono"]')`)) {
-    if (!(await ev(`document.fonts.check('500 16px "JetBrains Mono"') && [...document.fonts].some((f) => f.family.includes('JetBrains') && f.status === 'loaded')`))) problems.push('preloads JetBrains Mono but the font is not loaded');
-  }
+  // Each font the page preloads is one it draws text in: the @font-face that names the file, and a face of that family
+  // the page has loaded. (Headless Chrome doesn't always say "preloaded but not used", so it is asked here.)
+  problems.push(...await ev(`(() => {
+    const rules = [], out = [];
+    const walk = (sheet) => { let rs; try { rs = sheet.cssRules; } catch { return; }
+      for (const r of rs) { if (r instanceof CSSFontFaceRule) rules.push(r); else if (r.styleSheet) walk(r.styleSheet); } };
+    for (const s of document.styleSheets) walk(s);
+    for (const l of document.querySelectorAll('link[rel=preload][as=font]')) {
+      const file = new URL(l.href).pathname.split('/').pop();
+      const rule = rules.find((r) => r.style.getPropertyValue('src').includes(file));
+      if (!rule) { out.push('preloads ' + file + ', which no @font-face of the page uses'); continue; }
+      const family = rule.style.getPropertyValue('font-family').replace(/["']/g, '').trim();
+      if (![...document.fonts].some((f) => f.family.replace(/["']/g, '') === family && f.status === 'loaded'))
+        out.push('preloads ' + file + ' but draws no text in ' + family + ' (preloaded but not used)');
+    }
+    return out;
+  })()`));
   await cdp.send('Target.closeTarget', { targetId });
   return problems;
 }
