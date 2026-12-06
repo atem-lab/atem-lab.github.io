@@ -145,6 +145,10 @@
   .hero { align-content: end; }
   /* Its heading is both giant lines (the name and what it is), set as the block sets them. */
   .hero h1 { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: inherit; font-size: inherit; }
+  /* It waits, unseen, for its face (at most a second; the script shows it), so it is set once, in Mona Sans, rather than
+     drawn in another face and moved when Mona Sans comes. Without the script it shows after a moment all the same. */
+  html.js:not(.set) .hero .block { visibility: hidden; animation: set 0s 1.5s forwards; }
+  @keyframes set { to { visibility: visible; } }
 
   /* 2. Why. */
   .red { color: var(--red); }
@@ -774,6 +778,9 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   addEventListener('resize', layout);
   phone.addEventListener('change', layout); touch.addEventListener('change', layout);
   document.fonts.ready.then(layout);
+  // The first page shows once Mona Sans is here (ATEM's own cut of it, 900 at 125 %, is in the same file as every other),
+  // or after a second without it, its lines fitted to it first.
+  Promise.race([document.fonts.load('900 extra-expanded 1em "Mona Sans"').catch(() => {}), new Promise((r) => setTimeout(r, 1000))]).then(() => { layout(); root.classList.add('set'); });
   // A page asked for by its address (/#talk, /#orrery, or a topic for the form) is the one it opens on.
   { const t = TOPICS.includes(asked) ? msg : location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); const p = t && t.closest('.page'); if (p) at = pages.indexOf(p); }
   layout(); mark();
