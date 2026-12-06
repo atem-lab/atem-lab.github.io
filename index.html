@@ -994,11 +994,13 @@ const lazily = (page, make) => {
     if (home) { home.classList.add('ya-lock'); const n = $('.ya-name', home), l = $('.lab', n); prop(n, '--yw', (l.getBoundingClientRect().right - n.getBoundingClientRect().left) + 'px'); requestAnimationFrame(() => requestAnimationFrame(() => home.classList.add('ya-show'))); }
     const g = await ready();
     // Started now, at the stone's own moment, from that moment's glyphs (fresh), not eased from the frame drawn on hover.
+    // (Its pace is read from that start: its time still says the paused frame drawn on hover until a new one is drawn, and
+    // read from there the pace came out many times too fast, so North Star's page opened seconds ahead and jumped.)
     { const f = window.atemField; g.field.set({ paused: false, start: f ? f.time : undefined, fresh: true }); }
     // Where the name is, on screen: the bloom starts there.
     const r = title.getBoundingClientRect(), gx = r.left + r.width / 2, gy = r.top + r.height / 2, far = Math.hypot(Math.max(gx, innerWidth - gx), Math.max(gy, innerHeight - gy)) + 200;
     prop(g.c, '--gx', gx + 'px'); prop(g.c, '--gy', gy + 'px');
-    const D = 1150, s0 = performance.now(), f0 = g.field.time, dest = new URL(open.href).pathname;
+    const D = 1150, s0 = performance.now(), f0 = g.field.options.start, dest = new URL(open.href).pathname;
     // North Star's page is loaded and drawn behind this one while it opens (prerendered), with its clocks as they will
     // be when the opening ends, so the switch is instant. The field's pace is read over the first 300 ms.
     let url = null;
