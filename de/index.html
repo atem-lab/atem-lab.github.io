@@ -748,6 +748,17 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
     pages[at].classList.add('on');
     root.classList.toggle('at-talk', pages[at].id === 'talk');
     hue();
+    addr();
+  };
+  // The address follows the page on screen: / on the first, /#why, /#north-star and so on elsewhere, replaced rather
+  // than added to the history (back leaves the site's page, not one section). A ?topic= has done its work once the
+  // form has taken it, so it is dropped; other parameters stay. While North Star's pass is in the address, the kit has
+  // yet to read it (the module at the end takes it out), so it is left alone until then.
+  const addr = () => {
+    if (location.hash.startsWith('#atem-pass=')) return;
+    const q = new URLSearchParams(location.search); q.delete('topic');
+    const s = q.toString(), url = location.pathname + (s ? '?' + s : '') + (at ? '#' + pages[at].id : '');
+    if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
   };
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); if (!locked()) { at = pages.indexOf(e.target); mark(); } } }), { rootMargin: '0px 0px -40% 0px' });
   pages.forEach((p) => io.observe(p));
