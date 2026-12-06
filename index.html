@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The way to North Star and back is one movement (kit pass.js): this keeps the browser's transition between the pages. -->
-<script>addEventListener('pagereveal',function(e){var v=e.viewTransition;window.atemReveal=v||null;if(v&&location.hash.indexOf('#atem-pass=')===0){v.types&&v.types.add('atem-pass');v.ready.then(function(){window.atemHold=document.documentElement.animate([{clipPath:'circle(0px at 50% 50%)'},{clipPath:'circle(0px at 50% 50%)'}],{duration:2000,pseudoElement:'::view-transition-new(root)'})},function(){})}},{once:true})</script>
+<script>addEventListener('pagereveal',function(e){var v=e.viewTransition;window.atemReveal=v||null;if(v&&location.hash.indexOf('#atem-pass=')===0){v.types&&v.types.add('atem-pass');v.ready.then(function(){window.atemHold=document.documentElement.animate([{clipPath:'circle(0px at 50% 50%)'},{clipPath:'circle(0px at 50% 50%)'}],{duration:4000,pseudoElement:'::view-transition-new(root)'})},function(){})}},{once:true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATEM · Software lab for AI context: North Star and Orrery</title>
 <meta name="description" content="ATEM is a software lab in Munich building tools that give AI the context it needs at work. North Star: one workspace for your idea, with an AI agent. Orrery: the context layer for AI, coming soon.">
@@ -54,9 +54,9 @@
 ] }
 </script>
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="/kit/v0.12.1/src/fonts.css"><link rel="stylesheet" href="/kit/v0.12.1/src/tokens.css">
-<link rel="modulepreload" href="/kit/v0.12.1/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.12.1/src/field.js"><link rel="modulepreload" href="/kit/v0.12.1/src/pass.js">
-<link rel="preload" href="/kit/v0.12.1/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/v0.13.0/src/fonts.css"><link rel="stylesheet" href="/kit/v0.13.0/src/tokens.css">
+<link rel="modulepreload" href="/kit/v0.13.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.13.0/src/field.js"><link rel="modulepreload" href="/kit/v0.13.0/src/pass.js">
+<link rel="preload" href="/kit/v0.13.0/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* ATEM's home page, told as a story, one screen at a time: what we are, why, North Star, Orrery (each ends in a conversation),
      who we are, talk to us. A scroll moves one whole page. Every size is set in --u, a
@@ -174,9 +174,6 @@
   .or-face { font-family: 'Major Mono Display', ui-monospace, monospace; font-weight: 400; text-transform: lowercase; letter-spacing: -0.03em; }
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 500ms; }
-  /* Into North Star by its link and back by its name, the field sweeps from the click and the new page opens behind the
-     wave (kit pass.js); that move has no cross-fade of the browser's. */
-  html:active-view-transition-type(atem-pass)::view-transition-old(root), html:active-view-transition-type(atem-pass)::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
   /* Between the home page and North Star's page the two slide as one strip: into North Star the home page goes out to the
      left as North Star comes in from the right; back home, the other way. */
   @keyframes vt-to-left { to { transform: translateX(-100%); } }
@@ -187,6 +184,11 @@
   html:active-view-transition-type(next)::view-transition-new(root) { animation: vt-from-right 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
   html:active-view-transition-type(back)::view-transition-old(root) { animation: vt-to-right 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
   html:active-view-transition-type(back)::view-transition-new(root) { animation: vt-from-left 850ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+  /* Into North Star by its link and back by its name, the field sweeps from the click and the new page opens behind the
+     wave (kit pass.js); that move has no cross-fade or resizing of the browser's, and it comes after the slide's
+     rules so it wins even if a slide's type was given. */
+  html:active-view-transition-type(atem-pass)::view-transition-group(root) { animation: none; }
+  html:active-view-transition-type(atem-pass)::view-transition-old(root), html:active-view-transition-type(atem-pass)::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
   .go { display: inline-block; color: #000; text-decoration: none; text-transform: uppercase; font-weight: 900; font-stretch: 110%; font-size: clamp(14px, calc(var(--u) * 0.9), 26px); padding: 0.75em 1.1em 0.7em; }
   .go.line { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 2px var(--paper); }
   .go.line:hover { color: #000; }
@@ -477,7 +479,7 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
   .msg .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .sent small { display: block; margin-top: 0.6em; font-size: var(--body); font-weight: 600; }
 </style>
-<script>addEventListener('pagereveal',function(e){if(!e.viewTransition)return;var f='',a=self.navigation&&navigation.activation;try{f=new URL(a&&a.from&&a.from.url||document.referrer).pathname}catch(x){}var ns=/^\/(de\/)?north-star\/$/,home=/^\/(de\/)?$/,p=location.pathname;if(ns.test(p)&&home.test(f))e.viewTransition.types.add('next');else if(home.test(p)&&ns.test(f))e.viewTransition.types.add('back')})</script>
+<script>addEventListener('pagereveal',function(e){if(!e.viewTransition||location.hash.indexOf('#atem-pass=')===0)return;var f='',a=self.navigation&&navigation.activation;try{f=new URL(a&&a.from&&a.from.url||document.referrer).pathname}catch(x){}var ns=/^\/(de\/)?north-star\/$/,home=/^\/(de\/)?$/,p=location.pathname;if(ns.test(p)&&home.test(f))e.viewTransition.types.add('next');else if(home.test(p)&&ns.test(f))e.viewTransition.types.add('back')})</script>
 </head>
 <body><canvas class="field" aria-hidden="true"></canvas>
 <header class="bar">
@@ -967,8 +969,8 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
 <!-- The backdrop, and the way to North Star and back. The page imports nothing else: if the kit can't load, only the
      stone (and the sweep) is missing. -->
 <script type="module">
-  import { obsidian } from '/kit/v0.12.1/src/obsidian.js';
-  import { leave, arrive, reveal } from '/kit/v0.12.1/src/pass.js';
+  import { obsidian } from '/kit/v0.13.0/src/obsidian.js';
+  import { leave, arrive, reveal } from '/kit/v0.13.0/src/pass.js';
   const canvas = document.querySelector('canvas.field');
   // Back from North Star by its name: its glyphs give way to the stone from where it was clicked (carve over the stone,
   // on one clock, from the moment North Star left the field at), then the stone goes on alone.
@@ -979,16 +981,28 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
   if (from) {
     const c = document.createElement('canvas');
     c.className = 'field'; c.setAttribute('aria-hidden', 'true'); canvas.after(c);
-    import('/kit/v0.12.1/src/carve.js').then(({ carve, SWEEP }) => {
+    import('/kit/v0.13.0/src/carve.js').then(({ carve, SWEEP }) => {
       over = carve(c, { start: from.time ?? undefined, live: 1 });
-      return reveal({ ...from, duration: SWEEP.duration, radius: (k) => over.front(from.x, from.y, k) }).then(() => over.sweep({ x: from.x, y: from.y, to: 'stone' }));
+      return reveal({ ...from, duration: SWEEP.duration, radius: (k) => over.front(from.x, from.y, k) }).then((r) => over.sweep({ x: from.x, y: from.y, to: 'stone', step: r && r.seek }));
     }).then(() => { field.at(over.time); field.set({ clock: null }); }).finally(() => { if (over) over.stop(); over = null; c.remove(); });
   }
   // To North Star: the stone gives way to its glyphs from the click, and its page opens behind the wave.
+  const ahead = new Set();
   for (const a of document.querySelectorAll('a[href]')) {
     const u = new URL(a.href);
-    if (u.origin === location.origin && /^\/(de\/)?north-star\/$/.test(u.pathname)) a.addEventListener('click', (e) => leave(e, { time: field.time }));
+    if (u.origin === location.origin && /^\/(de\/)?north-star\/$/.test(u.pathname)) { a.addEventListener('click', (e) => leave(e, { time: field.time })); ahead.add(u.pathname); }
   }
+  // North Star's page and what it loads that this one doesn't, fetched once the page is quiet, so on a phone the sweep
+  // starts as soon as the link is tapped rather than after the kit has come over the network.
+  const quiet = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
+  const fetchAhead = () => quiet(() => {
+    for (const href of [...ahead, '/kit/v0.13.0/src/carve.js', '/kit/v0.13.0/src/backdrop.js', '/kit/v0.13.0/src/agent.js', '/kit/v0.13.0/src/tokens.js', '/kit/v0.13.0/fonts/jetbrains-mono.woff2', '/kit/v0.13.0/fonts/inter.woff2']) {
+      const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href;
+      if (href.endsWith('.woff2')) l.crossOrigin = 'anonymous';
+      document.head.append(l);
+    }
+  });
+  if (document.readyState === 'complete') fetchAhead(); else addEventListener('load', fetchAhead, { once: true });
   // The stone leans to a colour, 0.82 of the way: a product's while its page is on screen (the pager calls
   // window.tone), the form's topic while it is pointed at or in use ([data-tone]).
   const tone = (c) => field.setTint(c || null, c ? 0.82 : 0);
