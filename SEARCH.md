@@ -14,6 +14,11 @@ up to date is in the README.
   (atem.bio) and atem.com. Titles and descriptions therefore carry what we do (software lab, AI context, context layer
   for AI, AI agent, idea workspace), and the structured data names ATEM Lab and atem-lab as other names.
 
+- **IndexNow** (2026-12-06): after each push to main, once Pages has published it, the Action
+  `.github/workflows/indexnow.yml` runs `scripts/indexnow.py`, which tells IndexNow (Bing, Yandex, Seznam, Naver; not
+  Google) which pages in `sitemap.xml` the push changed, so Bing needs no URL sent by hand. The key is the
+  `<32 hex>.txt` file at the root: public on purpose, keep it served. Google still needs Search Console (below).
+
 ## To do
 
 - **LinkedIn company page**: there is none yet (2026-12-06). Once there is, add its address to the Organization's

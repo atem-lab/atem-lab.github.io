@@ -1,0 +1,37 @@
+# After a push to main, once GitHub Pages has published it, tell IndexNow (Bing and others; not Google) which pages in
+# sitemap.xml the push changed. scripts/indexnow.py says how; SEARCH.md why.
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ['**/index.html', 'sitemap.xml']
+  workflow_dispatch: # by hand: sends every page in sitemap.xml
+permissions:
+  contents: read
+  pages: read
+concurrency: indexnow
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Wait until Pages has published this push
+        env: { GH_TOKEN: '${{ github.token }}', SHA: '${{ github.sha }}' }
+        run: |
+          for i in $(seq 1 60); do
+            read -r status commit < <(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '"\(.status) \(.commit)"')
+            if [ "$status" = built ] && git merge-base --is-ancestor "$SHA" "$commit" 2>/dev/null; then echo "published ($commit)"; exit 0; fi
+            if [ "$status" = errored ] && [ "$commit" = "$SHA" ]; then echo "the Pages build failed"; exit 1; fi
+            sleep 10
+          done
+          echo "Pages did not publish this push in 10 minutes"; exit 1
+      - name: Send the changed pages
+        env: { BEFORE: '${{ github.event.before }}', SHA: '${{ github.sha }}' }
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != push ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            python3 scripts/indexnow.py --all
+          else
+            git diff --name-only "$BEFORE" "$SHA" | xargs -r python3 scripts/indexnow.py
+          fi
