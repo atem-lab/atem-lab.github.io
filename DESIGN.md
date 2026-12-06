@@ -121,7 +121,7 @@ stack: the stone is a band at the top (drawn only while in view, fading into bla
 The home page is a poster cut into pages. Each screen holds one thought, set in giant condensed capitals of one
 variable face (Mona Sans), on a field of black polished stone that moves slowly behind everything (the kit's obsidian
 backdrop). A scroll turns exactly one page. There are no panels, no boxes around paragraphs, no decoration: the type,
-the stone and the products' own screens carry the page.
+the stone and the products' own pieces carry the page.
 
 Colour is rare and means something. The stone is black and the words are a warm paper white; a product's colour (North
 Star cyan, Orrery red) appears only on that product: its name, its status dot, and the stone itself, which takes the
@@ -132,7 +132,7 @@ the foot of the stone, with black words and a plain form.
 - One locked page per screen; every size follows `--u`, which tracks the width but never outgrows the height, so each page fits the screen it is on.
 - Giant uppercase lines at width 75 % (condensed) or 125 % (the mark), weight 900, shrunk by script only if still too wide.
 - Words on the stone carry a soft black text shadow instead of a backing box.
-- Product demos are neutral dark screens that play once and stop on their last step.
+- Each product is shown as an orbit round its name or its question: North Star's page's own opening, closed small, which "See how it works" opens into that page; Orrery's sources, far out until Orrery pulls three of them in.
 - Square buttons whose ground fills in from the left; no glow, no rounded buttons.
 
 ## Colors
@@ -149,19 +149,19 @@ Black stone, paper white, and two product colours used only where their product 
 - **Sheet** (`sheet`): the talk-to-us sheet, darker than paper so it does not glare.
 - **Mute** (`mute`): small mono labels on the stone.
 - **Soft Ink** (`ink-soft`): labels and notes on the sheet.
-- **Screen** (`screen`, with `screen-line` as its edge): the product demos' ground; cards inside are `card-grey`.
+- **Screen** (`screen`, with `screen-line` as its edge): the ground of Orrery's answer box.
 - **Rule on Stone** (`rule-on-stone`): the hairlines that separate blocks on the stone.
 
 ### Named Rules
 **The Colour Means Product Rule.** Cyan and red appear only on, or for, their own product. Everything else is paper on stone or ink on sheet.
 
-**The Neutral Screen Rule.** Demo screens stay neutral grey-black; the tinted stone already says which product it is. Never fill a demo with the product colour.
+**The Neutral Screen Rule.** Orrery's answer box stays neutral grey-black; the tinted stone already says which product it is. Only what Orrery adds (its cited phrases, its sources' ring) takes its red.
 
 ## Typography
 
 **Display Font:** Mona Sans (variable: width 75–125 %, weight 200–900), from the kit, with Helvetica Neue / Arial
 **Body Font:** Mona Sans
-**Label/Mono Font:** JetBrains Mono for small labels and demo controls; Major Mono Display for Orrery's name only
+**Label/Mono Font:** JetBrains Mono for small labels and the products' controls; Major Mono Display for Orrery's name only
 
 **Character:** one face doing every job by width and weight: condensed 900 for statements, wide 900 for the mark,
 88–94 % for reading text. Mono appears only where something is a label or a product's own voice.
@@ -181,22 +181,22 @@ Black stone, paper white, and two product colours used only where their product 
 
 Every page is exactly one screen tall (`100svh`), padded by the bar's height plus `m` at the top and `m` elsewhere,
 its content in one column centred vertically. A "block" makes its giant lines set its width and the text under them take
-exactly that width, so a page reads as one piece of type. Product pages split 0.8 : 1.2: words on the left, the demo
-screen on the right (16 : 10), its controls above it, outside the screen. Who we are: heading, a lead with its button
+exactly that width, so a page reads as one piece of type. Product pages are a stage the whole page wide: the orbit
+behind, centred, and the say line and buttons centred at the foot (Orrery: its question and answer in the middle, its name,
+say line, "Is this your problem?" and button at the foot). Who we are: heading, a lead with its button
 beside it, the two founders in one row split by a hairline, a programme strip under a rule. Talk to us: the sheet at the
 foot of the screen with the plain stone above it, two columns (heading and say; the form), the footer on the sheet.
 
 The pager locks only on a mouse, trackpad or keyboard and only if every page fits. On any touch screen, on phones under
 760px wide and in very short windows the page scrolls freely under the finger, with no snapping, and pages may grow taller
-than the screen. On a phone the demos are laid out again rather than shrunk: North Star's plane stacks the problems over
-the customer and the idea under its problem, the package two by two; Orrery's chat stands over what Orrery knows. A thin column of marks at the right shows the page (in ink while the paper sheet of the last screen is under them); the bar's small mark
+than the screen. On a phone the orbits draw at a phone's scale (North Star's page's own phone sizes). A thin column of marks at the right shows the page (in ink while the paper sheet of the last screen is under them); the bar's small mark
 appears once the first page is left. While the first page is up, a hint stands left of the marks: "scroll" in mono, on its side, over a hairline a short stroke keeps running down; it goes with the first page.
 
 ## Elevation & Depth
 
 Flat. Depth comes from the stone behind (the obsidian field) and from text shadows (`0 0 14px #000, 0 0 4px #000`)
-that keep words readable over it. The only real shadows belong to the demo screen (a 1px edge and a deep drop
-shadow, `0 40px 120px rgba(0,0,0,0.85)`) and the cards inside it.
+that keep words readable over it. The only real shadows belong to the pieces in the orbits (as North Star's page draws them)
+and Orrery's answer box.
 
 ### Named Rules
 **The No Backing Box Rule.** Never put a dark box behind a paragraph on the stone; use the text shadow.
@@ -204,9 +204,8 @@ shadow, `0 40px 120px rgba(0,0,0,0.85)`) and the cards inside it.
 ## Shapes
 
 Square everywhere a person acts: buttons, topic pills, inputs (an underline only), the sheet. Roundness belongs to
-things that are not controls of the page: the demo screens (20px, a 44px squircle where `corner-shape` is supported),
-the cards inside them, the status dots and the portraits (circles), and the Orrery demo's switch (a pill, as the
-product's own control).
+things that are not controls of the page: the pieces in the orbits, Orrery's question and answer box, the status dots and
+the portraits (circles), and Orrery's context switch (a pill, as the product's own control).
 
 ## Components
 
@@ -227,8 +226,9 @@ product's own control).
 - **Style:** no box: words on the sheet over a 2px black underline, a small uppercase label above. The message field's placeholder is one sentence per topic that runs on into examples. Topics sit in one row: the three pills (North Star, Orrery, something else). Your data and a report are not offered on the page: a link from the privacy policy (`/?topic=privacy#talk`) or from the Impressum and the terms (`/?topic=report#talk`) opens the form on that one, shown at the right of the pills as a plain underlined word. The line under the message keeps its room for the topic that needs it (Orrery's waitlist box, a report's good-faith promise); only a report grows the sheet, upwards, by its one field (where the content is).
 - **Error:** the note under the form turns deep red and says what to fix.
 
-### Demo screen (signature)
-- A neutral dark screen that tilts up into place when its page arrives, then plays its product's story once (North Star: problem, idea, plan, ask the agent; Orrery: the same question with context off, then on) and stops on the last step. Steps or a switch sit above it; the screen shows no product name.
+### Product orbits (signature)
+- **North Star:** its page's opening (the app's pieces going round the name), drawn with that page's own pieces (`scripts/pieces.py` writes them from it) and closed small and tight round the name. "See how it works" opens it in 1.15 s: the pieces widen to the page's orbit, the bar's ATEM takes North Star's name as that page's bar has it, North Star's glyphs bloom out of the name over the stone, and North Star's page (prerendered meanwhile, told its clocks in its address) takes over on the same frame, saying under its buttons "Scroll · how it works".
+- **Orrery:** your company's context going round one question on two rings with dotted tracks, far out and blurred while your AI answers in general; then Orrery is switched on, the rings sharpen, the three sources the answer needs light up at the front and fly into a dock under the answer, which cites them. The answer's box keeps the room of its longer version from the start, so only the dock grows it.
 
 ### Founder row
 - A 9u circle portrait in colour, the name in condensed 900 capitals, role with a round dot, the degree with TUM in bold, links as underlined words with a small arrow. Two founders sit side by side, divided by a hairline; on phones they stack.
@@ -238,16 +238,14 @@ product's own control).
 ### Do:
 - **Do** size everything in `--u` so each page fits its screen; check 1280×650, 1440×800 and 2560×1300 with the pager locked.
 - **Do** tint the stone with a product's colour only while that product's page is on screen (`data-hue`), at 0.82.
-- **Do** move between the home page and North Star's page as one strip: into North Star the home page slides out to the left as North Star slides in from the right (850ms), and back the other way; other pages change with a short fade (cross-document view transitions; a browser without them just changes page).
+- **Do** go into North Star's page by its orbit opening (above), and back by its name or "Talk to us" with the field's wave going out in a circle from the click (kit pass.js and carve's sweep; no squares at its edge); the back button slides the two as one strip (850ms); other pages change with a short fade (cross-document view transitions; a browser without them just changes page).
 - **Do** keep the motion where it tells something: the product pages and why open with their reveal; who we are and talk to us have none.
 - **Do** let animations always play; this site never gates motion on `prefers-reduced-motion`.
 - **Do** take shared faces, colours and the backdrop from the kit (`/kit/<tag>/`), never from a third-party host.
-- **Do** use made-up company names inside demos.
+- **Do** use made-up company names in the products' pieces.
 
 ### Don't:
 - **Don't** put boxes or panels behind text on the stone.
 - **Don't** use rounded or glowing buttons, or the "→" character.
-- **Don't** colour a demo screen with its product's colour, or write the product's name inside it.
-- **Don't** loop a demo or rotate stills; play once, stay on the last step.
 - **Don't** show an email address on the page, or a "© ATEM" line.
 - **Don't** use a third party's logo (UnternehmerTUM, TUM) without written permission.

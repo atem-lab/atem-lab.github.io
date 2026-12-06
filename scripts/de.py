@@ -16,6 +16,7 @@ Three ways a page gets its German, all of which stop the run and name the place 
 - the scene North Star's page draws (scripts/de/scene.py): every quoted text in its script, by its English.
 Links inside the site are pointed at /de/ here, and the language switch is turned to German.
 
+Then the pieces of North Star's opening the home page draws are written from both North Star pages (scripts/pieces.py).
 Last, sitemap.xml gets each page's <lastmod>, in both languages: the day of the last commit that changed the page's
 file, or today while the file has changes not committed yet. A second run changes nothing; a run after a commit made
 on a later day than the change moves the day to the commit's.
@@ -35,6 +36,8 @@ sys.path.insert(0, str(HERE / 'de'))
 import legal  # noqa: E402
 import pages  # noqa: E402
 import scene  # noqa: E402
+sys.path.insert(0, str(HERE))
+import pieces  # noqa: E402
 
 LOCK = HERE / 'de' / 'legal.lock'
 SITEMAP = ROOT / 'sitemap.xml'
@@ -154,6 +157,8 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding='utf-8')
         print(f'wrote {dst}')
+    # The home page's North Star draws North Star's page's pieces: from both languages' pages, now written.
+    pieces.main()
     if accept:
         LOCK.write_text(json.dumps(lock, indent=1) + '\n')
         print('accepted: scripts/de/legal.lock')

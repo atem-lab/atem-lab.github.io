@@ -54,9 +54,9 @@
 ] }
 </script>
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="/kit/v0.13.0/src/fonts.css"><link rel="stylesheet" href="/kit/v0.13.0/src/tokens.css">
-<link rel="modulepreload" href="/kit/v0.13.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.13.0/src/field.js"><link rel="modulepreload" href="/kit/v0.13.0/src/pass.js">
-<link rel="preload" href="/kit/v0.13.0/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/v0.14.0/src/fonts.css"><link rel="stylesheet" href="/kit/v0.14.0/src/tokens.css"><link rel="stylesheet" href="/kit/v0.14.0/src/name.css"><link rel="stylesheet" href="/north-star/pieces.css">
+<link rel="modulepreload" href="/kit/v0.14.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.14.0/src/field.js"><link rel="modulepreload" href="/kit/v0.14.0/src/pass.js">
+<link rel="preload" href="/kit/v0.14.0/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* ATEM's home page, told as a story, one screen at a time: what we are, why, North Star, Orrery (each ends in a conversation),
      who we are, talk to us. A scroll moves one whole page. Every size is set in --u, a
@@ -203,170 +203,130 @@
   .sent { display: none; font-size: var(--say); font-weight: 800; font-stretch: 88%; line-height: 1.06; }
   form.done > * { display: none; } form.done + .sent { display: block; }
 
-  /* 3 & 4. The products: the words on the left, the product on a screen on the right. The screen is neutral (the
-     stone already carries the product's colour); it plays its story once and stays on the last step. */
-.scr button, .ctl button { all: unset; box-sizing: border-box; cursor: pointer; }
-.ctl button:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  /* 3 & 4. The products: the say line, the buttons and the names, as every product page has them. */
 .say { font-size: var(--say); line-height: 1.08; font-weight: 800; font-stretch: 88%; letter-spacing: -0.012em; }
-.p-prod { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; align-content: center; column-gap: calc(var(--m) * 2); }
-.intro { align-self: stretch; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--m) * 1.2); container-type: inline-size; }
-.lead-in { display: grid; justify-items: start; gap: calc(var(--m) * 0.75); }
-.p-prod h2 { position: relative; display: inline-block; font-size: min(calc(var(--u) * 6.2), 12.5cqw); line-height: 0.85; color: var(--tone); white-space: nowrap; }
-.p-prod h2 .state { position: absolute; left: 100%; top: -0.05em; margin-left: 0.5em; display: inline-flex; align-items: center; gap: 0.5em; font: 900 clamp(11px, calc(var(--u) * 0.75), 20px)/1 'Mona Sans', sans-serif; font-stretch: 112%; text-transform: uppercase; letter-spacing: 0.08em; color: var(--paper); }
-.p-prod h2 .state::before { content: ''; width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--tone); }
-.lead-in .say { font-size: clamp(19px, calc(var(--u) * 1.65), 48px); max-width: 22em; }
-.p-prod .acts { display: flex; flex-wrap: wrap; gap: calc(var(--m) * 0.4); margin-top: calc(var(--m) * 0.2); }
-.p-prod .h3 { font-weight: 900; font-stretch: 80%; text-transform: uppercase; line-height: 0.95; }
-.p-prod .shade { text-shadow: 0 0 14px #000, 0 0 4px #000; }
-.p-prod .body { font-size: var(--body); line-height: 1.3; font-weight: 600; font-stretch: 94%; }
-/* Orrery's way to talk: apart from what Orrery is, under a line, its own small block. */
-.ask { display: grid; justify-items: start; gap: calc(var(--m) * 0.45); padding-top: calc(var(--m) * 1.1); border-top: 1px solid rgba(242, 240, 234, 0.3); }
-.ask .h3 { font-size: clamp(18px, calc(var(--u) * 1.45), 40px); }
-.ask .body { max-width: 26em; color: #d6d4ce; }
-.p-prod .go { text-shadow: none; }
+.shade { text-shadow: 0 0 14px #000, 0 0 4px #000; }
 .ar { display: inline-block; width: 0.95em; height: 0.95em; margin-left: 0.5em; vertical-align: -0.1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; transition: transform 250ms cubic-bezier(0.3, 0.7, 0.2, 1); }
 a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
-.p-prod .go:not(.line) { background: var(--paper); color: #000; }
-.p-prod .go:not(.line):hover { background: var(--tone); }
-.p-prod .go.line { background: rgba(0, 0, 0, 0.35); }
-.p-prod .go.line:hover { background: var(--paper); }
-
-/* The demo: its controls on the stone, above a screen with soft corners. */
-.demo { --cf: clamp(12px, calc(var(--u) * 0.75), 20px); min-width: 0; display: grid; gap: calc(var(--m) * 0.35); }
-.ctl { display: flex; justify-content: center; align-items: center; height: calc(var(--cf) * 3); font: 500 var(--cf)/1 var(--mono); color: #8a8a8a; text-shadow: 0 0 12px #000, 0 0 4px #000; }
-.stage { position: relative; min-width: 0; width: 100%; aspect-ratio: 16 / 10; max-height: calc(100svh - var(--bar) - var(--m) * 2.6 - var(--cf) * 3); perspective: 1800px; }
-.scr { --line: #222225; position: absolute; inset: 0; display: flex; flex-direction: column; text-align: left; background: #08080a; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px #2e2e32, 0 40px 120px rgba(0, 0, 0, 0.85); transform-origin: 50% 100%; transform: rotateX(26deg); opacity: 0.15; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s, opacity 0.8s 0.1s; }
-.on .scr { transform: none; opacity: 1; }
-@supports (corner-shape: squircle) { .scr { border-radius: 44px; corner-shape: squircle; } }
-
-/* North Star: the steps. */
-.steps { display: flex; gap: 0.2em; }
-.steps button { position: relative; padding: 0.75em 0.8em; color: #8a8a8a; white-space: nowrap; }
-.steps button span { display: inline-block; min-width: 1.4em; color: inherit; }
-.steps button:hover { color: var(--paper); }
-.steps button.done { color: #c4c2bc; } .steps button[aria-current=true] { color: var(--paper); }
-.steps button::after { content: ''; position: absolute; left: 0.8em; right: 0.8em; bottom: 0; height: 2px; background: var(--paper); transform: scaleX(0); transform-origin: left; }
-.steps button[aria-current=true]::after { transform: scaleX(var(--p, 1)); }
-
-/* North Star: the canvas, drawn like North Star's plane (its own card colours, wires and package), with two people
-   on it, and its agent opening as a drawer at the end. */
-.cv { position: relative; flex: 1; min-height: 0; container-type: size; background-image: radial-gradient(#26262a 1px, transparent 1.2px); background-size: 18px 18px; overflow: hidden; }
-.cv > * { --f: min(1.42cqw, 3.3cqh); }
-.ptab { position: absolute; left: 2.5%; top: 3.5%; display: flex; font: 600 calc(var(--f) * 0.82)/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
-.ptab span { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.55em 0.8em; background: #161618; color: var(--paper); }
-.ptab span:first-child { background: #e9e7e1; color: #000; } .ptab svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.6; }
-.ptab i { font-style: normal; color: #ff4f9a; }
-.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.wires path { fill: none; stroke: var(--wc); stroke-width: 1.6; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 600ms cubic-bezier(0.6, 0, 0.2, 1); }
-.wires .w { --wc: #8d8d93; } .wires .w.part { --wc: #4f8cff; } .wires .w.solves { --wc: #8b7cff; }
-.wires g g { opacity: 0; transition: opacity 300ms 350ms; }
-.wires .show path { stroke-dashoffset: 0; } .wires .show g { opacity: 1; }
-.wires rect { fill: #0b0b0d; stroke: var(--wc); } .wires text { fill: #e6e4de; font: 600 10px var(--mono); letter-spacing: 0.08em; }
-.card { --cb: #3b3b3e; --cl: var(--paper); position: absolute; padding: 0.7em 0.85em 0.9em; border-radius: 0.6em; background: var(--cb); color: #f4f4f4; font: 600 var(--f)/1.25 'Mona Sans', sans-serif; font-stretch: 96%; box-shadow: 0 8px 24px rgba(0,0,0,.45); opacity: 0; transform: translateY(10px) scale(0.97); transition: opacity 400ms, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 300ms; }
-.card.show { opacity: 1; transform: none; }
-.card[data-k=s1] { left: 33%; top: 12%; width: 17%; } .card[data-k=s2] { left: 52%; top: 12%; width: 17%; }
-.card[data-k=cu] { left: 2.5%; top: 36%; width: 22%; } .card[data-k=pr] { left: 33%; top: 36%; width: 27%; } .card[data-k=id] { left: 71%; top: 36%; width: 26.5%; }
-.card.sm { font-size: calc(var(--f) * 0.86); }
-.card .k { display: flex; justify-content: space-between; align-items: center; gap: 0.5em; margin-bottom: 0.6em; font: 600 0.62em/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; }
-.card .k b { background: var(--cl); color: #000; padding: 0.38em 0.55em; border-radius: 0.35em; font-weight: 700; }
-.card .k span { color: #b3b1ab; text-transform: none; letter-spacing: 0; font-weight: 500; white-space: nowrap; } .card .k span::before { content: '○ '; }
-.card .k span.v::before { content: '● '; color: var(--cl); } .card .k span.t::before { content: '◐ '; }
-.card .ev { display: flex; gap: 0.3em; margin-top: 0.7em; } .card .ev i { width: 0.55em; height: 0.55em; background: var(--paper); }
-.cu { --cb: #24473a; --cl: #3fe08a; } .pr { --cb: #4b2740; --cl: #ff4f9a; } .id { --cb: #3a3a3d; --cl: var(--paper); } .fe { --cb: #173f42; --cl: var(--cyan); }
-.card.hit { box-shadow: 0 0 0 2px #ffd34d, 0 8px 24px rgba(0,0,0,.45); }
-.pack { position: absolute; left: 2.5%; right: 2.5%; top: 67%; bottom: 5%; display: flex; flex-direction: column; border: 2px solid #3d66e0; border-radius: 0.9em; background: rgba(28, 46, 110, 0.28); opacity: 0; transform: translateY(10px); transition: opacity 400ms, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); font-size: var(--f); }
-.pack.show { opacity: 1; transform: none; }
-.pack .ph { display: flex; align-items: center; gap: 0.7em; padding: 0.5em 0.8em; background: #2a4fc2; color: #fff; border-radius: 0.7em 0.7em 0 0; font: 600 0.95em/1 'Mona Sans', sans-serif; }
-.pack .ph b { background: #fff; color: #1d3b9c; padding: 0.35em 0.55em; border-radius: 99em; font: 700 0.7em/1 var(--mono); letter-spacing: 0.06em; } .pack .ph em { margin-left: auto; font: 500 0.8em/1 var(--mono); font-style: normal; opacity: 0.8; }
-.pack .fx { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9em; padding: 0.8em; align-items: stretch; }
-.pack .card { position: relative; font-size: calc(var(--f) * 0.92); }
-.cur { --cc: #ffd34d; position: absolute; left: 0; top: 0; z-index: 4; display: flex; align-items: flex-start; pointer-events: none; opacity: 0; transition: left 0.9s cubic-bezier(0.5, 0, 0.2, 1), top 0.9s cubic-bezier(0.5, 0, 0.2, 1), opacity 300ms; font: 600 calc(var(--f) * 0.85)/1 var(--mono); }
-.cur.show { opacity: 1; } .cur svg { width: 1.3em; height: 1.3em; fill: var(--cc); stroke: #000; stroke-width: 1; }
-.cur b { margin: 1em 0 0 -0.2em; padding: 0.35em 0.65em; border-radius: 99em; background: var(--cc); color: #000; font-weight: 600; }
-.cur.you { --cc: var(--cyan); }
-.agent { position: absolute; right: 2%; top: 3%; width: 40%; z-index: 5; display: flex; flex-direction: column; gap: 0.85em; padding: 1em; border-radius: 0.9em; background: #0c0c0e; box-shadow: inset 0 0 0 1px #2e2e32, 0 24px 60px rgba(0,0,0,.7); font: 600 var(--f)/1.4 'Mona Sans', sans-serif; opacity: 0; transform: translateX(1.5em); transition: opacity 400ms, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-.agent.show { opacity: 1; transform: none; }
-.agent .ah { display: flex; align-items: center; gap: 0.55em; font: 500 0.74em/1 var(--mono); color: #d8d6d0; } .agent .ah i { width: 0.65em; height: 0.65em; border-radius: 50%; background: #d8d6d0; } .agent .ah span { color: #6f6f6f; }
-.agent .pr2 { padding: 0.7em 1em; border-radius: 99em; background: #070708; box-shadow: inset 0 0 0 1px #2e2e32; font: 500 0.84em/1.35 var(--mono); color: var(--paper); min-height: 2.6em; } .agent .pr2::before { content: '> '; color: #ff4f9a; }
-.agent .ans { color: #a9a7a1; min-height: 4.2em; } .agent .ans b { color: var(--paper); font-weight: 700; }
-.agent .ans .ref { font: 600 0.8em var(--mono); color: var(--cyan); border-bottom: 1px dashed var(--cyan); margin-right: 0.25em; }
-.agent .evd, .agent .res { padding: 0.65em 0.8em; border-radius: 0.6em; opacity: 0; transform: translateY(6px); transition: opacity 350ms, transform 350ms; }
-.agent .evd.show, .agent .res.show { opacity: 1; transform: none; }
-.agent .evd { background: #133537; box-shadow: inset 0 0 0 1px #2a7e81; } .agent .evd small { display: block; margin-bottom: 0.35em; font: 500 0.72em/1 var(--mono); color: #2de2e6; }
-.agent .res { display: flex; justify-content: space-between; gap: 0.6em; background: #15362a; box-shadow: inset 0 0 0 1px #2f8a5c; } .agent .res em { font: 500 0.82em var(--mono); font-style: normal; color: #b8d8c8; white-space: nowrap; } .agent .res span::before { content: '✓  '; color: #3fe08a; }
+.px .go { text-shadow: none; transition: background .2s, color .2s; }
+.px .go:not(.line) { background: var(--paper); color: #000; }
+.px .go:not(.line):hover { background: var(--tone); }
+.px .go.line { background: rgba(0, 0, 0, 0.35); }
+.px .go.line:hover { background: var(--paper); }
+.px .acts { display: flex; flex-wrap: wrap; gap: calc(var(--m) * 0.4); }
 .tc { display: inline-block; width: 0.5em; height: 1.05em; vertical-align: -0.17em; margin-left: 0.1em; background: currentColor; animation: blink 0.9s steps(1) infinite; }
+/* A product's name with its state at its top right (LIVE / SOON), as today. */
+.pname { position: relative; display: inline-block; line-height: 0.85; color: var(--tone); white-space: nowrap; }
+.pname .state { position: absolute; left: 100%; top: -0.05em; margin-left: 0.5em; display: inline-flex; align-items: center; gap: 0.5em; font: 900 clamp(11px, calc(var(--u) * 0.75), 20px)/1 'Mona Sans', sans-serif; font-stretch: 112%; text-transform: uppercase; letter-spacing: 0.08em; color: var(--paper); }
+.pname .state::before { content: ''; width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--tone); }
 
-/* Orrery: the switch, in the screen's own greys. */
-.ctl .switch { background: rgba(0, 0, 0, 0.55); display: inline-flex; align-items: center; gap: 0.7em; padding: 0.35em 0.4em 0.35em 0.8em; color: #9a9a9a; border-radius: 99em; box-shadow: inset 0 0 0 1px #333; }
-.ctl .switch:hover { color: var(--paper); }
-.switch .tr { display: block; flex: none; position: relative; width: 2.6em; height: 1.4em; border-radius: 99em; background: #2a2a2a; transition: background 250ms; }
-.switch .tr::after { content: ''; position: absolute; top: 0.2em; left: 0.2em; width: 1em; height: 1em; border-radius: 50%; background: #888; transition: transform 250ms cubic-bezier(0.3, 0.7, 0.2, 1), background 250ms; }
-.ctl .switch[aria-checked=true] { color: var(--paper); box-shadow: inset 0 0 0 1px #5a5a5a; }
-.switch[aria-checked=true] .tr { background: var(--paper); } .switch[aria-checked=true] .tr::after { transform: translateX(1.2em); background: #000; }
-.switch b { font-weight: 500; min-width: 6.4em; text-align: left; }
-/* Orrery: a chat app (header, the question, the answer, a composer) and, beside it, the context Orrery gives it. */
-.split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); container-type: size; }
-.split > * { --f: min(1.75cqw, 4.2cqh); }
-.chat { min-width: 0; display: flex; flex-direction: column; font: 600 var(--f)/1.4 'Mona Sans', sans-serif; letter-spacing: -0.005em; border-right: 1px solid var(--line); }
-.chead { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 1em; padding: 0.9em 1.3em; border-bottom: 1px solid var(--line); font: 500 0.74em/1 var(--mono); color: #8a8a8a; }
-.chead .model { display: inline-flex; align-items: center; gap: 0.6em; color: #d8d6d0; } .chead .model i { width: 0.7em; height: 0.7em; border-radius: 50%; background: #5a5a5a; transition: background 300ms; }
-.ctx .chead .model i { background: var(--paper); }
-.chip { padding: 0.45em 0.8em; border-radius: 99em; box-shadow: inset 0 0 0 1px #333; color: #8a8a8a; transition: background 300ms, color 300ms; } .ctx .chip { background: var(--paper); color: #000; box-shadow: none; }
-.msgs { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 1.2em; padding: 1em 1.4em; }
-.msgs .q { align-self: flex-end; max-width: 80%; padding: 0.7em 1em; border-radius: 1.1em 1.1em 0.3em 1.1em; background: #1f1f22; color: var(--paper); }
-.msgs .old { display: flex; flex-direction: column; gap: 1.2em; opacity: 0.45; } .msgs .old .a { min-height: 0; color: #9d9b96; }
-.reply { display: flex; gap: 0.8em; align-items: flex-start; }
-.reply .av { flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; background: #232326; box-shadow: inset 0 0 0 1px #3a3a3e; transition: background 300ms; } .ctx .reply .av { background: var(--paper); }
-.reply > div { min-width: 0; }
-.msgs .a { color: #9d9b96; min-height: 4.4em; } .ctx .msgs .a { color: #cfcdc7; }
-.msgs .a mark { background: none; color: var(--paper); font-weight: 750; }
-.msgs .a sup { display: inline-block; min-width: 1.45em; margin-left: 0.25em; padding: 0.2em 0.35em; border-radius: 99em; background: #2c2c30; color: var(--paper); font: 600 0.62em/1 var(--mono); text-align: center; vertical-align: 0.35em; }
-.cites { display: flex; flex-wrap: wrap; gap: 0.45em; margin-top: 0.8em; font: 500 0.72em/1 var(--mono); opacity: 0; transform: translateY(4px); transition: opacity 350ms, transform 350ms; }
-.cites.show { opacity: 1; transform: none; } .cites span { padding: 0.5em 0.75em; border-radius: 99em; background: #19191c; box-shadow: inset 0 0 0 1px #2e2e32; color: #bdbbb5; }
-.composer { flex: none; display: flex; justify-content: space-between; align-items: center; margin: 0 1.2em 1.1em; padding: 0.55em 0.55em 0.55em 1.1em; border-radius: 99em; box-shadow: inset 0 0 0 1px #2c2c30; background: #0d0d0f; color: #55555a; font-size: 0.9em; }
-.composer i { width: 1.9em; height: 1.9em; border-radius: 50%; background: #232326; display: grid; place-items: center; } .composer i svg { width: 0.9em; height: 0.9em; fill: none; stroke: #8a8a8a; stroke-width: 2.2; }
-.knows { min-width: 0; display: flex; flex-direction: column; gap: 0.65em; padding: 1.1em 1.1em; font-size: var(--f); background: #0b0b0d; }
-.knows h3 { display: flex; justify-content: space-between; margin: 0 0 0.3em; font: 500 0.74em/1 var(--mono); color: #8a8a8a; text-transform: uppercase; letter-spacing: 0.08em; } .knows h3 em { font-style: normal; color: #555; } .ctx .knows h3 em { color: var(--paper); }
-.src { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75em; align-items: center; padding: 0.7em 0.75em; border-radius: 0.75em; background: #111113; box-shadow: inset 0 0 0 1px #1f1f22; color: #4a4a4a; transition: color 300ms, box-shadow 300ms, background 300ms; }
-.src .ic { width: 2em; height: 2em; border-radius: 0.55em; display: grid; place-items: center; background: #1a1a1d; } .src .ic svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.6; }
-.src small { display: block; margin-bottom: 0.3em; font: 500 0.72em/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
-.src .t { display: block; font: 600 0.86em/1.3 'Mona Sans', sans-serif; filter: blur(0.25em); transition: filter 300ms; }
-.src .n { width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; font: 600 0.66em/1 var(--mono); color: #555; box-shadow: inset 0 0 0 1px #2a2a2e; }
-.ctx .src { color: #a9a7a1; } .ctx .src .t { filter: none; } .ctx .src .ic { background: #222225; color: #d8d6d0; }
-.ctx .src.lit { background: #18181b; box-shadow: inset 0 0 0 1px #4a4a50; color: var(--paper); } .ctx .src.lit .n { background: var(--paper); color: #000; box-shadow: none; }
-.knows .kf { margin-top: auto; font: 500 0.72em/1.4 var(--mono); color: #5f5f5f; } .ctx .knows .kf { color: #9a9a9a; }
+/* North Star: its page's opening (the pieces of the app going round the name), closed small; the words
+   and buttons where that page has them, so opening it changes only the orbit. Orrery: the same mechanism, round a
+   question: your company's context, far out until Orrery pulls it in. */
 
+/* The pieces read North Star's own tokens. */
+.ya { --pc: #1d1e22; --sans: var(--atem-sans, Inter, sans-serif); --magenta: var(--atem-magenta, #ff3d9a); --yellow: var(--atem-yellow, #ffd23f); --green: var(--atem-green, #3dff8a); }
+.ya-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-@media (max-width: 1100px) {
-  .p-prod { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--m) * 1.2); align-content: start; }
-  .stage { max-height: none; }
-}
-/* Phones: each screen as tall as its story needs. North Star's plane is laid out again for a narrow screen (the
-   problems over the customer, the idea under its problem, the package two by two, the agent across); Orrery's chat
-   stands over what Orrery knows. */
+/* The stage: as North Star's (perspective 1900 px, scaled by zoom so 1640 × 900 fits), filling the page. */
+.ya.page { padding: 0; display: block; }
+.ya-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ya-zm { position: absolute; inset: 0; perspective: 1900px; perspective-origin: 50% 50%; }
+.ya-sp { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.ya .hi, .ya .ht { position: absolute; left: 0; top: 0; width: max-content; will-change: transform, opacity; }
+.ya .ht { font: 400 250px/1 var(--mono); letter-spacing: -0.045em; white-space: nowrap; color: color-mix(in srgb, #fff var(--w, 0%), var(--cyan)); }
+/* LIVE, at the name's top right, as the home page writes a product's state (sized against the name's scale). */
+.ya .ht .state { position: absolute; left: 100%; top: 0.02em; margin-left: 0.12em; display: inline-flex; align-items: center; gap: 0.5em;
+                 font: 900 calc(var(--sf, 20px)) / 1 'Mona Sans', sans-serif; font-stretch: 112%; letter-spacing: 0.08em; color: var(--paper); opacity: var(--so, 1); }
+.ya .ht .state::before { content: ''; width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--cyan); }
+
+/* The words and buttons: exactly where North Star's opening has its own (bottom 44 px, centred, its sizes). */
+.ya-foot { position: absolute; z-index: 3; left: 0; right: 0; bottom: 44px; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; padding: 0 var(--m); }
+.ya-foot .say { max-width: 24em; font-size: clamp(19px, calc(var(--u) * 1.65), 48px); text-wrap: balance; }
+.ya-foot .acts { justify-content: center; }
+/* The first button says what it will do: on the home page "See how it works", while it opens "Open North Star" (as on
+   that page). Both words share one cell, the button as wide as the longer. */
+.ya-l { display: inline-grid; overflow: hidden; vertical-align: top; }
+.ya-l > span { grid-area: 1 / 1; transition: transform 520ms cubic-bezier(0.7, 0, 0.2, 1), opacity 300ms; }
+.ya-l > span + span { transform: translateY(110%); opacity: 0; }
+.ya-going .ya-l > span:first-child { transform: translateY(-110%); opacity: 0; }
+.ya-going .ya-l > span + span { transform: none; opacity: 1; }
+
+/* While it opens: the home page's own marks step aside; the bar's ATEM takes North Star's name, as that page's bar. */
+html.ya-opening .dots, html.ya-opening .bar nav, html.ya-opening .dx { opacity: 0; transition: opacity 400ms; pointer-events: none; }
+/* North Star's name as its page's bar has it (the kit's name.css, at that page's size: ATEM as large as here), so
+   nothing moves when the page changes: ATEM's cursor gives way, and the bar, North Star and its cursor open after it. */
+.bar .home .ya-name { display: none; font-size: calc(1em / 1.016); line-height: 1.3; }
+.bar .home .ya-name .lab { line-height: 1.3; }
+.bar .home .ya-name .of { text-transform: none; }
+.bar .home.ya-lock .ya-was { display: none; }
+.bar .home.ya-lock .ya-name { display: inline-flex; clip-path: inset(-0.4em calc(100% - var(--yw, 3em)) -0.4em -0.2em); transition: clip-path 650ms cubic-bezier(0.7, 0, 0.2, 1) 60ms; }
+html.ya-opening .bar .home.ya-lock.ya-show .ya-name { clip-path: inset(-0.4em -0.2em -0.4em -0.2em); }
+
+/* The glyphs that North Star's page is drawn on, blooming out of the name over the stone. */
+canvas.ya-glyphs { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), #000 calc(var(--gr, 0px) - 160px), transparent var(--gr, 0px));
+          mask-image: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), #000 calc(var(--gr, 0px) - 160px), transparent var(--gr, 0px)); }
+
 @media (max-width: 760px) {
-  .p-prod h2 { font-size: min(15vw, 12.5cqw); }
-  .stage { aspect-ratio: auto; height: auto; max-height: none; }
-  .scr { position: relative; inset: auto; }
-  .steps button { padding: 0.75em 0.4em; } .steps button span { min-width: 0; margin-right: 0.3em; }
-  .cv { flex: none; height: min(172vw, 700px); }
-  .cv > * { --f: min(3.15cqw, 13px); }
-  .ptab { left: 3%; top: 2.5%; }
-  .card[data-k=s1] { left: 3%; top: 10%; width: 45%; } .card[data-k=s2] { left: 52%; top: 10%; width: 45%; }
-  .card[data-k=cu] { left: 3%; top: 29%; width: 36%; } .card[data-k=pr] { left: 52%; top: 29%; width: 45%; }
-  .card[data-k=id] { left: 52%; top: 51%; width: 45%; }
-  .pack { left: 3%; right: 3%; top: 66%; bottom: 2.5%; }
-  .pack .fx { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6em; padding: 0.6em; }
-  .agent { left: 3%; right: 3%; top: 8%; width: auto; }
-  .split { grid-template-columns: minmax(0, 1fr); container-type: normal; }
-  .split > * { --f: 14px; }
-  .chat { border-right: 0; border-bottom: 1px solid var(--line); }
-  .msgs { justify-content: flex-start; padding: 1em 1.1em; } .msgs .old { display: none; } .msgs .a { min-height: 7em; }
-  .knows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55em; padding: 1em 1.1em 1.1em; }
-  .knows h3, .knows .kf { grid-column: 1 / -1; } .knows .kf { margin-top: 0.3em; }
-  .src { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5em; padding: 0.6em 0.65em; } .src .ic { display: none; }
+  .ya.page { min-height: 100svh; }
+  .ya-foot { bottom: 34px; }
 }
 
+/* ---------------------------------------------------------------- Orrery */
+.ya-or { --or: var(--red); }
+/* Its sources, as Orrery would show them: a small icon, where it comes from, the one line that matters. */
+.yo-s { display: flex; align-items: center; gap: 18px; width: 470px; box-sizing: border-box; padding: 20px 24px; border-radius: 22px; background: #141416; box-shadow: inset 0 0 0 1.5px #2d2d31, 0 30px 60px -20px #000; color: #f2f0ea; font: 500 26px/1.2 var(--sans); letter-spacing: -0.01em; }
+.yo-s .ic { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: #1f1f22; }
+.yo-s .ic svg { width: 26px; height: 26px; fill: none; stroke: #bdbbb5; stroke-width: 1.4; }
+.yo-s small { display: block; margin-bottom: 6px; font: 500 16px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #8d8b86; }
+.yo-s b { flex: none; margin-left: auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font: 700 17px/1 var(--mono); color: #000; background: var(--or); opacity: 0; transform: scale(0.4); transition: opacity 300ms, transform 400ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.yo-s.lit { box-shadow: inset 0 0 0 2px var(--or), 0 0 0 6px color-mix(in srgb, var(--or) 18%, transparent), 0 30px 60px -20px #000; }
+.yo-s.lit .ic { background: color-mix(in srgb, var(--or) 22%, #1f1f22); } .yo-s.lit .ic svg { stroke: #fff; }
+.yo-s.lit b { opacity: 1; transform: none; }
+
+/* The question and its answer, in front of the ring, the centre of it all. */
+.yo-front { z-index: 3; }
+.yo-mid { position: absolute; z-index: 2; left: 50%; top: calc(50% - var(--u) * 21); transform: translate(-50%, 0); width: min(calc(var(--u) * 50), 92vw); display: grid; justify-items: center; gap: calc(var(--u) * 1.6); }
+.yo-q { padding: 0.6em 1em 0.62em; border-radius: 1.2em 1.2em 0.3em 1.2em; background: #2a2a2e; color: var(--paper); font: 650 clamp(18px, calc(var(--u) * 1.75), 50px)/1.15 'Mona Sans', sans-serif; font-stretch: 96%; letter-spacing: -0.01em; text-align: center; box-shadow: 0 20px 50px -10px #000; justify-self: end; }
+.yo-a { position: relative; width: 100%; display: grid; gap: calc(var(--u) * 0.9); padding: calc(var(--u) * 1.3) calc(var(--u) * 1.5) calc(var(--u) * 1.4); border-radius: calc(var(--u) * 1.4); background: rgba(8, 8, 10, 0.9); box-shadow: inset 0 0 0 1px #2a2a2e, 0 30px 80px -10px #000; }
+.yo-who { display: flex; align-items: center; gap: 0.7em; font: 500 clamp(11px, calc(var(--u) * 0.72), 19px)/1 var(--mono); color: #9a9894; text-transform: none; text-align: left; cursor: pointer; }
+.yo-who i { width: 0.7em; height: 0.7em; border-radius: 50%; background: #6d6b67; transition: background 400ms; }
+.yo-c { margin-left: auto; display: inline-flex; align-items: center; gap: 0.6em; padding: 0.45em 0.5em 0.45em 0.8em; border-radius: 99em; box-shadow: inset 0 0 0 1px #3a3a3e; transition: box-shadow 400ms, color 400ms; }
+.yo-c b { font-weight: 500; }
+.yo-c em { position: relative; width: 2.2em; height: 1.2em; border-radius: 99em; background: #2c2c30; transition: background 400ms; }
+.yo-c em::after { content: ''; position: absolute; left: 0.15em; top: 0.15em; width: 0.9em; height: 0.9em; border-radius: 50%; background: #8a8884; transition: transform 400ms cubic-bezier(0.5, 0, 0.2, 1), background 400ms; }
+.yo-who[aria-checked=true] i { background: var(--or); }
+.yo-who[aria-checked=true] .yo-c { color: var(--paper); box-shadow: inset 0 0 0 1px var(--or); }
+.yo-who[aria-checked=true] .yo-c em { background: var(--or); }
+.yo-who[aria-checked=true] .yo-c em::after { transform: translateX(1em); background: #fff; }
+.yo-who:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; border-radius: 99em; }
+.yo-t { color: #b5b3ad; font: 600 clamp(17px, calc(var(--u) * 1.5), 42px)/1.22 'Mona Sans', sans-serif; font-stretch: 96%; letter-spacing: -0.01em; text-wrap: pretty; }
+.yo-t mark { background: none; color: var(--paper); font-weight: 750; box-shadow: inset 0 -0.12em 0 color-mix(in srgb, var(--or) 70%, transparent); }
+.yo-t sup { margin-left: 0.15em; font: 700 0.5em/1 var(--mono); color: var(--or); vertical-align: 0.85em; }
+/* Where the three sources come to rest, under the answer, as you would see them cited. */
+.yo-dock { height: 0; transition: height 600ms cubic-bezier(0.5, 0, 0.2, 1); }
+.yo-a:has(.yo-who[aria-checked=true]) .yo-dock { height: calc(var(--u) * 3.6); }
+
+/* Its words: the name with SOON over the sentence and the button, where North Star has its own. */
+.yo-foot { gap: calc(var(--u) * 1.15); bottom: calc(var(--u) * 3.2); }
+.yo-foot .say { font-size: clamp(18px, calc(var(--u) * 1.5), 44px); }
+/* Is this your problem: the reason the page is here, under a short rule, then the button. */
+.yo-ask { display: grid; justify-items: center; gap: calc(var(--u) * 0.45); padding-top: calc(var(--u) * 1.1); position: relative; }
+.yo-ask::before { content: ''; position: absolute; top: 0; left: 50%; width: calc(var(--u) * 5); height: 2px; transform: translateX(-50%); background: var(--or); }
+.yo-ask .h3 { font: 900 clamp(17px, calc(var(--u) * 1.3), 36px)/1 'Mona Sans', sans-serif; font-stretch: 80%; text-transform: uppercase; text-shadow: 0 0 14px #000; }
+.yo-ask .body { max-width: 34em; font-size: var(--body); line-height: 1.3; font-weight: 600; font-stretch: 94%; color: #d6d4ce; text-shadow: 0 0 14px #000, 0 0 4px #000; text-wrap: balance; }
+/* The rings' tracks: hairlines, warming to Orrery's red as it pulls the context in. */
+.yo-tracks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.yo-tracks path { fill: none; stroke: color-mix(in srgb, var(--or) calc(var(--f, 0) * 55%), rgba(242, 240, 234, 0.5)); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0.45; }
+.yo-tracks path + path { opacity: 0.3; }
+.yo-foot .pname { font-size: clamp(30px, calc(var(--u) * 3.6), 96px); letter-spacing: -0.03em; }
+.yo-foot .say { max-width: 27em; }
+html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 1), opacity 500ms; transform: translate(-50%, 0) translateY(calc(var(--u) * 8)) scale(0.96); opacity: 0; }
+@media (max-width: 760px) {
+  .yo-mid { top: calc(50% - 90px); width: calc(100vw - 32px); }
+  .yo-dock { height: 0; }
+}
 
   /* 5. Who we are: a lead with its button beside it, the two founders in one row, the programme under a line. */
   .who .lead { max-width: 32em; margin-top: calc(var(--m) * 0.5); font-size: var(--body); line-height: 1.32; font-weight: 650; font-stretch: 94%; text-shadow: 0 0 14px #000, 0 0 4px #000; }
@@ -517,80 +477,30 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
     </div>
   </section>
 
-  <!-- 3 & 4. The products. The stone takes the product's colour while its page is the one on screen (data-hue). -->
-  <section class="page p-prod" id="north-star" data-hue="#2de2e6" style="--tone: var(--cyan)">
-    <div class="intro">
-      <div class="lead-in shade">
-        <h2 class="ns-face">North Star <span class="state">Live</span></h2>
-        <p class="say">One workspace for your idea: its canvas, tasks and conversations, and an AI agent that knows all of it.</p>
-        <div class="acts"><a class="go" href="/north-star/">See how it works<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a class="go line" href="#talk" data-topic="north-star">Talk to us</a></div>
-      </div>
-    </div>
-    <div class="demo">
-    <div class="ctl"><div class="steps" role="group" aria-label="Steps"><button data-s="1"><span>1</span>Problem</button><button data-s="2"><span>2</span>Idea</button><button data-s="3"><span>3</span>Plan</button><button data-s="4"><span>4</span>Ask</button></div></div>
-    <div class="stage"><div class="scr" id="ns">
-      <div class="cv" id="cv">
-        <div class="ptab"><span><svg viewBox="0 0 16 16"><path d="M2 2h6v5H2zM8 9h6v5H8zM5 7v4.5h3"/></svg>Plane</span><span><i>01</i>Lunch</span></div>
-        <svg class="wires" aria-hidden="true"></svg>
-        <div class="card pr sm" data-s="1" data-k="s1"><p class="k"><b>Problem</b><span>hypothesis</span></p>Fees eat €4.70 an order</div>
-        <div class="card pr sm" data-s="1" data-k="s2"><p class="k"><b>Problem</b><span>hypothesis</span></p>It arrives cold</div>
-        <div class="card cu" data-s="1" data-k="cu"><p class="k"><b>Customer</b><span class="v">validated</span></p>Office workers</div>
-        <div class="card pr" data-s="1" data-k="pr"><p class="k"><b>Problem</b><span class="v">validated</span></p>Delivery lunch is greasy and costs €14<p class="ev"><i></i><i></i><i></i></p></div>
-        <div class="card id" data-s="2" data-k="id"><p class="k"><b>Idea</b><span class="t">testing</span></p>Home cooks sell tomorrow’s lunch</div>
-        <div class="pack" data-s="3"><p class="ph"><b>PACKAGE</b>Launch at Factory<em>[-] 4</em></p>
-          <div class="fx">
-            <div class="card fe" data-s="3"><p class="k"><b>Feature</b></p>Pre-order by 9 pm</div>
-            <div class="card fe" data-s="3" data-k="shelf"><p class="k"><b>Feature</b></p>Pickup shelf with a QR code</div>
-            <div class="card fe" data-s="3"><p class="k"><b>Feature</b></p>Portion counter</div>
-            <div class="card fe" data-s="3"><p class="k"><b>Feature</b></p>Send the count at nine</div>
-          </div></div>
-        <div class="cur" id="ayla"><svg viewBox="0 0 16 16"><path d="M2 1.5 14 7.6 8.4 8.9 6 14.5z"/></svg><b>Ayla</b></div>
-        <div class="cur you" id="you"><svg viewBox="0 0 16 16"><path d="M2 1.5 14 7.6 8.4 8.9 6 14.5z"/></svg><b>you</b></div>
-        <div class="agent" data-s="4">
-          <p class="ah"><i></i>Agent<span>· knows this plane</span></p>
-          <p class="pr2" id="pq"></p>
-          <p class="ans" id="pa"></p>
-          <p class="evd" id="pe"><small>document · d1</small>7 of 12: “I won’t walk”</p>
-          <p class="res" id="pr"><span>Test: lobby pickup, two offices</span><em>€180</em></p>
-        </div>
-      </div>
-    </div></div>
+  <!-- 3 & 4. The products. The stone takes the product's colour while its page is the one on screen (data-hue).
+       North Star: its page's own opening, closed small round its name; "See how it works" opens it into the page. -->
+  <section class="page px ya ya-ns" id="north-star" data-hue="#2de2e6" style="--tone: var(--cyan)">
+    <div class="ya-stage" aria-hidden="true"><div class="ya-zm"><div class="ya-sp"></div></div></div>
+    <h2 class="ya-sr">North Star, live</h2>
+    <div class="ya-foot">
+      <p class="say shade">One workspace for your idea: its canvas, tasks and conversations, and an AI agent that knows all of it.</p>
+      <div class="acts"><a class="go ya-open" data-own href="/north-star/"><span class="ya-l"><span>See how it works</span><span>Open North Star</span></span><svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a class="go line" href="#talk" data-topic="north-star">Talk to us</a></div>
     </div>
   </section>
 
-  <section class="page p-prod" id="orrery" data-hue="#e8264f" style="--tone: var(--red)">
-    <div class="intro">
-      <div class="lead-in shade">
-        <h2 class="or-face">Orrery <span class="state">Soon</span></h2>
-        <p class="say">Your company has AI. It’s intelligent enough. What it lacks is context: knowledge of your company, your people and how your processes really run.</p>
-      </div>
-      <div class="ask shade"><p class="h3">Is this your problem?</p>
-        <p class="body">Tell us where AI falls short at your company. We read every answer, and we’ll talk it through with you.</p>
-        <div class="acts"><a class="go" href="#talk" data-topic="orrery">Tell us where AI falls short<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></div></div>
+  <!-- Orrery: your company's context going round one question, far out and blurred, until Orrery pulls it in. -->
+  <section class="page px ya ya-or" id="orrery" data-hue="#e8264f" style="--tone: var(--red)">
+    <div class="ya-stage" aria-hidden="true"><div class="ya-zm"><div class="ya-sp yo-sp"></div></div></div>
+    <div class="ya-stage yo-front" aria-hidden="true"><div class="ya-zm"><div class="ya-sp yo-fsp"></div></div></div>
+    <div class="yo-mid">
+      <p class="yo-q">Can we give Müller GmbH 15% off their renewal?</p>
+      <div class="yo-a"><button class="yo-who" type="button" role="switch" aria-checked="false"><i></i><span class="yo-m">Your company’s AI</span><span class="yo-c"><b>Context</b><em></em></span></button><p class="yo-t" aria-live="polite"></p><div class="yo-dock"></div></div>
     </div>
-    <div class="demo">
-    <div class="ctl"><button class="switch" role="switch" aria-checked="false" id="sw"><b id="swl">Context: off</b><span class="tr"></span></button></div>
-    <div class="stage"><div class="scr" id="or">
-      <div class="split">
-        <div class="chat">
-          <div class="chead"><span class="model"><i></i>Your company’s AI</span><span class="chip" id="chip">no context</span></div>
-          <div class="msgs">
-            <div class="old"><p class="q">Draft the renewal email to Müller GmbH.</p>
-              <div class="reply"><span class="av"></span><div><p class="a">Done. I kept last year’s terms and left the price open for you.</p></div></div></div>
-            <p class="q">Can we give Müller GmbH 15% off their renewal?</p>
-            <div class="reply"><span class="av"></span><div><p class="a" id="oa"></p><p class="cites" id="cites"><span>1 contract</span><span>2 approvals</span><span>3 account</span></p></div></div>
-          </div>
-          <div class="composer"><span>Ask anything</span><i><svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></i></div>
-        </div>
-        <div class="knows"><h3>Context <em id="kn">off</em></h3>
-          <div class="src"><span class="ic"><svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5zM9.5 1.5v3h3M6 8h4.5M6 10.5h4.5"/></svg></span><div><small>Contract · Müller 2025</small><span class="t">Discounts capped at 10%</span></div><b class="n">1</b></div>
-          <div class="src"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2 3h5v4H2zM9 9h5v4H9zM4.5 7v4h4.5"/></svg></span><div><small>Process · Pricing</small><span class="t">Above 10% needs the CFO</span></div><b class="n">2</b></div>
-          <div class="src"><span class="ic"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.5 14.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/></svg></span><div><small>People · Müller account</small><span class="t">Jana owns it; gave 12% in March</span></div><b class="n">3</b></div>
-          <div class="src"><span class="ic"><svg viewBox="0 0 16 16"><path d="M2 3.5h12v7.5H7l-3 2.5V11H2z"/></svg></span><div><small>Thread · #sales</small><span class="t">Müller asked for 15% on Monday</span></div><b class="n">·</b></div>
-          <p class="kf" id="kf">Your AI has never seen any of this.</p>
-        </div>
-      </div>
-    </div></div>
+    <div class="ya-foot yo-foot">
+      <h2 class="pname or-face">orrery<span class="state">Soon</span></h2>
+      <p class="say shade">Your company’s AI is intelligent enough. What it lacks is context: your company, your people, how work really runs.</p>
+      <div class="yo-ask"><p class="h3">Is this your problem?</p><p class="body">Tell us where AI falls short at your company. We read every answer, and we’ll talk it through with you.</p></div>
+      <div class="acts"><a class="go yo-go" href="#talk" data-topic="orrery">Tell us where AI falls short<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></div>
     </div>
   </section>
 
@@ -771,112 +681,6 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
   addEventListener('scroll', past, { passive: true });
 
 
-  // Product screens: each plays its story once when its page arrives, and stays on the last step.
-  {
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// Types parts in, three characters at a time: [text, kind] where kind 1 is bold, 2 a source tag (North Star) and,
-// in Orrery, a number marks a cited phrase.
-const typer = (paint) => async (el, parts, alive, ms = 14, each) => {
-  const total = parts.reduce((n, [t]) => n + t.length, 0);
-  for (let n = 0; ; n = Math.min(total, n + 3)) {
-    if (!alive()) return false;
-    el.innerHTML = paint(parts, n) + (n < total ? '<span class="tc"></span>' : '');
-    if (each) each(n);
-    if (n >= total) return true;
-    await sleep(ms);
-  }
-};
-
-// ---- North Star: a problem, an idea, a plan, then the agent is asked about it. ----
-const cv = document.getElementById('cv'), svg = cv.querySelector('.wires'), nsPage = document.getElementById('north-star');
-const stepB = [...nsPage.querySelectorAll('.steps button')];
-const ayla = document.getElementById('ayla'), you = document.getElementById('you');
-let cur = 0, nsRun = 0;
-const box = (k) => { const q = cv.querySelector(`[data-k="${k}"]`); let l = 0, t = 0; for (let e = q; e && e !== cv; e = e.offsetParent) { l += e.offsetLeft; t += e.offsetTop; } return { l, t, r: l + q.offsetWidth, b: t + q.offsetHeight, w: q.offsetWidth, h: q.offsetHeight }; };
-// Where the two people are at each step ([who, card, x, y] as fractions of the card), or hidden.
-const PEOPLE = { 1: [[ayla, 'pr', 0.82, 0.92]], 2: [[ayla, 'id', 0.7, 0.95]], 3: [[ayla, 'id', 0.7, 0.95], [you, 'shelf', 0.75, 0.8]], 4: [] };
-const people = (s) => {
-  for (const el of [ayla, you]) el.classList.remove('show');
-  for (const [el, k, fx, fy] of PEOPLE[s] || []) { const b = box(k); el.style.left = b.l + b.w * fx + 'px'; el.style.top = b.t + b.h * fy + 'px'; el.classList.add('show'); }
-};
-const paintSteps = (s) => {
-  cv.querySelectorAll('[data-s]').forEach((el) => el.classList.toggle('show', +el.dataset.s <= s));
-  svg.querySelectorAll('.w').forEach((el) => el.classList.toggle('show', +el.dataset.s <= s));
-  stepB.forEach((b, k) => { b.classList.toggle('done', k + 1 < s); b.setAttribute('aria-current', k + 1 === s); });
-  people(s);
-};
-const wire = () => {
-  const C = { cu: box('cu'), pr: box('pr'), id: box('id'), s1: box('s1'), s2: box('s2') };
-  const lab = (x, y, t) => `<g><rect x="${x - t.length * 3.6 - 8}" y="${y - 9.5}" width="${t.length * 7.2 + 16}" height="19" rx="2"/><text x="${x}" y="${y + 3.5}" text-anchor="middle">${t}</text></g>`;
-  const h = (s, k, a, b, t) => { const x1 = a.r, y1 = a.t + a.h / 2, x2 = b.l, y2 = b.t + b.h / 2, mx = (x1 + x2) / 2; return `<g data-s="${s}" class="w ${k}"><path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>${lab(mx, (y1 + y2) / 2, t)}</g>`; };
-  const v = (s, k, a, b, t) => { const x1 = a.l + a.w / 2, y1 = a.b, x2 = Math.max(b.l + 20, Math.min(b.r - 20, x1 + (b.l + b.w / 2 - x1) * 0.5)), y2 = b.t; return `<g data-s="${s}" class="w ${k}"><path d="M${x1},${y1} L${x2},${y2}"/>${lab((x1 + x2) / 2, (y1 + y2) / 2, t)}</g>`; };
-  svg.innerHTML = h(1, 'for', C.cu, C.pr, 'FOR') + v(1, 'part', C.s1, C.pr, 'PART OF') + v(1, 'part', C.s2, C.pr, 'PART OF') + (phone.matches ? v(2, 'solves', C.pr, C.id, 'SOLVES') : h(2, 'solves', C.pr, C.id, 'SOLVES'));
-  svg.querySelectorAll('path').forEach((p) => p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 1));
-  paintSteps(cur);
-};
-const Q = 'three weeks, €3,000. what kills this first?';
-const A = [['The walk. ', 1], ['In ', 0], ['d1', 2], ['Interviews, seven of twelve said they won’t walk. ', 0], ['Test lobbies first: €180, one week.', 1]];
-const nsPaint = (parts, n) => { let left = n, h = ''; for (const [t, k] of parts) { if (left <= 0) break; const p = t.slice(0, left); left -= t.length; h += k === 1 ? `<b>${p}</b>` : k === 2 ? `<span class="ref">${p}</span>` : p; } return h; };
-const nsType = typer(nsPaint);
-const pq = document.getElementById('pq'), pa = document.getElementById('pa'), pe = document.getElementById('pe'), pr = document.getElementById('pr'), shelf = cv.querySelector('[data-k="shelf"]');
-const agentReset = () => { pq.innerHTML = ''; pa.innerHTML = ''; pe.classList.remove('show'); pr.classList.remove('show'); shelf.classList.remove('hit'); };
-const agentDone = () => { pq.textContent = Q; pa.innerHTML = nsPaint(A, 1e9); pe.classList.add('show'); pr.classList.add('show'); shelf.classList.add('hit'); };
-const tour = async () => {
-  const run = ++nsRun, alive = () => run === nsRun;
-  for (let s = 1; s <= 3; s++) {
-    cur = s; paintSteps(s);
-    const t0 = performance.now(), hold = 1700;
-    while (performance.now() - t0 < hold) { stepB[s - 1].style.setProperty('--p', (performance.now() - t0) / hold); await sleep(40); if (!alive()) return; }
-  }
-  cur = 4; paintSteps(4); stepB.forEach((b) => b.style.setProperty('--p', 1));
-  agentReset(); await sleep(500); if (!alive()) return;
-  if (!(await nsType(pq, [[Q, 0]], alive, 22))) return;
-  await sleep(300); if (!alive()) return;
-  if (!(await nsType(pa, A, alive))) return;
-  await sleep(250); pe.classList.add('show'); shelf.classList.add('hit');
-  await sleep(350); pr.classList.add('show');
-};
-stepB.forEach((b, k) => b.addEventListener('click', () => { nsRun++; stepB.forEach((x) => x.style.setProperty('--p', 1)); cur = k + 1; paintSteps(cur); if (cur === 4) agentDone(); else agentReset(); }));
-document.fonts.ready.then(wire); addEventListener('resize', wire); wire();
-const nsStart = () => { if (nsPage.classList.contains('on') && !nsRun) tour(); };
-new MutationObserver(nsStart).observe(nsPage, { attributes: true, attributeFilter: ['class'] }); nsStart();
-
-// ---- Orrery: the same question, context off, then on; it stays on. ----
-const or = document.getElementById('or'), orPage = document.getElementById('orrery'), sw = document.getElementById('sw');
-const oa = document.getElementById('oa'), swl = document.getElementById('swl'), chip = document.getElementById('chip'), kn = document.getElementById('kn'), kf = document.getElementById('kf'), cites = document.getElementById('cites');
-const srcs = [...or.querySelectorAll('.src')];
-const OFF = [['Renewal discounts usually depend on your margins and the relationship. Many companies offer 10 to 20%.']];
-const ON = [['Not without sign-off. '], ['Their contract caps discounts at 10%', 1], [', and '], ['anything above needs the CFO', 2], ['. '], ['Jana owns the account', 3], ['; ask her first.']];
-let orRun = 0;
-const orPaint = (parts, n) => { let left = n, h = ''; for (const [t, s] of parts) { if (left <= 0) break; const p = t.slice(0, left); left -= t.length; h += s ? `<mark>${p}</mark>${p.length === t.length ? `<sup>${s}</sup>` : ''}` : p; } return h; };
-const orType = typer(orPaint);
-const setMode = (on) => {
-  or.classList.toggle('ctx', on); sw.setAttribute('aria-checked', on); swl.textContent = on ? 'Context: Orrery' : 'Context: off';
-  chip.textContent = on ? 'Orrery · 3 sources' : 'no context'; kn.textContent = on ? 'on' : 'off';
-  kf.textContent = on ? 'Kept current by Orrery.' : 'Your AI has never seen any of this.';
-  srcs.forEach((s) => s.classList.remove('lit')); cites.classList.remove('show');
-};
-const lightUpTo = (n) => { let left = n; for (const [t, s] of ON) { if (s && left >= t.length) srcs[s - 1].classList.add('lit'); left -= t.length; } };
-const answer = async (on, alive, instant) => {
-  setMode(on); const parts = on ? ON : OFF;
-  if (instant) { oa.innerHTML = orPaint(parts, 1e9); if (on) { lightUpTo(1e9); cites.classList.add('show'); } return true; }
-  oa.innerHTML = '<span class="tc"></span>'; await sleep(350); if (!alive()) return false;
-  if (!(await orType(oa, parts, alive, 12, on ? lightUpTo : null))) return false;
-  if (on) { await sleep(200); cites.classList.add('show'); }
-  return true;
-};
-const orPlay = async () => {
-  const run = ++orRun, alive = () => run === orRun;
-  if (!(await answer(false, alive))) return;
-  await sleep(1600); if (!alive()) return;
-  await answer(true, alive);
-};
-sw.addEventListener('click', () => { orRun++; answer(sw.getAttribute('aria-checked') !== 'true', () => true, true); });
-const orStart = () => { if (orPage.classList.contains('on') && !orRun) orPlay(); };
-new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilter: ['class'] }); orStart();
-  }
-
-
   // The talk form: the topic gives it its colour (and the stone's, while you are in it), its question, and what it
   // needs besides: for Orrery the waitlist box, for a report where the content is and a promise made in good faith.
   const msg = document.getElementById('msg');
@@ -969,19 +773,21 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
 <!-- The backdrop, and the way to North Star and back. The page imports nothing else: if the kit can't load, only the
      stone (and the sweep) is missing. -->
 <script type="module">
-  import { obsidian } from '/kit/v0.13.0/src/obsidian.js';
-  import { leave, arrive, reveal } from '/kit/v0.13.0/src/pass.js';
+  import { obsidian } from '/kit/v0.14.0/src/obsidian.js';
+  import { leave, arrive, reveal } from '/kit/v0.14.0/src/pass.js';
   const canvas = document.querySelector('canvas.field');
   // Back from North Star by its name: its glyphs give way to the stone from where it was clicked (carve over the stone,
   // on one clock, from the moment North Star left the field at), then the stone goes on alone.
   const from = arrive();
   let over = null;
   const field = obsidian(canvas, from ? { clock: () => (over ? over.time : NaN) } : undefined);
+  // The products' script (below) starts North Star's glyphs at the stone's moment.
+  window.atemField = field;
   if (from && from.time !== null) field.at(from.time);
   if (from) {
     const c = document.createElement('canvas');
     c.className = 'field'; c.setAttribute('aria-hidden', 'true'); canvas.after(c);
-    import('/kit/v0.13.0/src/carve.js').then(({ carve, SWEEP }) => {
+    import('/kit/v0.14.0/src/carve.js').then(({ carve, SWEEP }) => {
       over = carve(c, { start: from.time ?? undefined, live: 1 });
       return reveal({ ...from, duration: SWEEP.duration, radius: (k) => over.front(from.x, from.y, k) }).then((r) => over.sweep({ x: from.x, y: from.y, to: 'stone', step: r && r.seek }));
     }).then(() => { field.at(over.time); field.set({ clock: null }); }).finally(() => { if (over) over.stop(); over = null; c.remove(); });
@@ -989,6 +795,7 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
   // To North Star: the stone gives way to its glyphs from the click, and its page opens behind the wave.
   const ahead = new Set();
   for (const a of document.querySelectorAll('a[href]')) {
+    if (a.hasAttribute('data-own')) continue; // a link whose page's script takes it there itself
     const u = new URL(a.href);
     if (u.origin === location.origin && /^\/(de\/)?north-star\/$/.test(u.pathname)) { a.addEventListener('click', (e) => leave(e, { time: field.time })); ahead.add(u.pathname); }
   }
@@ -996,7 +803,7 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
   // starts as soon as the link is tapped rather than after the kit has come over the network.
   const quiet = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
   const fetchAhead = () => quiet(() => {
-    for (const href of [...ahead, '/kit/v0.13.0/src/carve.js', '/kit/v0.13.0/src/backdrop.js', '/kit/v0.13.0/src/agent.js', '/kit/v0.13.0/src/tokens.js', '/kit/v0.13.0/fonts/jetbrains-mono.woff2', '/kit/v0.13.0/fonts/inter.woff2']) {
+    for (const href of [...ahead, '/kit/v0.14.0/src/carve.js', '/kit/v0.14.0/src/backdrop.js', '/kit/v0.14.0/src/agent.js', '/kit/v0.14.0/src/tokens.js', '/kit/v0.14.0/fonts/jetbrains-mono.woff2', '/kit/v0.14.0/fonts/inter.woff2']) {
       const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href;
       if (href.endsWith('.woff2')) l.crossOrigin = 'anonymous';
       document.head.append(l);
@@ -1013,6 +820,297 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
     el.addEventListener('pointerenter', on); el.addEventListener('pointerleave', off);
     el.addEventListener('focusin', on); el.addEventListener('focusout', off);
   }
+</script>
+<script type="module">
+// The product pages.
+// North Star: its page's opening, the pieces of the app going round the name, drawn with that page's own pieces and
+// its own path for them, only closed small (the radius, depth and size each a share of the page's). "See how it
+// works" opens it: in 1.15 s the orbit widens to the page's, the outer ring joins, the name grows white, North Star's
+// glyphs bloom out of it over the stone; then North Star's page (told in its address where its opening's clock and
+// its glyphs' clock are) takes over on the same frame. The pieces are North Star's page's own (scripts/pieces.py).
+// Orrery: an orrery of your company's context round one question. Far out and dim, your AI can't see it and answers in
+// general; then Orrery pulls three of them in, they dock under the answer, and it answers from them.
+import { PIECES, MORE } from '/north-star/pieces.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (p, a, b) => clamp((p - a) / (b - a)), mix = (a, b, t) => a + (b - a) * t;
+const out = (t) => 1 - Math.pow(1 - t, 4), io = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const set = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.style[k] = v; } };
+const prop = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.style.setProperty(k, v); } };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const root = document.documentElement;
+
+// ---------------------------------------------------------------- North Star
+{
+  const page = $('#north-star'), sp = $('.ya-sp', page), zm = $('.ya-zm', page), foot = $('.ya-foot', page), open = $('.ya-open', page);
+  const el = (c, h) => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; sp.append(e); return e; };
+  const title = el('ht', 'North Star<span class="state">Live</span>');
+  const inner = PIECES.map((h) => el('hi', h)), outer = MORE.map((h) => el('hi', h));
+  let tall = false, u = 1;
+  const measure = () => { const sw = page.clientWidth, sh = page.clientHeight; tall = innerWidth <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; };
+  measure(); addEventListener('resize', measure);
+
+  // Closed: the page's whole orbit, both rings and the four app views, packed tight round the name, which stands in
+  // front of them all. Open (E = 1) is the page's opening exactly. Each piece opens a little after the one before
+  // (dl); every piece keeps turning the way it always turns.
+  const C = { r: 0.4, z: 0.55, y: 0.64, s: 0.56, view: 0.8, name: 0.36, cy: -26, ring: 0.33, rs: 0.62, ro: 0.72, nz: 560 };
+  const big = new Set(inner.map((p, i) => (p.firstElementChild.classList.contains('pn') ? i : -1)).filter((i) => i >= 0));
+  const dl = (i) => ((i * 0.6180339) % 1) * 0.24, at = (i) => io(clamp((E - dl(i)) / 0.76));
+  let t0 = null, E = 0;
+  const draw = (now) => {
+    const t = t0 === null ? 0 : (now - t0) / 1000;
+    const e = io(E), inn = out(clamp(t / 2.2)), n = inner.length;
+    // The name: in front of every piece while closed (z), its scale held against the nearness, home to z 0 open.
+    const cyN = mix(C.cy, -40, e), nz = mix(C.nz, 0, e), ns = mix(C.name, 1, e) * (tall ? 0.5 : 1) * (1900 - nz) / 1900;
+    set(title, 'transform', `translate(-50%,-50%) translate3d(0,${cyN.toFixed(1)}px,${nz.toFixed(1)}px) scale(${ns.toFixed(4)})`);
+    set(title, 'opacity', clamp(t / 1.2).toFixed(3));
+    prop(title, '--w', (seg(E, 0.1, 0.75) * 100).toFixed(1) + '%');
+    prop(title, '--sf', (Math.max(11, Math.min(20, innerWidth * 0.0075)) / (mix(C.name, 1, e) * (tall ? 0.5 : 1) * u)).toFixed(2) + 'px');
+    prop(title, '--so', (1 - seg(E, 0, 0.3)).toFixed(3));
+    inner.forEach((p, i) => {
+      const k = at(i), r = mix(C.r, 1, k), rz = mix(C.z, 1, k), ry = mix(C.y, 1, k), cy = mix(C.cy, -40, k);
+      const sc = mix(C.s * (big.has(i) ? C.view : 1), 1, k);
+      const a = (i / n) * 6.2832 + t * 0.14 + (1 - inn) * 2.4, ca = Math.cos(a), sa = Math.sin(a);
+      const R = (tall ? 470 : 900) * (0.35 + 0.65 * inn) * r, z = sa * 640 * inn * rz;
+      const y = cy + (sa * (tall ? 190 : 225) + Math.sin(i * 2.1) * 46 + Math.sin(t * 0.6 + i) * 10) * ry;
+      set(p, 'transform', `translate(-50%,-50%) translate3d(${(ca * R).toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${(-ca * 46).toFixed(2)}deg) rotateZ(${(Math.sin(i * 1.7) * 7).toFixed(2)}deg) scale(${((tall ? 0.3 : 0.44) * sc).toFixed(4)})`);
+      set(p, 'opacity', (inn * (0.28 + 0.72 * seg(sa, -0.9, 0.3))).toFixed(3));
+    });
+    outer.forEach((p, i) => {
+      const k2 = at(i + 3), rr = mix(C.ring, 1, k2), cy = mix(C.cy, -40, k2), sc = mix(C.rs, 1, k2);
+      const n2 = outer.length, k = out(clamp(t / 2.2)), a = -(i / n2) * 6.2832 - t * 0.1 - (1 - k) * 3, ca = Math.cos(a), sa = Math.sin(a);
+      const R = (tall ? 620 : 1230) * (0.3 + 0.7 * k) * rr, y = -70 - sa * (tall ? 150 : 190) * 0.9 + ca * 60 + Math.sin(t * 0.5 + i * 1.3) * 12;
+      set(p, 'transform', `translate(-50%,-50%) translate3d(${(ca * R).toFixed(1)}px,${(cy + (y + 40 - 60) * mix(0.75, 1, k2)).toFixed(1)}px,${((sa * 760 * k - 420) * rr).toFixed(1)}px) rotateY(${(-ca * 50).toFixed(2)}deg) rotateZ(${(Math.sin(i * 2.3) * 9).toFixed(2)}deg) scale(${((tall ? 0.26 : 0.4) * sc).toFixed(4)})`);
+      set(p, 'opacity', (mix(C.ro, 1, k2) * k * (0.4 + 0.6 * seg(sa, -0.9, 0.4))).toFixed(3));
+    });
+    return t;
+  };
+
+  // It runs while its page is anywhere on screen; its clock starts the first time the page arrives.
+  let seen = false, raf = 0;
+  const loop = (now) => { raf = requestAnimationFrame(loop); if (t0 === null && page.classList.contains('on')) t0 = now; draw(now); };
+  new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (seen && !raf) raf = requestAnimationFrame(loop); else if (!seen && raf && !opening) { cancelAnimationFrame(raf); raf = 0; } }).observe(page);
+
+  // North Star's glyphs, made ready while the button is pointed at (they take a moment to start), shown only on opening.
+  let glyphs = null, carveP = null;
+  const ready = () => carveP || (carveP = import('/kit/v0.14.0/src/carve.js').then(({ carve }) => {
+    const c = document.createElement('canvas'); c.className = 'ya-glyphs'; c.setAttribute('aria-hidden', 'true');
+    $('canvas.field').after(c);
+    const f = window.atemField;
+    glyphs = { c, field: carve(c, { start: f ? f.time : undefined }) };
+    return glyphs;
+  }));
+  const letGo = () => { if (opening || !glyphs) return; glyphs.field.stop(); glyphs.c.remove(); glyphs = null; carveP = null; };
+  let idle = 0;
+  open.addEventListener('pointerenter', () => { clearTimeout(idle); ready(); });
+  open.addEventListener('focus', () => { clearTimeout(idle); ready(); });
+  open.addEventListener('pointerleave', () => { idle = setTimeout(letGo, 4000); });
+
+  let opening = false;
+  open.addEventListener('click', async (ev) => {
+    if (ev.defaultPrevented || ev.button > 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    if (opening) return;
+    opening = true; clearTimeout(idle);
+    if (t0 === null) t0 = performance.now() - 2200;
+    // The pager would turn the page under a wheel or a key while it opens: it stops listening.
+    const stop = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
+    addEventListener('wheel', stop, { capture: true, passive: false }); addEventListener('keydown', stop, true);
+    root.classList.add('ya-opening'); page.classList.add('ya-going');
+    const home = $('.bar .home');
+    if (home && !$('.ya-name', home)) {
+      // ATEM and its cursor as they are, kept aside; North Star's name (kit name.css) in their place, clipped to ATEM.
+      const was = document.createElement('span'); was.className = 'ya-was'; was.append(...home.childNodes); home.append(was);
+      const n = document.createElement('span'); n.className = 'name ya-name'; n.dataset.of = 'ns'; n.setAttribute('aria-hidden', 'true');
+      n.innerHTML = '<span class="lab">ATEM</span><span class="slash"></span><span class="of">North Star</span>'; home.append(n);
+    }
+    if (home) { home.classList.add('ya-lock'); const n = $('.ya-name', home), l = $('.lab', n); prop(n, '--yw', (l.getBoundingClientRect().right - n.getBoundingClientRect().left) + 'px'); requestAnimationFrame(() => requestAnimationFrame(() => home.classList.add('ya-show'))); }
+    const g = await ready();
+    // Where the name is, on screen: the bloom starts there.
+    const r = title.getBoundingClientRect(), gx = r.left + r.width / 2, gy = r.top + r.height / 2, far = Math.hypot(Math.max(gx, innerWidth - gx), Math.max(gy, innerHeight - gy)) + 200;
+    prop(g.c, '--gx', gx + 'px'); prop(g.c, '--gy', gy + 'px');
+    const D = 1150, s0 = performance.now(), f0 = g.field.time, dest = new URL(open.href).pathname;
+    // North Star's page is loaded and drawn behind this one while it opens (prerendered), with its clocks as they will
+    // be when the opening ends, so the switch is instant. The field's pace is read over the first 300 ms.
+    let url = null;
+    setTimeout(() => {
+      const tl = (performance.now() - s0) / 1000, rate = tl > 0 ? (g.field.time - f0) / tl : 1, ahead = (D + 60) / 1000 - tl;
+      url = `${dest}?orbit=${((performance.now() - t0) / 1000 + ahead).toFixed(3)}&field=${(g.field.time + rate * ahead).toFixed(3)}&at=${Date.now() + Math.round(ahead * 1000)}`;
+      if (HTMLScriptElement.supports?.('speculationrules')) {
+        const sr = document.createElement('script'); sr.type = 'speculationrules';
+        sr.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [url], eagerness: 'immediate' }] });
+        document.head.append(sr);
+      }
+    }, 300);
+    await new Promise((done) => {
+      const step = (now) => {
+        const k = clamp((now - s0) / D);
+        E = k; prop(g.c, '--gr', (out(seg(k, 0.05, 1)) * far).toFixed(0) + 'px');
+        if (k < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+    await sleep(60);
+    location.href = url || `${dest}?orbit=${((performance.now() - t0) / 1000).toFixed(3)}&field=${g.field.time.toFixed(3)}&at=${Date.now()}`;
+  });
+  // Back from North Star's page by the browser: the page as it was, closed again.
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted || !opening) return;
+    opening = false; E = 0; root.classList.remove('ya-opening'); page.classList.remove('ya-going');
+    if (glyphs) { glyphs.field.stop(); glyphs.c.remove(); glyphs = null; carveP = null; }
+    location.reload();
+  });
+}
+
+// ---------------------------------------------------------------- Orrery
+{
+  const page = $('#orrery'), sp = $('.yo-sp', page), fsp = $('.yo-fsp', page), zm = $('.ya-zm', page), zm2 = $('.yo-front .ya-zm', page), who = $('.yo-who', page), tx = $('.yo-t', page), dock = $('.yo-dock', page), go = $('.yo-go', page);
+  const IC = {
+    doc: '<path d="M4 1.5h5.5L12.5 4.5v10h-8.5zM9.5 1.5v3h3M6 8h4.5M6 10.5h4.5"/>', flow: '<path d="M2 3h5v4H2zM9 9h5v4H9zM4.5 7v4h4.5"/>',
+    person: '<circle cx="8" cy="5.5" r="2.8"/><path d="M2.5 14.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/>', chat: '<path d="M2 3.5h12v7.5H7l-3 2.5V11H2z"/>',
+    mail: '<path d="M1.5 3.5h13v9h-13zM1.5 4l6.5 5 6.5-5"/>', grid: '<path d="M2 2h12v12H2zM2 6h12M2 10h12M6 2v12"/>', cal: '<path d="M2 3.5h12v10H2zM2 7h12M5 1.5v3M11 1.5v3"/>', tag: '<path d="M2 2h6l6 6-6 6-6-6zM5 5h.01"/>',
+  };
+  // [icon, where from, the line]. The first three answer the question; the first six go round the near ring, the rest
+  // round the far one, the other way.
+  const SRC = [
+    ['doc', 'Contract · Müller 2025', 'Discounts capped at 10%'], ['flow', 'Process · Pricing', 'Above 10% needs the CFO'], ['person', 'People · Müller account', 'Jana owns it; gave 12% in March'],
+    ['chat', 'Thread · #sales', 'Müller asked for 15% on Monday'], ['grid', 'CRM · Müller GmbH', 'Renewal due 31 Jan · €48k'], ['mail', 'Email · Finance', 'Q1 margin target is 34%'],
+    ['cal', 'Meeting · Sales sync', 'Hold new discounts until Q2'], ['doc', 'Wiki · Renewals', 'How we quote a renewal'], ['tag', 'Price list · 2026', 'Tier B: €4,000 a seat'], ['chat', 'Ticket · #212', 'Müller changed its invoice address'],
+    ['chat', 'Thread · #finance', 'The CFO is out until the 14th'], ['doc', 'Contract · Müller 2024', 'Signed at 8% off'], ['cal', 'Calendar · Jana', 'Back on Thursday'], ['flow', 'Policy · Approvals', 'Exceptions go through finance'],
+  ];
+  const face = (k) => { const [ic, from, line] = SRC[k]; return `<div class="yo-s"><span class="ic"><svg viewBox="0 0 16 16">${IC[ic]}</svg></span><div><small>${from}</small>${line}</div>${k < 3 ? `<b>${k + 1}</b>` : ''}</div>`; };
+  const cards = SRC.map((_, i) => { const e = document.createElement('div'); e.className = 'hi'; e.innerHTML = face(i); sp.append(e); return e; });
+  // holds[c]: which source card c shows; srcAt[k]: the card showing answer source k (0..2).
+  const holds = SRC.map((_, i) => i), srcAt = [0, 1, 2];
+  let tall = false, u = 1;
+  const measure = () => { const sw = page.clientWidth, sh = page.clientHeight; tall = innerWidth <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; zm2.style.zoom = u; };
+  measure(); addEventListener('resize', measure);
+
+  // Two rings, as in an orrery: tilted circles behind the question (every point further than the words), the near one
+  // faster. Their tracks are drawn as hairlines, so the mechanism shows even where the sources are behind the words.
+  // R: radius across; A, B: how far the circle's far side rises and recedes; zc: its depth; w: turns per second.
+  const RINGS = [{ R: 570, A: 200, B: 330, zc: -560, cy: -132, w: 0.07, n: 6, from: 0 }, { R: 850, A: 250, B: 470, zc: -760, cy: -150, w: -0.045, n: 8, from: 6 }];
+  const TALL = { R: 0.5, A: 0.62 };
+  const ring = (i) => (i < 6 ? RINGS[0] : RINGS[1]);
+  const back = $('.ya-stage', page), svgNS = 'http://www.w3.org/2000/svg';
+  const tracks = document.createElementNS(svgNS, 'svg'); tracks.setAttribute('class', 'yo-tracks'); back.prepend(tracks);
+  const paths = RINGS.map(() => { const q = document.createElementNS(svgNS, 'path'); tracks.append(q); return q; });
+  // A point of a ring at angle a, spread by k (1: as set; more: further out), in the stage's units.
+  const onRing = (g, a, k) => {
+    const R = g.R * (tall ? TALL.R : 1) * k, A = g.A * (tall ? TALL.A : 1) * k;
+    return [Math.cos(a) * R, g.cy + Math.sin(a) * A, g.zc + Math.sin(a) * g.B * k];
+  };
+  // As drawn on screen (perspective 1900 from the stage's centre, scaled by its zoom).
+  const project = ([x, y, z]) => { const f = 1900 / (1900 - z); return [x * f * u, y * f * u]; };
+  const drawTracks = (k, f, lv) => {
+    const w = page.clientWidth, h = page.clientHeight; tracks.setAttribute('viewBox', `${-w / 2} ${-h / 2} ${w} ${h}`);
+    RINGS.forEach((g, j) => {
+      let d = '';
+      for (let s = 0; s <= 96; s++) { const [px, py] = project(onRing(g, (s / 96) * 6.2832, k)); d += (s ? 'L' : 'M') + px.toFixed(1) + ',' + py.toFixed(1); }
+      paths[j].setAttribute('d', d + 'Z');
+    });
+    tracks.style.setProperty('--f', f.toFixed(3)); tracks.style.opacity = (mix(0.5, 1, f) * (1 - lv)).toFixed(3);
+  };
+
+  // focus 0: Orrery off, the context far out and blurred, dim; 1: pulled in, sharp. pull[i] 0..1: a source docked.
+  let focus = 0, focusTo = 0, leaveK = 0, tNow = 0;
+  const pull = [0, 0, 0], pullTo = [0, 0, 0];
+  const dockAt = (i) => {
+    // Where source i rests: in the dock under the answer, three across, in the stage's units (relative to its centre).
+    const d = dock.getBoundingClientRect(), z = zm.getBoundingClientRect(), cx = z.left + z.width / 2, cy = z.top + z.height / 2;
+    const w = d.width / 3, x = d.left + w * (i + 0.5);
+    return [(x - cx) / u, (d.top + d.height / 2 - cy) / u, Math.min(1, (w - 14) / (470 * u))];
+  };
+  let docks = null;
+  const draw = (t) => {
+    focus += (focusTo - focus) * 0.045; if (Math.abs(focusTo - focus) < 0.001) focus = focusTo;
+    for (let i = 0; i < pull.length; i++) { pull[i] += (pullTo[i] - pull[i]) * 0.045; if (Math.abs(pullTo[i] - pull[i]) < 0.001) pull[i] = pullTo[i]; }
+    tNow = t;
+    const f = io(focus), lv = io(leaveK), k = mix(1.16, 1, f) * (1 + lv * 1.5);
+    docks = pull.some((p) => p > 0) ? [0, 1, 2].map(dockAt) : null;
+    drawTracks(k, f, lv);
+    cards.forEach((e, i) => {
+      const g = ring(i), j = i - g.from, a = (j / g.n) * 6.2832 + t * g.w + (g.w > 0 ? 0.5 : 0.9);
+      let [X, Y, Z] = onRing(g, a, k); const sa = Math.sin(a), ca = Math.cos(a);
+      Z -= lv * 300;
+      let S = (tall ? 0.42 : 0.6) * (g === RINGS[1] ? 0.86 : 1), ry = -ca * 36, rz = Math.sin(i * 1.7) * 4;
+      const sk = srcAt.indexOf(i), p = sk >= 0 ? io(pull[sk]) : 0;
+      // On its way in it comes up toward you (an arc), a little larger halfway, and lands flat in the dock.
+      if (p > 0 && docks) { const [dx, dy, ds] = docks[sk], arc = Math.sin(Math.PI * p); X = mix(X, dx, p); Y = mix(Y, dy, p) - arc * 40; Z = mix(Z, 0, p) + arc * 220; S = mix(S, ds, p) * (1 + arc * 0.12); ry = mix(ry, 0, p); rz = mix(rz, 0, p); }
+      set(e, 'transform', `translate(-50%,-50%) translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,${Z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${S.toFixed(4)})`);
+      const near = seg(sa, -0.9, 0.5), o = mix(0.14 + 0.2 * near, 0.32 + 0.58 * near, f) * (1 - lv);
+      set(e, 'opacity', Math.max(o, p).toFixed(3));
+      set(e, 'filter', p > 0.9 ? 'none' : `blur(${(mix(5, 0, f) * (1 - p)).toFixed(2)}px)`);
+      // A source on its way to the dock goes in front of the answer (the front stage is the same space as the ring's).
+      const host = p > 0.02 ? fsp : sp; if (e.parentNode !== host) host.append(e);
+    });
+  };
+  let raf = 0, t0 = performance.now();
+  const loop = (now) => { raf = requestAnimationFrame(loop); draw((now - t0) / 1000); };
+  new IntersectionObserver(([en]) => { if (en.isIntersecting && !raf) raf = requestAnimationFrame(loop); else if (!en.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; } }).observe(page);
+  addEventListener('resize', () => { docks = null; });
+
+  // The answer, typed three letters at a time; with context, each cited phrase pulls its source in as it is written.
+  const OFF = [['Renewal discounts usually depend on your margins and the relationship. Many companies offer 10 to 20%.']];
+  const ON = [['Not without sign-off. '], ['Their contract caps discounts at 10%', 1], [', and '], ['anything above needs the CFO', 2], ['. '], ['Jana owns the account', 3], ['; ask her first.']];
+  const paint = (parts, n) => { let left = n, h = ''; for (const [s, c] of parts) { if (left <= 0) break; const q = s.slice(0, left); left -= s.length; h += c ? `<mark>${q}</mark>${q.length === s.length ? `<sup>${c}</sup>` : ''}` : q; } return h; };
+  const reserve = () => {
+    const m = tx.cloneNode(false); m.removeAttribute('aria-live');
+    Object.assign(m.style, { position: 'absolute', visibility: 'hidden', left: '0', top: '0', width: tx.clientWidth + 'px', minHeight: '0' });
+    tx.parentNode.append(m); let h = 0;
+    for (const parts of [OFF, ON]) { m.innerHTML = paint(parts, 1e9) + '<span class="tc"></span>'; h = Math.max(h, m.offsetHeight); }
+    m.remove(); tx.style.minHeight = h + 'px';
+  };
+  reserve(); document.fonts.ready.then(reserve); addEventListener('resize', reserve);
+  let run = 0;
+  const mode = (on) => {
+    who.setAttribute('aria-checked', on); focusTo = on ? 1 : 0;
+    cards.forEach((c, i) => c.firstElementChild.classList.remove('lit'));
+    if (!on) pullTo.fill(0);
+  };
+  // The ring never speeds up: while it is still far and blurred, the three sources the answer needs go to the three
+  // cards of the near ring that will be at the front (below the answer) when they light up, a second from now.
+  const place = (ahead) => {
+    if (focus > 0.15 || pull.some((p) => p > 0)) return;
+    const g = RINGS[0], T = tNow + ahead, gap = (a) => { const d = Math.abs(((a - Math.PI / 2 - 0.2) % 6.2832 + 6.2832) % 6.2832); return Math.min(d, 6.2832 - d); };
+    let best = 0, bd = 9;
+    for (let st = 0; st < g.n; st++) { const m = (st + 1) % g.n, d = gap((m / g.n) * 6.2832 + T * g.w + 0.5); if (d < bd) { bd = d; best = st; } }
+    for (let k = 0; k < 3; k++) { const want = g.from + (best + k) % g.n, j = holds.indexOf(k); [holds[j], holds[want]] = [holds[want], holds[j]]; }
+    holds.forEach((k, c) => { if (cards[c].dataset.k !== String(k)) { cards[c].dataset.k = k; cards[c].innerHTML = face(k); } });
+    for (let k = 0; k < 3; k++) srcAt[k] = holds.indexOf(k);
+  };
+  cards.forEach((c, i) => { c.dataset.k = i; });
+  const light = (on) => srcAt.forEach((c) => cards[c].firstElementChild.classList.toggle('lit', on));
+  const lightUpTo = (n) => { let left = n; for (const [s, c] of ON) { if (c && left >= s.length) { pullTo[c - 1] = 1; cards[srcAt[c - 1]].firstElementChild.classList.add('lit'); } left -= s.length; } };
+  const write = async (on, alive, instant) => {
+    mode(on); const parts = on ? ON : OFF, total = parts.reduce((k, [s]) => k + s.length, 0);
+    if (instant) { if (on) place(0.6); tx.innerHTML = paint(parts, 1e9); if (on) lightUpTo(1e9); return true; }
+    tx.innerHTML = '<span class="tc"></span>';
+    if (on) { place(1.1); await sleep(1100); if (!alive()) return false; light(true); await sleep(700); }
+    else await sleep(400);
+    if (!alive()) return false;
+    for (let k = 0; ; k = Math.min(total, k + 3)) {
+      if (!alive()) return false;
+      tx.innerHTML = paint(parts, k) + (k < total ? '<span class="tc"></span>' : '');
+      if (on) lightUpTo(k);
+      if (k >= total) return true;
+      await sleep(16);
+    }
+  };
+  const play = async () => { const r = ++run, alive = () => r === run; if (!(await write(false, alive))) return; await sleep(3600); if (!alive()) return; await write(true, alive); };
+  who.addEventListener('click', () => { run++; write(who.getAttribute('aria-checked') !== 'true', () => true, true); });
+  const start = () => { if (page.classList.contains('on') && !run) play(); };
+  new MutationObserver(start).observe(page, { attributes: true, attributeFilter: ['class'] }); start();
+
+  // To the form: the ring flies out as the page turns (the site's own link handling turns it and picks Orrery).
+  go.addEventListener('click', () => {
+    if (root.classList.contains('loose')) return;
+    root.classList.add('yo-leaving');
+    const s0 = performance.now();
+    const step = (now) => { leaveK = clamp((now - s0) / 800); if (leaveK < 1) requestAnimationFrame(step); else setTimeout(() => { leaveK = 0; root.classList.remove('yo-leaving'); }, 400); };
+    requestAnimationFrame(step);
+  });
+}
 </script>
 </body>
 </html>
