@@ -1,5 +1,5 @@
 import type { Theme } from './field.js';
-/** A sweep's defaults: 1.4 s, a ring of glyphs at its edge (the wave). */
+/** A sweep's defaults: 1.4 s, its edge a clean circle (the wave): nothing drawn at the front. */
 export const SWEEP: { duration: number; edge: CarveEdge };
 export type CarveEdge = 'wave' | 'melt';
 export type CarveOptions = {
@@ -19,7 +19,8 @@ export type CarveOptions = {
   paused?: boolean;
 };
 export type Carve = {
-  set(options: CarveOptions): void;
+  /** Change any option. fresh: true (with start) starts the glyphs from that moment's own, not eased from the last ones shown: for a carve held paused and started later. */
+  set(options: CarveOptions & { fresh?: boolean }): void;
   setDim(value: number): void;
   frame(t: number): void;
   /** Sweep from a point (CSS px in the canvas) to the stone or the glyphs; kept when it is there. live follows the wave unless follow is false. */

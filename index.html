@@ -54,9 +54,9 @@
 ] }
 </script>
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="/kit/v0.14.1/src/fonts.css"><link rel="stylesheet" href="/kit/v0.14.1/src/tokens.css"><link rel="stylesheet" href="/kit/v0.14.1/src/name.css"><link rel="stylesheet" href="/north-star/pieces.css?v=6b0ecacd">
-<link rel="modulepreload" href="/kit/v0.14.1/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.14.1/src/field.js"><link rel="modulepreload" href="/kit/v0.14.1/src/pass.js">
-<link rel="preload" href="/kit/v0.14.1/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/v0.15.0/src/fonts.css"><link rel="stylesheet" href="/kit/v0.15.0/src/tokens.css"><link rel="stylesheet" href="/kit/v0.15.0/src/name.css"><link rel="stylesheet" href="/north-star/pieces.css?v=6b0ecacd">
+<link rel="modulepreload" href="/kit/v0.15.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.15.0/src/field.js"><link rel="modulepreload" href="/kit/v0.15.0/src/pass.js">
+<link rel="preload" href="/kit/v0.15.0/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* ATEM's home page, told as a story, one screen at a time: what we are, why, North Star, Orrery (each ends in a conversation),
      who we are, talk to us. A scroll moves one whole page. Every size is set in --u, a
@@ -809,8 +809,8 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
 <!-- The backdrop, and the way to North Star and back. The page imports nothing else: if the kit can't load, only the
      stone (and the sweep) is missing. -->
 <script type="module">
-  import { obsidian } from '/kit/v0.14.1/src/obsidian.js';
-  import { leave, arrive, reveal } from '/kit/v0.14.1/src/pass.js';
+  import { obsidian } from '/kit/v0.15.0/src/obsidian.js';
+  import { leave, arrive, reveal } from '/kit/v0.15.0/src/pass.js';
   const canvas = document.querySelector('canvas.field');
   // Back from North Star by its name: its glyphs give way to the stone from where it was clicked (carve over the stone,
   // on one clock, from the moment North Star left the field at), then the stone goes on alone.
@@ -823,7 +823,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   if (from) {
     const c = document.createElement('canvas');
     c.className = 'field'; c.setAttribute('aria-hidden', 'true'); canvas.after(c);
-    import('/kit/v0.14.1/src/carve.js').then(({ carve, SWEEP }) => {
+    import('/kit/v0.15.0/src/carve.js').then(({ carve, SWEEP }) => {
       over = carve(c, { start: from.time ?? undefined, live: 1 });
       return reveal({ ...from, duration: SWEEP.duration, radius: (k) => over.front(from.x, from.y, k) }).then((r) => over.sweep({ x: from.x, y: from.y, to: 'stone', step: r && r.seek }));
     }).then(() => { field.at(over.time); field.set({ clock: null }); }).finally(() => { if (over) over.stop(); over = null; c.remove(); });
@@ -839,7 +839,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   // starts as soon as the link is tapped rather than after the kit has come over the network.
   const quiet = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
   const fetchAhead = () => quiet(() => {
-    for (const href of [...ahead, '/kit/v0.14.1/src/carve.js', '/kit/v0.14.1/src/backdrop.js', '/kit/v0.14.1/src/agent.js', '/kit/v0.14.1/src/tokens.js', '/kit/v0.14.1/fonts/jetbrains-mono.woff2', '/kit/v0.14.1/fonts/inter.woff2']) {
+    for (const href of [...ahead, '/kit/v0.15.0/src/carve.js', '/kit/v0.15.0/src/backdrop.js', '/kit/v0.15.0/src/agent.js', '/kit/v0.15.0/src/tokens.js', '/kit/v0.15.0/fonts/jetbrains-mono.woff2', '/kit/v0.15.0/fonts/inter.woff2']) {
       const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href;
       if (href.endsWith('.woff2')) l.crossOrigin = 'anonymous';
       document.head.append(l);
@@ -948,7 +948,7 @@ const lazily = (page, make) => {
 
   // North Star's glyphs, made ready while the button is pointed at (they take a moment to start), shown only on opening.
   let glyphs = null, carveP = null;
-  const ready = () => carveP || (carveP = import('/kit/v0.14.1/src/carve.js').then(({ carve }) => {
+  const ready = () => carveP || (carveP = import('/kit/v0.15.0/src/carve.js').then(({ carve }) => {
     const c = document.createElement('canvas'); c.className = 'ya-glyphs'; c.setAttribute('aria-hidden', 'true');
     $('canvas.field').after(c);
     const f = window.atemField;
