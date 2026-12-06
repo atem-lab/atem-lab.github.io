@@ -802,6 +802,9 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   // A page asked for by its address (/#talk, /#orrery, or a topic for the form) is the one it opens on.
   { const t = TOPICS.includes(asked) ? msg : location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); const p = t && t.closest('.page'); if (p) at = pages.indexOf(p); }
   layout(); mark();
+  // A free page (every phone) is taken there here, before the marks above see the first page on screen and take its
+  // name out of the address, which they would before the browser itself scrolled to it. (A locked page is placed by layout().)
+  if (!locked() && at) pages[at].scrollIntoView();
 </script>
 <!-- The backdrop, and the way to North Star and back. The page imports nothing else: if the kit can't load, only the
      stone (and the sweep) is missing. -->
