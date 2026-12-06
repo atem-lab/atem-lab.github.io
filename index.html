@@ -94,6 +94,8 @@
   /* The bar: small, on no ground of its own; the mark joins it once the first page, where the mark is large, is gone. */
   .bar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; height: var(--bar); display: flex; justify-content: space-between; align-items: center; gap: 1em; padding: 0 calc(var(--m) - 0.55em); text-transform: uppercase; font-size: clamp(11px, calc(var(--u) * 0.62), 17px); text-shadow: 0 0 10px rgba(0, 0, 0, 0.9); }
   .bar .home { font-size: max(18px, calc(var(--u) * 1.25)); margin-left: 0.3em; opacity: 0; visibility: hidden; transform: translateY(-0.2em); pointer-events: none; transition: opacity 450ms ease, transform 450ms ease, visibility 0s 450ms; }
+  /* Its hit area a little larger than the name, all round. */
+  .bar .home { position: relative; } .bar .home::after { content: ''; position: absolute; inset: -0.4em -0.2em; }
   html.past .bar .home { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
   .bar nav { display: flex; align-items: center; gap: 0.15em; font-weight: 800; font-stretch: 112%; letter-spacing: 0.04em; }
   .bar nav .prod { color: var(--tone); }
@@ -101,14 +103,16 @@
   .langs { display: flex; gap: 0.15em; }
   /* Every button in the bar answers the same way: its ground fills in from the left, and its words turn to the
      opposite colour. The products fill with their own colour; the rest with paper. */
-  .bar nav a { position: relative; z-index: 0; display: block; padding: 0.55em 0.6em 0.5em; color: var(--paper); text-decoration: none; white-space: nowrap; transition: color 300ms cubic-bezier(0.7, 0, 0.2, 1), text-shadow 300ms; }
+  /* A button's hit area runs 8 px above and below what it draws (padding the margin takes back; its ground and rule
+     keep to the drawn box), so a finger finds it: about 43 px tall on a phone. */
+  .bar nav a { position: relative; z-index: 0; display: block; padding: calc(0.55em + 8px) 0.6em calc(0.5em + 8px); margin: -8px 0; color: var(--paper); text-decoration: none; white-space: nowrap; transition: color 300ms cubic-bezier(0.7, 0, 0.2, 1), text-shadow 300ms; }
   .bar nav a.prod { color: var(--tone); }
-  .bar nav a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--tone, var(--paper)); transform: scaleX(0); transform-origin: left; transition: transform 320ms cubic-bezier(0.7, 0, 0.2, 1); }
+  .bar nav a::before { content: ''; position: absolute; inset: 8px 0; z-index: -1; background: var(--tone, var(--paper)); transform: scaleX(0); transform-origin: left; transition: transform 320ms cubic-bezier(0.7, 0, 0.2, 1); }
   .bar nav a:hover, .bar nav a:focus-visible { color: #000; text-shadow: none; }
   .bar nav a:hover::before, .bar nav a:focus-visible::before { transform: scaleX(1); }
   .bar nav a:focus-visible { outline: none; }
   /* Where you are: a short rule under the page's own button. */
-  .bar nav a::after { content: ''; position: absolute; left: 0.6em; right: 0.6em; bottom: 0.15em; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 300ms; }
+  .bar nav a::after { content: ''; position: absolute; left: 0.6em; right: 0.6em; bottom: calc(0.15em + 8px); height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 300ms; }
   .bar nav a[aria-current=true]::after { transform: scaleX(1); }
 
   /* Where you are: a thin column of marks at the right edge, one per page. The one under the pointer, and only it, opens leftwards into a tab with its page's name, filled the way
@@ -304,6 +308,7 @@ canvas.ya-glyphs { position: fixed; inset: 0; width: 100%; height: 100%; z-index
 .yo-who[aria-checked=true] .yo-c { color: var(--paper); box-shadow: inset 0 0 0 1px var(--or); }
 .yo-who[aria-checked=true] .yo-c em { background: var(--or); }
 .yo-who[aria-checked=true] .yo-c em::after { transform: translateX(1em); background: #fff; }
+.yo-who { position: relative; } .yo-who::after { content: ''; position: absolute; inset: -0.45em 0; } /* its hit area: a finger's height */
 .yo-who:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; border-radius: 99em; }
 .yo-t { color: #b5b3ad; font: 600 clamp(17px, calc(var(--u) * 1.5), 42px)/1.22 'Mona Sans', sans-serif; font-stretch: 96%; letter-spacing: -0.01em; text-wrap: pretty; }
 .yo-t mark { background: none; color: var(--paper); font-weight: 750; box-shadow: inset 0 -0.12em 0 color-mix(in srgb, var(--or) 70%, transparent); }
@@ -346,6 +351,8 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   .who .edu { margin-top: 0.7em; font-size: var(--body); font-weight: 600; color: var(--mute); } .who .edu b { font-weight: 800; margin-right: 0.4em; color: var(--paper); }
   .who .links { display: flex; flex-wrap: wrap; gap: 0.3em 1.2em; margin-top: 0.7em; font-size: var(--body); }
   .who .links a { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  /* The small links' hit areas reach a little past their words, so a finger finds them. */
+  .who .links a, .mm a, .msg .note a { position: relative; } .who .links a::after, .mm a::after, .msg .note a::after { content: ''; position: absolute; inset: -0.35em -0.3em; }
   .wc-people { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: calc(var(--m) * 0.4); }
   .wc-people .cp { display: flex; align-items: center; gap: calc(var(--m) * 0.9); padding: calc(var(--m) * 0.4) var(--m) calc(var(--m) * 0.4) 0; text-shadow: 0 0 14px #000, 0 0 4px #000; }
   .wc-people .cp + .cp { padding-left: var(--m); border-left: 1px solid rgba(242, 240, 234, 0.3); }
@@ -422,12 +429,13 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   /* The footer answers like the bar: small, on the stone, every link filling in from the left on hover. */
   footer { padding: calc(var(--m) * 0.3) calc(var(--m) - 0.55em) calc(var(--m) * 0.45); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4em 1em; text-transform: uppercase; font-size: clamp(11px, calc(var(--u) * 0.62), 17px); text-shadow: 0 0 10px rgba(0, 0, 0, 0.9); }
   footer nav { display: flex; align-items: center; gap: 0.15em; font-weight: 800; font-stretch: 112%; letter-spacing: 0.04em; }
-  footer a { position: relative; z-index: 0; display: block; padding: 0.55em 0.6em 0.5em; color: var(--paper); text-decoration: none; white-space: nowrap; transition: color 300ms cubic-bezier(0.7, 0, 0.2, 1); }
-  footer a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper); transform: scaleX(0); transform-origin: left; transition: transform 320ms cubic-bezier(0.7, 0, 0.2, 1); }
+  /* As the bar's, its hit area runs a little above and below what it draws (2 px: less than half the gap between two rows). */
+  footer a { position: relative; z-index: 0; display: block; padding: calc(0.55em + 2px) 0.6em calc(0.5em + 2px); margin: -2px 0; color: var(--paper); text-decoration: none; white-space: nowrap; transition: color 300ms cubic-bezier(0.7, 0, 0.2, 1); }
+  footer a::before { content: ''; position: absolute; inset: 2px 0; z-index: -1; background: var(--paper); transform: scaleX(0); transform-origin: left; transition: transform 320ms cubic-bezier(0.7, 0, 0.2, 1); }
   footer a:hover, footer a:focus-visible { color: #000; text-shadow: none; text-decoration: none; }
   footer a:hover::before, footer a:focus-visible::before { transform: scaleX(1); }
   footer a:focus-visible { outline: none; }
-  footer a::after { content: ''; position: absolute; left: 0.6em; right: 0.6em; bottom: 0.15em; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 300ms; }
+  footer a::after { content: ''; position: absolute; left: 0.6em; right: 0.6em; bottom: calc(0.15em + 2px); height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 300ms; }
   footer a[aria-current=true]::after { transform: scaleX(1); }
 
   /* Phones: pages at least a screen tall, free to grow when their words need it. */
@@ -435,7 +443,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
     :root { --u: 1.9vw; --m: 18px; --bar: 48px; }
     .page { height: auto; min-height: 100svh; overflow: visible; }
     .bar nav a[href="#why"], .bar nav a[href="#who"], .bar nav .sep, .bar .langs { display: none; }
-    .bar { font-size: 11.5px; background: linear-gradient(rgba(0, 0, 0, 0.92) 70%, rgba(0, 0, 0, 0)); } .bar nav { letter-spacing: 0.02em; } .bar nav a { padding: 0.55em 0.45em 0.5em; }
+    .bar { font-size: 11.5px; background: linear-gradient(rgba(0, 0, 0, 0.92) 70%, rgba(0, 0, 0, 0)); } .bar nav { letter-spacing: 0.02em; } .bar nav a { padding: calc(0.55em + 8px) 0.45em calc(0.5em + 8px); }
     .dots { display: none; }
     .cols2 { grid-template-columns: 1fr; gap: 1em; }
     .two { grid-template-columns: minmax(0, 1fr); }
