@@ -17,20 +17,20 @@
 <meta property="og:url" content="https://atem-lab.com/de/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE"><meta property="og:locale:alternate" content="en_US">
-<meta property="og:image" content="https://atem-lab.com/og.png?v=3">
+<meta property="og:image" content="https://atem-lab.com/og.png?v=83bb04f2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="atem, mit einem Blockcursor; North Star und Orrery">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico?v=6" sizes="32x32">
-<link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
-<link rel="manifest" href="/site.webmanifest?v=7">
+<link rel="icon" href="/favicon.ico?v=a1743e68" sizes="32x32">
+<link rel="icon" href="/favicon.svg?v=5ee9f2a4" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=58788c9f">
+<link rel="manifest" href="/site.webmanifest?v=1ccf249f">
 <!-- Structured data: who ATEM is, who makes it, what it makes (North Star's page describes North Star in full), the site
      and this page. scripts/de.py writes the German twin's from it: change a sentence here, change its German there. -->
 <script type="application/ld+json">
 { "@context": "https://schema.org", "@graph": [
-  { "@type": "Organization", "@id": "https://atem-lab.com/#org", "name": "ATEM", "alternateName": ["ATEM Lab", "atem-lab"], "url": "https://atem-lab.com/", "logo": "https://atem-lab.com/icon-512.png", "image": "https://atem-lab.com/og.png?v=3",
+  { "@type": "Organization", "@id": "https://atem-lab.com/#org", "name": "ATEM", "alternateName": ["ATEM Lab", "atem-lab"], "url": "https://atem-lab.com/", "logo": "https://atem-lab.com/icon-512.png?v=13fe2f2d", "image": "https://atem-lab.com/og.png?v=83bb04f2",
     "description": "ATEM ist ein Software-Lab in München. Es baut Werkzeuge, die KI den Kontext geben, den sie braucht, um bei der Arbeit nützlich zu sein: North Star und Orrery.",
     "slogan": "KI ist klug genug. Ihr fehlt Kontext.",
     "address": { "@type": "PostalAddress", "addressLocality": "München", "addressCountry": "DE" },
@@ -50,11 +50,11 @@
     "description": "ATEM ist ein Software-Lab in München: Werkzeuge, die KI den Kontext für die Arbeit geben. North Star: ein Arbeitsbereich für deine Idee, mit KI-Agent. Orrery: die Kontextschicht für KI, kommt bald.", "publisher": { "@id": "https://atem-lab.com/#org" } },
   { "@type": "WebPage", "@id": "https://atem-lab.com/de/#page", "url": "https://atem-lab.com/de/", "name": "ATEM · Software-Lab für KI-Kontext: North Star und Orrery", "inLanguage": "de",
     "isPartOf": { "@id": "https://atem-lab.com/de/#site" }, "about": { "@id": "https://atem-lab.com/#org" }, "mentions": [{ "@id": "https://atem-lab.com/north-star/#app" }, { "@id": "https://atem-lab.com/#orrery" }],
-    "primaryImageOfPage": { "@type": "ImageObject", "url": "https://atem-lab.com/og.png?v=3", "width": 1200, "height": 630 } }
+    "primaryImageOfPage": { "@type": "ImageObject", "url": "https://atem-lab.com/og.png?v=83bb04f2", "width": 1200, "height": 630 } }
 ] }
 </script>
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="/kit/v0.14.1/src/fonts.css"><link rel="stylesheet" href="/kit/v0.14.1/src/tokens.css"><link rel="stylesheet" href="/kit/v0.14.1/src/name.css"><link rel="stylesheet" href="/north-star/pieces.css">
+<link rel="stylesheet" href="/kit/v0.14.1/src/fonts.css"><link rel="stylesheet" href="/kit/v0.14.1/src/tokens.css"><link rel="stylesheet" href="/kit/v0.14.1/src/name.css"><link rel="stylesheet" href="/north-star/pieces.css?v=76a7c83e">
 <link rel="modulepreload" href="/kit/v0.14.1/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.14.1/src/field.js"><link rel="modulepreload" href="/kit/v0.14.1/src/pass.js">
 <link rel="preload" href="/kit/v0.14.1/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -833,7 +833,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
 // its glyphs' clock are) takes over on the same frame. The pieces are North Star's page's own (scripts/pieces.py).
 // Orrery: an orrery of your company's context round one question. Far out and dim, your AI can't see it and answers in
 // general; then Orrery pulls three of them in, they dock under the answer, and it answers from them.
-import { PIECES, MORE } from '/de/north-star/pieces.js';
+import { PIECES, MORE } from '/de/north-star/pieces.js?v=4425e9a1';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (p, a, b) => clamp((p - a) / (b - a)), mix = (a, b, t) => a + (b - a) * t;

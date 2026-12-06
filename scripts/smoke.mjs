@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+// Loads every page of the site in headless Chrome, as GitHub Pages would serve it, and fails on what a visitor's browser
+// would complain about:
+//
+//     node scripts/smoke.mjs [folder]        (the site's root; default: this checkout)
+//
+// Every page in English and German (each .html git knows, outside kit/ and scripts/), the 404 for an address that isn't
+// there, and /contact and /de/contact (which the 404 sends on to the home page's form). A page fails on an uncaught
+// error, a console error, a request to this site that fails or answers 400 or more, or Chrome's warning that a preload
+// wasn't used. WebGL runs on SwiftShader (no GPU), as on CI; the language is en-US, so no page sends us on to German.
+// Chrome: CHROME=/path/to/chrome, else the usual install places. Needs Node 22 or later (its WebSocket).
+import { createServer } from 'node:http';
+import { readFile, mkdtemp, rm, stat } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import { spawn, execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { dirname, join, extname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), '..'));
+const WAIT_MS = 4500; // after load: Chrome says a preload went unused about 3 s after the load event
+const types = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp',
+  '.webmanifest': 'application/manifest+json', '.txt': 'text/plain', '.xml': 'application/xml',
+};
+
+function findChrome() {
+  const chrome = process.env.CHROME || [
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  ].find(existsSync);
+  if (!chrome) throw new Error('Chrome not found: set CHROME.');
+  return chrome;
+}
+
+// The site as GitHub Pages serves it: a folder's index.html, /privacy for privacy.html, 404.html (status 404) else.
+const isFile = async (p) => { try { return (await stat(p)).isFile(); } catch { return false; } };
+function serve() {
+  const server = createServer(async (req, res) => {
+    let path;
+    try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
+    const full = join(root, path);
+    if (path.includes('\0') || (full !== root && !full.startsWith(root + sep))) { res.writeHead(403).end(); return; }
+    for (const c of [full, join(full, 'index.html'), full + '.html']) {
+      if (!path.endsWith('/') && c === join(full, 'index.html') && await isFile(c)) { res.writeHead(301, { location: path + '/' }).end(); return; }
+      if (await isFile(c)) { res.writeHead(200, { 'content-type': types[extname(c)] || 'application/octet-stream' }).end(await readFile(c)); return; }
+    }
+    res.writeHead(404, { 'content-type': types['.html'] }).end(await readFile(join(root, '404.html')));
+  });
+  return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)));
+}
+
+function pages() {
+  let files;
+  try { files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.html'], { cwd: root, encoding: 'utf8' }).split('\n'); }
+  catch { throw new Error(`${root} is not a git checkout`); }
+  const out = files.filter((f) => f && !f.startsWith('kit/') && !f.startsWith('scripts/') && existsSync(join(root, f)))
+    .map((f) => ({ path: f === 'index.html' ? '/' : f.endsWith('/index.html') ? '/' + f.slice(0, -10) : '/' + f.replace(/\.html$/, '') }));
+  // The 404 answers an address that isn't there (status 404 for the page itself is right), and sends /contact on.
+  out.push({ path: '/no-such-page', status: 404 });
+  out.push({ path: '/contact?topic=privacy', status: 404, lands: '/?topic=privacy#talk' });
+  out.push({ path: '/de/contact', status: 404, lands: '/de/#talk' });
+  return out;
+}
+
+// Chrome DevTools Protocol over one WebSocket to the browser; each page is a session on it.
+class CDP {
+  constructor(ws) { this.ws = ws; this.id = 0; this.calls = new Map(); this.listeners = new Map();
+    ws.addEventListener('message', (e) => {
+      const m = JSON.parse(e.data);
+      if (m.id && this.calls.has(m.id)) { const { ok, fail } = this.calls.get(m.id); this.calls.delete(m.id); m.error ? fail(new Error(m.error.message)) : ok(m.result); }
+      else if (m.method) (this.listeners.get(m.sessionId || '') || (() => {}))(m.method, m.params);
+    }); }
+  send(method, params = {}, sessionId) {
+    const id = ++this.id;
+    this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    return new Promise((ok, fail) => this.calls.set(id, { ok, fail }));
+  }
+  on(sessionId, fn) { this.listeners.set(sessionId, fn); }
+}
+
+async function launch() {
+  const dir = await mkdtemp(join(tmpdir(), 'smoke-'));
+  const args = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check',
+    '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--lang=en-US', '--window-size=1280,900', '--mute-audio',
+    ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'];
+  const chrome = spawn(findChrome(), args, { stdio: 'ignore', env: { ...process.env, LANG: 'en_US.UTF-8', LANGUAGE: 'en_US' } });
+  const file = join(dir, 'DevToolsActivePort');
+  for (let i = 0; i < 300 && !existsSync(file); i++) await new Promise((r) => setTimeout(r, 100));
+  if (!existsSync(file)) { chrome.kill(); throw new Error('Chrome did not start'); }
+  let port, path;
+  for (let i = 0; i < 50 && !path; i++) { [port, path] = readFileSync(file, 'utf8').split('\n'); if (!path) await new Promise((r) => setTimeout(r, 100)); }
+  const ws = new WebSocket(`ws://127.0.0.1:${port}${path}`);
+  await new Promise((ok, fail) => { ws.addEventListener('open', ok, { once: true }); ws.addEventListener('error', fail, { once: true }); });
+  return { cdp: new CDP(ws), close: async () => { ws.close(); chrome.kill(); await new Promise((r) => setTimeout(r, 300)); await rm(dir, { recursive: true, force: true }); } };
+}
+
+async function visit(cdp, origin, page) {
+  const problems = [];
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  let loaded, mainId;
+  const documents = [];
+  const load = new Promise((r) => { loaded = r; });
+  const local = (u) => u.startsWith(origin);
+  cdp.on(sessionId, (method, p) => {
+    if (method === 'Page.loadEventFired') loaded();
+    else if (method === 'Runtime.exceptionThrown') problems.push('uncaught: ' + (p.exceptionDetails.exception?.description || p.exceptionDetails.text).split('\n')[0]);
+    else if (method === 'Runtime.consoleAPICalled' && (p.type === 'error' || p.type === 'assert')) problems.push('console.' + p.type + ': ' + p.args.map((a) => a.value ?? a.description ?? '').join(' '));
+    else if (method === 'Log.entryAdded') {
+      const e = p.entry;
+      // A request's own failure is reported (once) from the network events below.
+      if (e.level === 'error' && e.source !== 'network') problems.push(`${e.source} error: ${e.text}`);
+      if (e.level === 'warning' && /preload/i.test(e.text)) problems.push(`preload warning: ${e.text}`);
+    } else if (method === 'Network.requestWillBeSent' && p.type === 'Document') { mainId ??= p.requestId; documents.push(p.request.url.slice(origin.length) + (p.request.urlFragment || '')); }
+    else if (method === 'Network.responseReceived' && local(p.response.url) && p.response.status >= 400) {
+      if (!(p.requestId === mainId && page.status === p.response.status)) problems.push(`${p.response.status} ${p.response.url.slice(origin.length)}`);
+    } else if (method === 'Network.loadingFailed' && !p.canceled && p.type !== 'Ping') {
+      problems.push(`request failed (${p.errorText}): ${p.requestId === mainId ? page.path : 'a ' + p.type}`);
+    }
+  });
+  for (const d of ['Page', 'Runtime', 'Log', 'Network']) await cdp.send(`${d}.enable`, {}, sessionId);
+  const nav = await cdp.send('Page.navigate', { url: origin + page.path }, sessionId);
+  if (nav.errorText) problems.push(`navigation: ${nav.errorText}`);
+  await Promise.race([load, new Promise((r) => setTimeout(r, 30000))]);
+  await new Promise((r) => setTimeout(r, WAIT_MS));
+  const ev = async (expression) => (await cdp.send('Runtime.evaluate', { expression, returnByValue: true }, sessionId)).result.value;
+  // (The page it lands on may tidy its address at once: the request it was loaded with is what counts.)
+  if (page.lands && !documents.includes(page.lands)) problems.push(`sent on to ${documents.slice(1).join(', ') || 'nowhere'}, not ${page.lands}`);
+  if (page.status === 404 && !page.lands && !(await ev("document.title.startsWith('Not found')"))) problems.push('the 404 page was not shown');
+  // A page that preloads JetBrains Mono uses it (the warning above is Chrome's own word for the opposite).
+  if (await ev(`!!document.querySelector('link[rel=preload][href*="jetbrains-mono"]')`)) {
+    if (!(await ev(`document.fonts.check('500 16px "JetBrains Mono"') && [...document.fonts].some((f) => f.family.includes('JetBrains') && f.status === 'loaded')`))) problems.push('preloads JetBrains Mono but the font is not loaded');
+  }
+  await cdp.send('Target.closeTarget', { targetId });
+  return problems;
+}
+
+const server = await serve();
+const origin = `http://127.0.0.1:${server.address().port}`;
+const { cdp, close } = await launch();
+const list = pages();
+let failed = 0;
+try {
+  const queue = [...list];
+  const results = new Map();
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let page; (page = queue.shift());) results.set(page, await visit(cdp, origin, page));
+  }));
+  for (const page of list) {
+    const problems = [...new Set(results.get(page))];
+    if (problems.length) failed++;
+    console.log(`${problems.length ? 'FAIL' : 'ok  '} ${page.path}${problems.map((p) => '\n       ' + p.slice(0, 300)).join('')}`);
+  }
+} finally {
+  await close();
+  server.close();
+}
+console.log(failed ? `smoke.mjs: ${failed} of ${list.length} pages failed` : `smoke.mjs: ${list.length} pages, no problems`);
+process.exit(failed ? 1 : 0);

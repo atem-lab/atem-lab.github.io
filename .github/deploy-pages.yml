@@ -1,0 +1,66 @@
+# NOT ACTIVE: a workflow outside .github/workflows/ never runs. It is the deploy that waits for the checks, for the day
+# the owner chooses it (README: "Checks"). Today GitHub Pages publishes main from the branch itself, checks or not.
+#
+# To turn it on:
+#   1. Settings → Pages → Build and deployment → Source: "GitHub Actions" (instead of "Deploy from a branch").
+#   2. git mv .github/deploy-pages.yml .github/workflows/deploy-pages.yml
+#      git rm .github/workflows/indexnow.yml   (its step is the last job here: no waiting for a Pages build any more)
+#   3. Push to main. From then on a push whose checks fail is not published; the site stays as it was.
+# What is published is what git has, without .github/, scripts/ and the Markdown notes (Pages' Jekyll build today also
+# serves those: README.html, scripts/de.py…); the custom domain stays CNAME's.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: # one deploy at a time; one waiting is replaced by a newer push's (it publishes everything anyway)
+  group: pages
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/site.yml
+  deploy:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: the files to publish
+        run: |
+          mkdir _site
+          git ls-files -z | grep -zv -e '^\.github/' -e '^scripts/' -e '\.md$' -e '^\.gitignore$' | xargs -0 cp --parents -t _site
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+  indexnow:
+    # Published: tell IndexNow which pages in sitemap.xml changed since the last deploy that got this far.
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
+      - name: Send the pages changed since the last deploy that succeeded
+        env: { GH_TOKEN: '${{ github.token }}', SHA: '${{ github.sha }}' }
+        run: |
+          last="$(gh run list -R "$GITHUB_REPOSITORY" --workflow deploy-pages.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // empty')"
+          if [ "$GITHUB_EVENT_NAME" != push ] || [ -z "$last" ] || ! git merge-base --is-ancestor "$last" "$SHA" 2>/dev/null; then
+            python3 scripts/indexnow.py --all
+          else
+            git diff --name-only "$last" "$SHA" | xargs -r python3 scripts/indexnow.py
+          fi

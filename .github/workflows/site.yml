@@ -1,0 +1,40 @@
+# The site's checks on every push and pull request (README: "Checks"). They don't hold back a deploy: GitHub Pages
+# publishes main from the branch itself. .github/deploy-pages.yml is the workflow that would, once the owner switches
+# the Pages source to GitHub Actions (README says how).
+# Actions are pinned to a commit (the v4 named beside it), as the kit's are.
+name: site
+on:
+  push:
+  pull_request:
+  workflow_call: # .github/deploy-pages.yml runs these before it deploys
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0 # the sitemap's <lastmod> is the day of a page's last commit
+          # A pull request's own last commit, not the merge GitHub makes for it today (whose date would be today's).
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: what scripts write is up to date (de/, pieces, ?v= stamps, the pass head script, sitemap lastmod)
+        run: python3 scripts/de.py --check
+      - name: links, anchors, structured data, sitemap, weight, scripts, shared heads
+        run: python3 scripts/check.py
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: every page in headless Chrome (ubuntu-latest has it at /usr/bin/google-chrome)
+        run: node scripts/smoke.mjs

@@ -7,7 +7,10 @@ the English stands in the page. Links keep their English paths: de.py points the
 # a language chosen with the switch (the home page's bar, the legal pages' foot) is kept in this browser (localStorage "lang") and decides from then
 # on; moving inside the site never redirects, so the switch always takes you where it says. It stands in the page,
 # not in a file of its own, so a German visitor is sent on before anything else is asked for.
-LANG_JS = "<script>(function(){try{var w=localStorage.getItem('lang')||(/^de/i.test(navigator.language||'')?'de':'en'),r=document.referrer,i=r&&new URL(r).origin===location.origin;if(!/^\\/de(\\/|$)/.test(location.pathname)&&w==='de'&&!i)location.replace('/de'+location.pathname+location.search+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lang a');if(a)try{localStorage.setItem('lang',a.lang)}catch(e){}})})()</script>"
+# Which language a visitor wants when nothing else says: one chosen with the switch, else the browser's. 404.html
+# decides the same with these very words (de.py and scripts/check.py stop a 404.html that doesn't have them).
+LANG_PICK = "localStorage.getItem('lang')||(/^de/i.test(navigator.language||'')?'de':'en')"
+LANG_JS = "<script>(function(){try{var w=" + LANG_PICK + ",r=document.referrer,i=r&&new URL(r).origin===location.origin;if(!/^\\/de(\\/|$)/.test(location.pathname)&&w==='de'&&!i)location.replace('/de'+location.pathname+location.search+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lang a');if(a)try{localStorage.setItem('lang',a.lang)}catch(e){}})})()</script>"
 
 # The legal pages' frame (legal.css): the name with a way back to the home page at the top, the legal links at the foot.
 FRAME = [
@@ -89,7 +92,7 @@ HOME = [
     ('<span>See how it works</span><span>Open North Star</span>', '<span>So funktioniert’s</span><span>North Star öffnen</span>', 1),
     ('data-topic="north-star">Talk to us</a>', 'data-topic="north-star">Sprich mit uns</a>', 1),
     # its opening draws North Star's page's pieces, the German page's here (scripts/pieces.py)
-    ("from '/north-star/pieces.js';", "from '/de/north-star/pieces.js';", 1),
+    ("from '/north-star/pieces.js", "from '/de/north-star/pieces.js", 1),  # its ?v= is the German file's (stamp.py)
     # 4. Orrery.
     ('<span class="state">Soon</span>', '<span class="state">Bald</span>', 1),
     ('<p class="say shade">Your company’s AI is intelligent enough. What it lacks is context: your company, your people, how work really runs.</p>',

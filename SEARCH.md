@@ -15,7 +15,7 @@ up to date is in the README.
   for AI, AI agent, idea workspace), and the structured data names ATEM Lab and atem-lab as other names.
 - **IndexNow** (2026-12-06): after each push to main, once Pages has published it, the Action
   `.github/workflows/indexnow.yml` runs `scripts/indexnow.py`, which tells IndexNow (Bing, Yandex, Seznam, Naver; not
-  Google) which pages in `sitemap.xml` the push changed, so Bing needs no URL sent by hand. The key is the
+  Google) which pages in `sitemap.xml` changed since its last run that succeeded (a run that waited behind another is dropped when a newer push's comes; the next one still sends its pages), so Bing needs no URL sent by hand. The key is the
   `<32 hex>.txt` file at the root: public on purpose, keep it served. Google still needs Search Console (below).
 
 ## To do

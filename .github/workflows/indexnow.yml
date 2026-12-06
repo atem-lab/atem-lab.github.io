@@ -1,5 +1,7 @@
 # After a push to main, once GitHub Pages has published it, tell IndexNow (Bing and others; not Google) which pages in
-# sitemap.xml the push changed. scripts/indexnow.py says how; SEARCH.md why.
+# sitemap.xml changed. scripts/indexnow.py says how; SEARCH.md why.
+# Runs never overlap (concurrency): a run that has to wait is dropped when a newer push's comes, so each run sends what
+# changed since the last run that succeeded, not only its own push. Actions are pinned to a commit (the v4 beside it).
 name: IndexNow
 on:
   push:
@@ -9,13 +11,14 @@ on:
 permissions:
   contents: read
   pages: read
+  actions: read # to find the last run that succeeded
 concurrency: indexnow
 jobs:
   send:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0 }
       - name: Wait until Pages has published this push
         env: { GH_TOKEN: '${{ github.token }}', SHA: '${{ github.sha }}' }
@@ -27,11 +30,14 @@ jobs:
             sleep 10
           done
           echo "Pages did not publish this push in 10 minutes"; exit 1
-      - name: Send the changed pages
-        env: { BEFORE: '${{ github.event.before }}', SHA: '${{ github.sha }}' }
+      - name: Send the pages changed since the last run that succeeded
+        env: { GH_TOKEN: '${{ github.token }}', SHA: '${{ github.sha }}' }
         run: |
-          if [ "$GITHUB_EVENT_NAME" != push ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+          last="$(gh run list -R "$GITHUB_REPOSITORY" --workflow indexnow.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // empty')"
+          if [ "$GITHUB_EVENT_NAME" != push ] || [ -z "$last" ] || ! git merge-base --is-ancestor "$last" "$SHA" 2>/dev/null; then
+            echo "sending every page (by hand, or no earlier run that succeeded on this history)"
             python3 scripts/indexnow.py --all
           else
-            git diff --name-only "$BEFORE" "$SHA" | xargs -r python3 scripts/indexnow.py
+            echo "changes since $last"
+            git diff --name-only "$last" "$SHA" | xargs -r python3 scripts/indexnow.py
           fi
