@@ -847,22 +847,40 @@ const set = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.style[k] = 
 const prop = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.style.setProperty(k, v); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const root = document.documentElement;
+// An orbit is built (its pieces made and placed) only when its page comes within a screen of the window, or once the
+// page is quiet after loading, whichever is first; at once when the address opens on its page. Built at the start, the
+// two kept a phone busy in its first moments. Its size is read as the browser lays the page out (a ResizeObserver),
+// never by asking for it, which would make the browser lay the page out there and then.
+const quiet = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
+const lazily = (page, make) => {
+  let made = false;
+  const build = () => { if (made) return; made = true; near.disconnect(); make(); };
+  const near = new IntersectionObserver(([en]) => { if (en.isIntersecting) build(); }, { rootMargin: '100% 0px' });
+  near.observe(page);
+  if (document.readyState === 'complete') quiet(build); else addEventListener('load', () => quiet(build), { once: true });
+  if (location.hash === '#' + page.id) queueMicrotask(build); // (once the script has run: what it draws with is set then)
+  return build;
+};
 
 // ---------------------------------------------------------------- North Star
 {
   const page = $('#north-star'), sp = $('.ya-sp', page), zm = $('.ya-zm', page), foot = $('.ya-foot', page), open = $('.ya-open', page);
   const el = (c, h) => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; sp.append(e); return e; };
-  const title = el('ht', 'North Star<span class="state">Live</span>');
-  const inner = PIECES.map((h) => el('hi', h)), outer = MORE.map((h) => el('hi', h));
-  let tall = false, u = 1;
-  const measure = () => { const sw = page.clientWidth, sh = page.clientHeight; tall = innerWidth <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; };
-  measure(); addEventListener('resize', measure);
+  let title = null, inner = [], outer = [], big = new Set();
+  let tall = false, u = 1, vw = innerWidth;
+  const measure = (sw, sh) => { vw = innerWidth; tall = vw <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; };
+  const build = lazily(page, () => {
+    title = el('ht', 'North Star<span class="state">Live</span>');
+    inner = PIECES.map((h) => el('hi', h)); outer = MORE.map((h) => el('hi', h));
+    big = new Set(inner.map((p, i) => (p.firstElementChild.classList.contains('pn') ? i : -1)).filter((i) => i >= 0));
+    new ResizeObserver(([en]) => measure(Math.round(en.contentRect.width), Math.round(en.contentRect.height))).observe(page);
+    draw(performance.now());
+  });
 
   // Closed: the page's whole orbit, both rings and the four app views, packed tight round the name, which stands in
   // front of them all. Open (E = 1) is the page's opening exactly. Each piece opens a little after the one before
   // (dl); every piece keeps turning the way it always turns.
   const C = { r: 0.4, z: 0.55, y: 0.64, s: 0.56, view: 0.8, name: 0.36, cy: -26, ring: 0.33, rs: 0.62, ro: 0.72, nz: 560 };
-  const big = new Set(inner.map((p, i) => (p.firstElementChild.classList.contains('pn') ? i : -1)).filter((i) => i >= 0));
   const dl = (i) => ((i * 0.6180339) % 1) * 0.24, at = (i) => io(clamp((E - dl(i)) / 0.76));
   let t0 = null, E = 0;
   const draw = (now) => {
@@ -873,7 +891,7 @@ const root = document.documentElement;
     set(title, 'transform', `translate(-50%,-50%) translate3d(0,${cyN.toFixed(1)}px,${nz.toFixed(1)}px) scale(${ns.toFixed(4)})`);
     set(title, 'opacity', clamp(t / 1.2).toFixed(3));
     prop(title, '--w', (seg(E, 0.1, 0.75) * 100).toFixed(1) + '%');
-    prop(title, '--sf', (Math.max(11, Math.min(20, innerWidth * 0.0075)) / (mix(C.name, 1, e) * (tall ? 0.5 : 1) * u)).toFixed(2) + 'px');
+    prop(title, '--sf', (Math.max(11, Math.min(20, vw * 0.0075)) / (mix(C.name, 1, e) * (tall ? 0.5 : 1) * u)).toFixed(2) + 'px');
     prop(title, '--so', (1 - seg(E, 0, 0.3)).toFixed(3));
     inner.forEach((p, i) => {
       const k = at(i), r = mix(C.r, 1, k), rz = mix(C.z, 1, k), ry = mix(C.y, 1, k), cy = mix(C.cy, -40, k);
@@ -898,7 +916,7 @@ const root = document.documentElement;
   // least 1 % of it. A page only touching the screen's edge, as the one under the screen does, counts as intersecting.)
   let seen = false, raf = 0;
   const loop = (now) => { raf = requestAnimationFrame(loop); if (t0 === null && page.classList.contains('on')) t0 = now; draw(now); };
-  new IntersectionObserver(([en]) => { seen = en.isIntersecting && en.intersectionRatio >= 0.01; if (seen && !raf) raf = requestAnimationFrame(loop); else if (!seen && raf && !opening) { cancelAnimationFrame(raf); raf = 0; } }, { threshold: 0.01 }).observe(page);
+  new IntersectionObserver(([en]) => { seen = en.isIntersecting && en.intersectionRatio >= 0.01; if (seen) build(); if (seen && !raf) raf = requestAnimationFrame(loop); else if (!seen && raf && !opening) { cancelAnimationFrame(raf); raf = 0; } }, { threshold: 0.01 }).observe(page);
 
   // North Star's glyphs, made ready while the button is pointed at (they take a moment to start), shown only on opening.
   let glyphs = null, carveP = null;
@@ -920,7 +938,7 @@ const root = document.documentElement;
     if (ev.defaultPrevented || ev.button > 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     ev.preventDefault();
     if (opening) return;
-    opening = true; clearTimeout(idle);
+    opening = true; clearTimeout(idle); build();
     if (t0 === null) t0 = performance.now() - 2200;
     // The pager would turn the page under a wheel or a key while it opens: it stops listening.
     const stop = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
@@ -988,13 +1006,13 @@ const root = document.documentElement;
     ['chat', 'Thread · #finance', 'The CFO is out until the 14th'], ['doc', 'Contract · Müller 2024', 'Signed at 8% off'], ['cal', 'Calendar · Jana', 'Back on Thursday'], ['flow', 'Policy · Approvals', 'Exceptions go through finance'],
   ];
   const face = (k) => { const [ic, from, line] = SRC[k]; return `<div class="yo-s"><span class="ic"><svg viewBox="0 0 16 16">${IC[ic]}</svg></span><div><small>${from}</small>${line}</div>${k < 3 ? `<b>${k + 1}</b>` : ''}</div>`; };
-  const cards = SRC.map((_, i) => { const e = document.createElement('div'); e.className = 'hi'; e.innerHTML = face(i); sp.append(e); return e; });
+  const cards = []; // made when the orbit is built (below)
   // holds[c]: which source card c shows; srcAt[k]: the card showing answer source k (0..2).
   const holds = SRC.map((_, i) => i), srcAt = [0, 1, 2];
-  // The page's size is read here, once, not every frame (a read after the frame's writes makes the browser lay the page out).
+  // The page's size is kept as the browser lays it out, not read every frame (a read after the frame's writes makes
+  // the browser lay the page out).
   let tall = false, u = 1, W = 0, H = 0;
-  const measure = () => { const sw = page.clientWidth, sh = page.clientHeight; W = sw; H = sh; tall = innerWidth <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; zm2.style.zoom = u; };
-  measure(); addEventListener('resize', measure);
+  const measure = (sw, sh) => { W = sw; H = sh; tall = innerWidth <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; zm2.style.zoom = u; };
 
   // Two rings, as in an orrery: tilted circles behind the question (every point further than the words), the near one
   // faster. Their tracks are drawn as hairlines, so the mechanism shows even where the sources are behind the words.
@@ -1038,7 +1056,7 @@ const root = document.documentElement;
   };
   // The dock's places are measured once and kept until the dock or the answer changes size, or the window does; while the
   // answer flies out to the form they are measured every frame (they go with it), and once more after.
-  let docks = null, flying = false;
+  let docks = null, flying = false, spread = null;
   new ResizeObserver(() => { docks = null; }).observe(dock);
   new ResizeObserver(() => { docks = null; }).observe($('.yo-mid', page));
   const draw = (t) => {
@@ -1046,6 +1064,7 @@ const root = document.documentElement;
     for (let i = 0; i < pull.length; i++) { pull[i] += (pullTo[i] - pull[i]) * 0.045; if (Math.abs(pullTo[i] - pull[i]) < 0.001) pull[i] = pullTo[i]; }
     tNow = t;
     const f = io(focus), lv = io(leaveK), k = mix(1.16, 1, f) * (1 + lv * 1.5);
+    spread = [k, f, lv];
     if (pull.some((p) => p > 0)) { const fly = root.classList.contains('yo-leaving'); if (!docks || fly || flying) docks = [0, 1, 2].map(dockAt); flying = fly; }
     drawTracks(k, f, lv);
     cards.forEach((e, i) => {
@@ -1066,8 +1085,14 @@ const root = document.documentElement;
   };
   let raf = 0, t0 = performance.now();
   const loop = (now) => { raf = requestAnimationFrame(loop); draw((now - t0) / 1000); };
+  // The cards, and with the page's size its scale, the answer's room and the tracks (again whenever the page's size changes).
+  const build = lazily(page, () => {
+    SRC.forEach((_, i) => { const e = document.createElement('div'); e.className = 'hi'; e.dataset.k = i; e.innerHTML = face(i); sp.append(e); cards.push(e); });
+    new ResizeObserver(([en]) => { measure(Math.round(en.contentRect.width), Math.round(en.contentRect.height)); reserve(); if (spread) drawTracks(...spread); }).observe(page);
+    draw((performance.now() - t0) / 1000);
+  });
   // It runs while at least 1 % of its page is on screen (as North Star's).
-  new IntersectionObserver(([en]) => { const on = en.isIntersecting && en.intersectionRatio >= 0.01; if (on && !raf) raf = requestAnimationFrame(loop); else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }, { threshold: 0.01 }).observe(page);
+  new IntersectionObserver(([en]) => { const on = en.isIntersecting && en.intersectionRatio >= 0.01; if (on) build(); if (on && !raf) raf = requestAnimationFrame(loop); else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }, { threshold: 0.01 }).observe(page);
   addEventListener('resize', () => { docks = null; });
 
   // The answer, typed three letters at a time; with context, each cited phrase pulls its source in as it is written.
@@ -1081,7 +1106,7 @@ const root = document.documentElement;
     for (const parts of [OFF, ON]) { m.innerHTML = paint(parts, 1e9) + '<span class="tc"></span>'; h = Math.max(h, m.offsetHeight); }
     m.remove(); tx.style.minHeight = h + 'px';
   };
-  reserve(); document.fonts.ready.then(reserve); addEventListener('resize', reserve);
+  document.fonts.ready.then(() => { if (cards.length) reserve(); });
   let run = 0;
   const mode = (on) => {
     who.setAttribute('aria-checked', on); focusTo = on ? 1 : 0;
@@ -1099,7 +1124,6 @@ const root = document.documentElement;
     holds.forEach((k, c) => { if (cards[c].dataset.k !== String(k)) { cards[c].dataset.k = k; cards[c].innerHTML = face(k); } });
     for (let k = 0; k < 3; k++) srcAt[k] = holds.indexOf(k);
   };
-  cards.forEach((c, i) => { c.dataset.k = i; });
   const light = (on) => srcAt.forEach((c) => cards[c].firstElementChild.classList.toggle('lit', on));
   const lightUpTo = (n) => { let left = n; for (const [s, c] of ON) { if (c && left >= s.length) { pullTo[c - 1] = 1; cards[srcAt[c - 1]].firstElementChild.classList.add('lit'); } left -= s.length; } };
   const write = async (on, alive, instant) => {
@@ -1118,8 +1142,8 @@ const root = document.documentElement;
     }
   };
   const play = async () => { const r = ++run, alive = () => r === run; if (!(await write(false, alive))) return; await sleep(3600); if (!alive()) return; await write(true, alive); };
-  who.addEventListener('click', () => { run++; write(who.getAttribute('aria-checked') !== 'true', () => true, true); });
-  const start = () => { if (page.classList.contains('on') && !run) play(); };
+  who.addEventListener('click', () => { build(); run++; write(who.getAttribute('aria-checked') !== 'true', () => true, true); });
+  const start = () => { if (page.classList.contains('on') && !run) { build(); play(); } };
   new MutationObserver(start).observe(page, { attributes: true, attributeFilter: ['class'] }); start();
 
   // To the form: the ring flies out as the page turns (the site's own link handling turns it and picks Orrery).
