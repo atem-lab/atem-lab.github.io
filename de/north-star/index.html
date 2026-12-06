@@ -338,7 +338,8 @@ const came = arrive();
     // click, the page opening behind the wave; the name sweeps back to the home page the same way.
     const field = carve($('canvas.field'), came ? { start: came.time ?? undefined, face: 'stone', live: 0 } : {});
     if (came) reveal({ ...came, duration: SWEEP.duration, radius: (k) => field.front(came.x, came.y, k) }).then(() => field.sweep({ x: came.x, y: came.y, to: 'glyphs' }));
-    $('a.name').addEventListener('click', (e) => passTo(e, { time: field.time }));
+    // The name, and both "Talk to us" (to the home page's form, its topic chosen by the address), go the same way.
+    for (const a of document.querySelectorAll('a.name,a.cta[href*="#talk"]')) a.addEventListener('click', (e) => passTo(e, { time: field.time }));
     const frame = (ts) => {
       const goal = clamp(scrollY / (track.offsetHeight - sh)) * TOTAL; if (scrollY > track.offsetHeight) { field.setDim(1); return; }
       now = now === null ? goal : Math.abs(goal - now) < 0.0005 ? goal : now + (goal - now) * 0.13;
