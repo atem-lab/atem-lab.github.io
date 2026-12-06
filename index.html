@@ -889,10 +889,11 @@ const root = document.documentElement;
     return t;
   };
 
-  // It runs while its page is anywhere on screen; its clock starts the first time the page arrives.
+  // It runs while its page is anywhere on screen; its clock starts the first time the page arrives. (On screen: at
+  // least 1 % of it. A page only touching the screen's edge, as the one under the screen does, counts as intersecting.)
   let seen = false, raf = 0;
   const loop = (now) => { raf = requestAnimationFrame(loop); if (t0 === null && page.classList.contains('on')) t0 = now; draw(now); };
-  new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (seen && !raf) raf = requestAnimationFrame(loop); else if (!seen && raf && !opening) { cancelAnimationFrame(raf); raf = 0; } }).observe(page);
+  new IntersectionObserver(([en]) => { seen = en.isIntersecting && en.intersectionRatio >= 0.01; if (seen && !raf) raf = requestAnimationFrame(loop); else if (!seen && raf && !opening) { cancelAnimationFrame(raf); raf = 0; } }, { threshold: 0.01 }).observe(page);
 
   // North Star's glyphs, made ready while the button is pointed at (they take a moment to start), shown only on opening.
   let glyphs = null, carveP = null;
@@ -1050,7 +1051,8 @@ const root = document.documentElement;
   };
   let raf = 0, t0 = performance.now();
   const loop = (now) => { raf = requestAnimationFrame(loop); draw((now - t0) / 1000); };
-  new IntersectionObserver(([en]) => { if (en.isIntersecting && !raf) raf = requestAnimationFrame(loop); else if (!en.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; } }).observe(page);
+  // It runs while at least 1 % of its page is on screen (as North Star's).
+  new IntersectionObserver(([en]) => { const on = en.isIntersecting && en.intersectionRatio >= 0.01; if (on && !raf) raf = requestAnimationFrame(loop); else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }, { threshold: 0.01 }).observe(page);
   addEventListener('resize', () => { docks = null; });
 
   // The answer, typed three letters at a time; with context, each cited phrase pulls its source in as it is written.
