@@ -80,6 +80,13 @@
   .page { position: relative; height: 100vh; height: 100svh; padding: calc(var(--bar) + var(--m)) var(--m) var(--m); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: calc(var(--m) * 0.9); overflow: hidden; }
   .page > * { min-width: 0; }
   html.loose .page { height: auto; min-height: 100svh; overflow: visible; }
+  /* Scrolling freely (phones, tablets, short windows), the pages of words are as tall as their words, with one space
+     above and below; the opening and the two products stay a screen each. So the space between two pages' words is the
+     same everywhere: a space (--sec) plus the edge the screen-tall page keeps at its foot. Talk's sheet starts right
+     after the space (its anchor clear of the bar). */
+  :root { --sec: clamp(64px, calc(var(--u) * 9), 128px); }
+  html.loose .page.why, html.loose .page.who { min-height: 0; padding-top: var(--sec); padding-bottom: var(--sec); }
+  html.loose .page.ft-sheet { min-height: 0; padding-top: 0; scroll-margin-top: var(--bar); }
 
   /* Giant lines: their size is set in --u (style="--s: 9"); a line that would still be too wide shrinks to fit. */
   .big { display: block; width: max-content; max-width: none; white-space: nowrap; text-transform: uppercase; font-weight: 900; line-height: 0.9; text-box: trim-both cap alphabetic; font-size: calc(var(--u) * var(--s, 8)); letter-spacing: -0.01em; }
@@ -334,9 +341,16 @@ canvas.ya-glyphs { position: fixed; inset: 0; width: 100%; height: 100%; z-index
 .yo-foot .pname .state { text-shadow: 0 0 10px #000, 0 0 3px #000; }
 .yo-foot .say { max-width: 27em; }
 html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 1), opacity 500ms; transform: translate(-50%, 0) translateY(calc(var(--u) * 8)) scale(0.96); opacity: 0; }
-@media (max-width: 760px) {
-  .yo-mid { top: calc(50% - 90px); width: calc(100vw - 32px); }
-  .yo-dock { height: 0; }
+/* Tall screens (phones, tablets upright; as the script's tall, up to 820 px wide): nothing overlaps. The ring goes
+   round the room above the question (the script centres it there), its near side passing behind the question's top;
+   the question and the words follow in the flow, and the page grows if a short screen needs it. */
+@media (max-width: 820px) {
+  .ya-or.page { display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: calc(var(--bar) + var(--m)) var(--m) 34px; }
+  .ya-or .ya-stage { position: relative; inset: auto; grid-area: 1 / 1; margin: 0 calc(var(--m) * -1); overflow: clip visible; }
+  .yo-mid { position: relative; grid-area: 1 / 1; left: auto; top: auto; transform: none; align-self: end; justify-self: center; width: min(100%, 600px); margin: max(190px, calc(var(--u) * 30)) 0 max(28px, calc(var(--u) * 5)); }
+  .yo-foot { position: relative; grid-area: 2 / 1; left: auto; right: auto; bottom: auto; padding: 0; }
+  .yo-a:has(.yo-who[aria-checked=true]) .yo-dock { height: max(34px, calc(min(100vw - 36px, 600px) * 0.085)); } /* as tall as a docked source */
+  html.yo-leaving .yo-mid { transform: translateY(calc(var(--u) * 8)) scale(0.96); }
 }
 
   /* 5. Who we are: a lead with its button beside it, the two founders in one row, the programme under a line. */
@@ -895,8 +909,14 @@ const lazily = (page, make) => {
   const page = $('#north-star'), sp = $('.ya-sp', page), zm = $('.ya-zm', page), foot = $('.ya-foot', page), open = $('.ya-open', page);
   const el = (c, h) => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; sp.append(e); return e; };
   let title = null, inner = [], outer = [], big = new Set();
-  let tall = false, u = 1, vw = innerWidth;
-  const measure = (sw, sh) => { vw = innerWidth; tall = vw <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; };
+  let tall = false, u = 1, vw = innerWidth, m = 1;
+  // m: on a tall screen the closed orbit is drawn as large as the room round the name allows (between the screen's
+  // sides, and between the bar and the words), up to 1.5 times; open, it is the page's opening as ever. Its half
+  // width and height closed, at m = 1, are about 235 and 215 of the stage's units.
+  const measure = (sw, sh) => {
+    vw = innerWidth; tall = vw <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u;
+    m = tall ? clamp(Math.min((sw / 2 - 14) / (235 * u), (Math.min(sh / 2 - 60, foot.offsetTop - sh / 2 - 16)) / (215 * u)), 0.6, 1.5) : 1;
+  };
   const build = lazily(page, () => {
     title = el('ht', 'North Star<span class="state">Live</span>');
     inner = PIECES.map((h) => el('hi', h)); outer = MORE.map((h) => el('hi', h));
@@ -915,15 +935,15 @@ const lazily = (page, make) => {
     const t = t0 === null ? 0 : (now - t0) / 1000;
     const e = io(E), inn = out(clamp(t / 2.2)), n = inner.length;
     // The name: in front of every piece while closed (z), its scale held against the nearness, home to z 0 open.
-    const cyN = mix(C.cy, -40, e), nz = mix(C.nz, 0, e), ns = mix(C.name, 1, e) * (tall ? 0.5 : 1) * (1900 - nz) / 1900;
+    const cyN = mix(C.cy, -40, e), nz = mix(C.nz, 0, e), ns = mix(C.name * m, 1, e) * (tall ? 0.5 : 1) * (1900 - nz) / 1900;
     set(title, 'transform', `translate(-50%,-50%) translate3d(0,${cyN.toFixed(1)}px,${nz.toFixed(1)}px) scale(${ns.toFixed(4)})`);
     set(title, 'opacity', clamp(t / 1.2).toFixed(3));
     prop(title, '--w', (seg(E, 0.1, 0.75) * 100).toFixed(1) + '%');
-    prop(title, '--sf', (Math.max(11, Math.min(20, vw * 0.0075)) / (mix(C.name, 1, e) * (tall ? 0.5 : 1) * u)).toFixed(2) + 'px');
+    prop(title, '--sf', (Math.max(11, Math.min(20, vw * 0.0075)) / (mix(C.name * m, 1, e) * (tall ? 0.5 : 1) * u)).toFixed(2) + 'px');
     prop(title, '--so', (1 - seg(E, 0, 0.3)).toFixed(3));
     inner.forEach((p, i) => {
-      const k = at(i), r = mix(C.r, 1, k), rz = mix(C.z, 1, k), ry = mix(C.y, 1, k), cy = mix(C.cy, -40, k);
-      const sc = mix(C.s * (big.has(i) ? C.view : 1), 1, k);
+      const k = at(i), r = mix(C.r * m, 1, k), rz = mix(C.z, 1, k), ry = mix(C.y * m, 1, k), cy = mix(C.cy * m, -40, k);
+      const sc = mix(C.s * m * (big.has(i) ? C.view : 1), 1, k);
       const a = (i / n) * 6.2832 + t * 0.14 + (1 - inn) * 2.4, ca = Math.cos(a), sa = Math.sin(a);
       const R = (tall ? 470 : 900) * (0.35 + 0.65 * inn) * r, z = sa * 640 * inn * rz;
       const y = cy + (sa * (tall ? 190 : 225) + Math.sin(i * 2.1) * 46 + Math.sin(t * 0.6 + i) * 10) * ry;
@@ -931,7 +951,7 @@ const lazily = (page, make) => {
       set(p, 'opacity', (inn * (0.28 + 0.72 * seg(sa, -0.9, 0.3))).toFixed(3));
     });
     outer.forEach((p, i) => {
-      const k2 = at(i + 3), rr = mix(C.ring, 1, k2), cy = mix(C.cy, -40, k2), sc = mix(C.rs, 1, k2);
+      const k2 = at(i + 3), rr = mix(C.ring * m, 1, k2), cy = mix(C.cy * m, -40, k2), sc = mix(C.rs * m, 1, k2);
       const n2 = outer.length, k = out(clamp(t / 2.2)), a = -(i / n2) * 6.2832 - t * 0.1 - (1 - k) * 3, ca = Math.cos(a), sa = Math.sin(a);
       const R = (tall ? 620 : 1230) * (0.3 + 0.7 * k) * rr, y = -70 - sa * (tall ? 150 : 190) * 0.9 + ca * 60 + Math.sin(t * 0.5 + i * 1.3) * 12;
       set(p, 'transform', `translate(-50%,-50%) translate3d(${(ca * R).toFixed(1)}px,${(cy + (y + 40 - 60) * mix(0.75, 1, k2)).toFixed(1)}px,${((sa * 760 * k - 420) * rr).toFixed(1)}px) rotateY(${(-ca * 50).toFixed(2)}deg) rotateZ(${(Math.sin(i * 2.3) * 9).toFixed(2)}deg) scale(${((tall ? 0.26 : 0.4) * sc).toFixed(4)})`);
@@ -1056,13 +1076,18 @@ const lazily = (page, make) => {
   // The page's size is kept as the browser lays it out, not read every frame (a read after the frame's writes makes
   // the browser lay the page out).
   let tall = false, u = 1, W = 0, H = 0;
-  const measure = (sw, sh) => { W = sw; H = sh; tall = innerWidth <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; zm2.style.zoom = u; };
+  const mid = $('.yo-mid', page);
+  const measure = (sw, sh) => {
+    W = sw; H = sh; tall = innerWidth <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; zm2.style.zoom = u;
+    // Tall: the ring's centre halfway down the room above the question, a little lower, so its near side passes behind it.
+    if (tall) TALL.cy = ((mid.offsetTop - back.offsetTop) * 0.5 + 24 - sh / 2) / u;
+  };
 
   // Two rings, as in an orrery: tilted circles behind the question (every point further than the words), the near one
   // faster. Their tracks are drawn as hairlines, so the mechanism shows even where the sources are behind the words.
   // R: radius across; A, B: how far the circle's far side rises and recedes; zc: its depth; w: turns per second.
   const RINGS = [{ R: 570, A: 200, B: 330, zc: -560, cy: -132, w: 0.07, n: 6, from: 0 }, { R: 850, A: 250, B: 470, zc: -760, cy: -150, w: -0.045, n: 8, from: 6 }];
-  const TALL = { R: 0.5, A: 0.62 };
+  const TALL = { R: 0.66, A: 0.8, cy: -132 }; // cy: set as the page is measured
   const ring = (i) => (i < 6 ? RINGS[0] : RINGS[1]);
   const back = $('.ya-stage', page), svgNS = 'http://www.w3.org/2000/svg';
   const tracks = document.createElementNS(svgNS, 'svg'); tracks.setAttribute('class', 'yo-tracks'); back.prepend(tracks);
@@ -1070,14 +1095,14 @@ const lazily = (page, make) => {
   // A point of a ring at angle a, spread by k (1: as set; more: further out), in the stage's units.
   const onRing = (g, a, k) => {
     const R = g.R * (tall ? TALL.R : 1) * k, A = g.A * (tall ? TALL.A : 1) * k;
-    return [Math.cos(a) * R, g.cy + Math.sin(a) * A, g.zc + Math.sin(a) * g.B * k];
+    return [Math.cos(a) * R, (tall ? TALL.cy + g.cy + 132 : g.cy) + Math.sin(a) * A, g.zc + Math.sin(a) * g.B * k];
   };
   // As drawn on screen (perspective 1900 from the stage's centre, scaled by its zoom).
   const project = ([x, y, z]) => { const f = 1900 / (1900 - z); return [x * f * u, y * f * u]; };
   // The tracks are drawn again only when what they are drawn from changes (the spread k, the page's size and scale).
   let drawn = '';
   const drawTracks = (k, f, lv) => {
-    const key = `${k} ${W} ${H} ${u} ${tall}`;
+    const key = `${k} ${W} ${H} ${u} ${tall} ${TALL.cy}`;
     if (key !== drawn) {
       drawn = key; tracks.setAttribute('viewBox', `${-W / 2} ${-H / 2} ${W} ${H}`);
       RINGS.forEach((g, j) => {
@@ -1115,12 +1140,12 @@ const lazily = (page, make) => {
       const g = ring(i), j = i - g.from, a = (j / g.n) * 6.2832 + t * g.w + (g.w > 0 ? 0.5 : 0.9);
       let [X, Y, Z] = onRing(g, a, k); const sa = Math.sin(a), ca = Math.cos(a);
       Z -= lv * 300;
-      let S = (tall ? 0.42 : 0.6) * (g === RINGS[1] ? 0.86 : 1), ry = -ca * 36, rz = Math.sin(i * 1.7) * 4;
+      let S = (tall ? 0.52 : 0.6) * (g === RINGS[1] ? 0.86 : 1), ry = -ca * 36, rz = Math.sin(i * 1.7) * 4;
       const sk = srcAt.indexOf(i), p = sk >= 0 ? io(pull[sk]) : 0;
       // On its way in it comes up toward you (an arc), a little larger halfway, and lands flat in the dock.
       if (p > 0 && docks) { const [dx, dy, ds] = docks[sk], arc = Math.sin(Math.PI * p); X = mix(X, dx, p); Y = mix(Y, dy, p) - arc * 40; Z = mix(Z, 0, p) + arc * 220; S = mix(S, ds, p) * (1 + arc * 0.12); ry = mix(ry, 0, p); rz = mix(rz, 0, p); }
       set(e, 'transform', `translate(-50%,-50%) translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,${Z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${S.toFixed(4)})`);
-      const near = seg(sa, -0.9, 0.5), o = mix(0.14 + 0.2 * near, 0.32 + 0.58 * near, f) * (1 - lv);
+      const near = seg(sa, -0.9, 0.5), o = mix((tall ? 0.24 : 0.14) + 0.2 * near, 0.32 + 0.58 * near, f) * (1 - lv); // (tall: the ring alone above the question, a little less faint)
       set(e, 'opacity', Math.max(o, p).toFixed(3));
       set(e, 'filter', p > 0.9 ? 'none' : `blur(${(mix(5, 0, f) * (1 - p)).toFixed(2)}px)`);
       // A source on its way to the dock goes in front of the answer (the front stage is the same space as the ring's).
@@ -1132,7 +1157,8 @@ const lazily = (page, make) => {
   // The cards, and with the page's size its scale, the answer's room and the tracks (again whenever the page's size changes).
   const build = lazily(page, () => {
     SRC.forEach((_, i) => { const e = document.createElement('div'); e.className = 'hi'; e.dataset.k = i; e.innerHTML = face(i); sp.append(e); cards.push(e); });
-    new ResizeObserver(([en]) => { measure(Math.round(en.contentRect.width), Math.round(en.contentRect.height)); reserve(); if (spread) drawTracks(...spread); }).observe(page);
+    // (Its stage's size: the page's own, except on a tall screen, where the stage is the room above the words.)
+    new ResizeObserver(([en]) => { measure(Math.round(en.contentRect.width), Math.round(en.contentRect.height)); reserve(); if (spread) drawTracks(...spread); }).observe(back);
     draw((performance.now() - t0) / 1000);
   });
   // It runs while at least 1 % of its page is on screen (as North Star's).
