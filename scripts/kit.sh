@@ -4,7 +4,7 @@
 # a version, so a browser can never mix one version's backdrop.js with another's field.js from its cache.
 # Then the pages ask for /kit/<tag>/ instead of the version they had; the version they had stays one release (for
 # pages browsers cached), and an older folder no page asks for any more goes. It also brings the tag's icons (its
-# release's icons.zip, drawn by the kit's CI): every icon the site already serves becomes the tag's. Last it runs
+# release's icons.zip, drawn by the kit's CI): every icon the site already serves becomes the tag's, except a PNG that differs by rendering noise only (scripts/noise.py), which keeps the old file. Last it runs
 # scripts/stamp.py (a changed icon, the manifest and every file of ours that asks for the kit get a new ?v=, and each
 # page's pass head script becomes the new pass.js's HEAD) and scripts/de.py (the German pages and the sitemap's
 # <lastmod>).
@@ -124,6 +124,11 @@ changed=""
 (cd "$icons" && find . -type f | sed 's#^\./##' | sort) > "$tmp/icons"
 while IFS= read -r f; do
   if [ ! -f "$here/$f" ] || cmp -s "$icons/$f" "$here/$f"; then continue; fi
+  # A PNG redrawn with only rendering noise (same size, no channel off by more than 2) keeps the old file, so its ?v=
+  # and a link preview's address stay; one noise.py can't read is compared by its bytes (above).
+  case "$f" in
+    *.png) if python3 "$here/scripts/noise.py" "$here/$f" "$icons/$f"; then echo "icons: $f kept, noise only"; continue; fi ;;
+  esac
   cp "$icons/$f" "$here/$f"
   changed="$changed $f"
 done < "$tmp/icons"
