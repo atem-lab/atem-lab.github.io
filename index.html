@@ -986,8 +986,9 @@ const root = document.documentElement;
   const cards = SRC.map((_, i) => { const e = document.createElement('div'); e.className = 'hi'; e.innerHTML = face(i); sp.append(e); return e; });
   // holds[c]: which source card c shows; srcAt[k]: the card showing answer source k (0..2).
   const holds = SRC.map((_, i) => i), srcAt = [0, 1, 2];
-  let tall = false, u = 1;
-  const measure = () => { const sw = page.clientWidth, sh = page.clientHeight; tall = innerWidth <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; zm2.style.zoom = u; };
+  // The page's size is read here, once, not every frame (a read after the frame's writes makes the browser lay the page out).
+  let tall = false, u = 1, W = 0, H = 0;
+  const measure = () => { const sw = page.clientWidth, sh = page.clientHeight; W = sw; H = sh; tall = innerWidth <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; zm2.style.zoom = u; };
   measure(); addEventListener('resize', measure);
 
   // Two rings, as in an orrery: tilted circles behind the question (every point further than the words), the near one
@@ -1006,14 +1007,19 @@ const root = document.documentElement;
   };
   // As drawn on screen (perspective 1900 from the stage's centre, scaled by its zoom).
   const project = ([x, y, z]) => { const f = 1900 / (1900 - z); return [x * f * u, y * f * u]; };
+  // The tracks are drawn again only when what they are drawn from changes (the spread k, the page's size and scale).
+  let drawn = '';
   const drawTracks = (k, f, lv) => {
-    const w = page.clientWidth, h = page.clientHeight; tracks.setAttribute('viewBox', `${-w / 2} ${-h / 2} ${w} ${h}`);
-    RINGS.forEach((g, j) => {
-      let d = '';
-      for (let s = 0; s <= 96; s++) { const [px, py] = project(onRing(g, (s / 96) * 6.2832, k)); d += (s ? 'L' : 'M') + px.toFixed(1) + ',' + py.toFixed(1); }
-      paths[j].setAttribute('d', d + 'Z');
-    });
-    tracks.style.setProperty('--f', f.toFixed(3)); tracks.style.opacity = (mix(0.5, 1, f) * (1 - lv)).toFixed(3);
+    const key = `${k} ${W} ${H} ${u} ${tall}`;
+    if (key !== drawn) {
+      drawn = key; tracks.setAttribute('viewBox', `${-W / 2} ${-H / 2} ${W} ${H}`);
+      RINGS.forEach((g, j) => {
+        let d = '';
+        for (let s = 0; s <= 96; s++) { const [px, py] = project(onRing(g, (s / 96) * 6.2832, k)); d += (s ? 'L' : 'M') + px.toFixed(1) + ',' + py.toFixed(1); }
+        paths[j].setAttribute('d', d + 'Z');
+      });
+    }
+    prop(tracks, '--f', f.toFixed(3)); set(tracks, 'opacity', (mix(0.5, 1, f) * (1 - lv)).toFixed(3));
   };
 
   // focus 0: Orrery off, the context far out and blurred, dim; 1: pulled in, sharp. pull[i] 0..1: a source docked.
@@ -1025,13 +1031,17 @@ const root = document.documentElement;
     const w = d.width / 3, x = d.left + w * (i + 0.5);
     return [(x - cx) / u, (d.top + d.height / 2 - cy) / u, Math.min(1, (w - 14) / (470 * u))];
   };
-  let docks = null;
+  // The dock's places are measured once and kept until the dock or the answer changes size, or the window does; while the
+  // answer flies out to the form they are measured every frame (they go with it), and once more after.
+  let docks = null, flying = false;
+  new ResizeObserver(() => { docks = null; }).observe(dock);
+  new ResizeObserver(() => { docks = null; }).observe($('.yo-mid', page));
   const draw = (t) => {
     focus += (focusTo - focus) * 0.045; if (Math.abs(focusTo - focus) < 0.001) focus = focusTo;
     for (let i = 0; i < pull.length; i++) { pull[i] += (pullTo[i] - pull[i]) * 0.045; if (Math.abs(pullTo[i] - pull[i]) < 0.001) pull[i] = pullTo[i]; }
     tNow = t;
     const f = io(focus), lv = io(leaveK), k = mix(1.16, 1, f) * (1 + lv * 1.5);
-    docks = pull.some((p) => p > 0) ? [0, 1, 2].map(dockAt) : null;
+    if (pull.some((p) => p > 0)) { const fly = root.classList.contains('yo-leaving'); if (!docks || fly || flying) docks = [0, 1, 2].map(dockAt); flying = fly; }
     drawTracks(k, f, lv);
     cards.forEach((e, i) => {
       const g = ring(i), j = i - g.from, a = (j / g.n) * 6.2832 + t * g.w + (g.w > 0 ? 0.5 : 0.9);
