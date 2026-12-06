@@ -28,7 +28,7 @@ up to date is in the README.
   - done 2026-12-06: the GitHub organisation's profile (website, description, Munich, and a profile README from the
     repo atem-lab/.github, `profile/README.md`, local ~/Documents/atem-github-profile; change it when a product changes).
     atem-lab.com is verified for the organisation (2026-12-06; keep the TXT record `_gh-atem-lab-o` at GoDaddy). Its
-    picture is `avatar.png` in that repo (the colour cursor alone on black: the site's `icon-512.png`, like the favicon): redo it when the logo changes;
+    security policy is `SECURITY.md` in that repo (it applies to every repository without its own; GitHub's private vulnerability reporting is on in each, and a new repository needs it turned on too); its picture is `avatar.png` there (the colour cursor alone on black: the site's `icon-512.png`, like the favicon): redo it when the logo changes;
   - Product Hunt: launch North Star there when it is ready for strangers (a launch day brings visitors and a lasting link);
   - startup directories once there is something to show: Crunchbase, Dealroom, TUM's and Munich's startup lists.
 - **After each change to titles or structured data**: Google Search Console, URL inspection, request indexing for the
