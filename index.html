@@ -952,7 +952,8 @@ const lazily = (page, make) => {
     const c = document.createElement('canvas'); c.className = 'ya-glyphs'; c.setAttribute('aria-hidden', 'true');
     $('canvas.field').after(c);
     const f = window.atemField;
-    glyphs = { c, field: carve(c, { start: f ? f.time : undefined }) };
+    // Held paused (compiled, its first frame drawn, then nothing) until the opening starts it.
+    glyphs = { c, field: carve(c, { start: f ? f.time : undefined, paused: true }) };
     return glyphs;
   }));
   const letGo = () => { if (opening || !glyphs) return; glyphs.field.stop(); glyphs.c.remove(); glyphs = null; carveP = null; };
@@ -992,6 +993,8 @@ const lazily = (page, make) => {
     }
     if (home) { home.classList.add('ya-lock'); const n = $('.ya-name', home), l = $('.lab', n); prop(n, '--yw', (l.getBoundingClientRect().right - n.getBoundingClientRect().left) + 'px'); requestAnimationFrame(() => requestAnimationFrame(() => home.classList.add('ya-show'))); }
     const g = await ready();
+    // Started now, at the stone's own moment, from that moment's glyphs (fresh), not eased from the frame drawn on hover.
+    { const f = window.atemField; g.field.set({ paused: false, start: f ? f.time : undefined, fresh: true }); }
     // Where the name is, on screen: the bloom starts there.
     const r = title.getBoundingClientRect(), gx = r.left + r.width / 2, gy = r.top + r.height / 2, far = Math.hypot(Math.max(gx, innerWidth - gx), Math.max(gy, innerHeight - gy)) + 200;
     prop(g.c, '--gx', gx + 'px'); prop(g.c, '--gy', gy + 'px');
