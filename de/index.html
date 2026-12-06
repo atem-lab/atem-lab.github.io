@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<!-- The way to North Star and back is one movement (kit pass.js): this keeps the browser's transition between the pages. -->
+<script>addEventListener('pagereveal',function(e){var v=e.viewTransition;window.atemReveal=v||null;if(v&&location.hash.indexOf('#atem-pass=')===0){v.types&&v.types.add('atem-pass');v.ready.then(function(){window.atemHold=document.documentElement.animate([{clipPath:'circle(0px at 50% 50%)'},{clipPath:'circle(0px at 50% 50%)'}],{duration:2000,pseudoElement:'::view-transition-new(root)'})},function(){})}},{once:true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATEM · North Star und Orrery</title>
 <meta name="description" content="ATEM ist ein Software-Lab. North Star ist ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein Agent, der alles davon kennt. Orrery, die Kontextschicht für KI, kommt demnächst.">
@@ -32,9 +34,9 @@
 ] }
 </script>
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="/kit/v0.11.0/src/fonts.css"><link rel="stylesheet" href="/kit/v0.11.0/src/tokens.css">
-<link rel="modulepreload" href="/kit/v0.11.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.11.0/src/field.js">
-<link rel="preload" href="/kit/v0.11.0/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/v0.12.1/src/fonts.css"><link rel="stylesheet" href="/kit/v0.12.1/src/tokens.css">
+<link rel="modulepreload" href="/kit/v0.12.1/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.12.1/src/field.js"><link rel="modulepreload" href="/kit/v0.12.1/src/pass.js">
+<link rel="preload" href="/kit/v0.12.1/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* ATEM's home page, told as a story, one screen at a time: what we are, why, North Star, Orrery (each ends in a conversation),
      who we are, talk to us. A scroll moves one whole page. Every size is set in --u, a
@@ -138,6 +140,9 @@
   .or-face { font-family: 'Major Mono Display', ui-monospace, monospace; font-weight: 400; text-transform: lowercase; letter-spacing: -0.03em; }
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 500ms; }
+  /* Into North Star by its link and back by its name, the field sweeps from the click and the new page opens behind the
+     wave (kit pass.js); that move has no cross-fade of the browser's. */
+  html:active-view-transition-type(atem-pass)::view-transition-old(root), html:active-view-transition-type(atem-pass)::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
   /* Between the home page and North Star's page the two slide as one strip: into North Star the home page goes out to the
      left as North Star comes in from the right; back home, the other way. */
   @keyframes vt-to-left { to { transform: translateX(-100%); } }
@@ -912,10 +917,31 @@ new MutationObserver(orStart).observe(orPage, { attributes: true, attributeFilte
   { const t = TOPICS.includes(asked) ? msg : location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); const p = t && t.closest('.page'); if (p) at = pages.indexOf(p); }
   layout(); mark();
 </script>
-<!-- The backdrop. The page imports nothing else: if the kit can't load, only the stone is missing. -->
+<!-- The backdrop, and the way to North Star and back. The page imports nothing else: if the kit can't load, only the
+     stone (and the sweep) is missing. -->
 <script type="module">
-  import { obsidian } from '/kit/v0.11.0/src/obsidian.js';
-  const field = obsidian(document.querySelector('canvas.field'));
+  import { obsidian } from '/kit/v0.12.1/src/obsidian.js';
+  import { leave, arrive, reveal } from '/kit/v0.12.1/src/pass.js';
+  const canvas = document.querySelector('canvas.field');
+  // Back from North Star by its name: its glyphs give way to the stone from where it was clicked (carve over the stone,
+  // on one clock, from the moment North Star left the field at), then the stone goes on alone.
+  const from = arrive();
+  let over = null;
+  const field = obsidian(canvas, from ? { clock: () => (over ? over.time : NaN) } : undefined);
+  if (from && from.time !== null) field.at(from.time);
+  if (from) {
+    const c = document.createElement('canvas');
+    c.className = 'field'; c.setAttribute('aria-hidden', 'true'); canvas.after(c);
+    import('/kit/v0.12.1/src/carve.js').then(({ carve, SWEEP }) => {
+      over = carve(c, { start: from.time ?? undefined, live: 1 });
+      return reveal({ ...from, duration: SWEEP.duration, radius: (k) => over.front(from.x, from.y, k) }).then(() => over.sweep({ x: from.x, y: from.y, to: 'stone' }));
+    }).then(() => { field.at(over.time); field.set({ clock: null }); }).finally(() => { if (over) over.stop(); over = null; c.remove(); });
+  }
+  // To North Star: the stone gives way to its glyphs from the click, and its page opens behind the wave.
+  for (const a of document.querySelectorAll('a[href]')) {
+    const u = new URL(a.href);
+    if (u.origin === location.origin && /^\/(de\/)?north-star\/$/.test(u.pathname)) a.addEventListener('click', (e) => leave(e, { time: field.time }));
+  }
   // The stone leans to a colour, 0.82 of the way: a product's while its page is on screen (the pager calls
   // window.tone), the form's topic while it is pointed at or in use ([data-tone]).
   const tone = (c) => field.setTint(c || null, c ? 0.82 : 0);
