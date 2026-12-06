@@ -923,7 +923,7 @@ const lazily = (page, make) => {
   // least 1 % of it. A page only touching the screen's edge, as the one under the screen does, counts as intersecting.)
   let seen = false, raf = 0;
   const loop = (now) => { raf = requestAnimationFrame(loop); if (t0 === null && page.classList.contains('on')) t0 = now; draw(now); };
-  new IntersectionObserver(([en]) => { seen = en.isIntersecting && en.intersectionRatio >= 0.01; if (seen) build(); if (seen && !raf) raf = requestAnimationFrame(loop); else if (!seen && raf && !opening) { cancelAnimationFrame(raf); raf = 0; } }, { threshold: 0.01 }).observe(page);
+  new IntersectionObserver(([en]) => { seen = en.isIntersecting && en.intersectionRatio >= 0.01; if (seen) build(); if (seen && !raf) raf = requestAnimationFrame(loop); else if (!seen && raf && !opening) { cancelAnimationFrame(raf); raf = 0; } warm(); }, { threshold: 0.01 }).observe(page);
 
   // North Star's glyphs, made ready while the button is pointed at (they take a moment to start), shown only on opening.
   let glyphs = null, carveP = null;
@@ -939,6 +939,17 @@ const lazily = (page, make) => {
   open.addEventListener('pointerenter', () => { clearTimeout(idle); ready(); });
   open.addEventListener('focus', () => { clearTimeout(idle); ready(); });
   open.addEventListener('pointerleave', () => { idle = setTimeout(letGo, 4000); });
+  // A touch screen points at the button only as it is tapped, too late for the glyphs to be ready as it opens: there
+  // they are made ready once North Star's page has arrived (when the page is quiet, within 0.3 s), and let go a while
+  // after the page is left.
+  const coarse = matchMedia('(pointer: coarse)'), soon = window.requestIdleCallback || ((f) => f());
+  const warm = () => {
+    if (!coarse.matches || opening) return;
+    clearTimeout(idle);
+    if (seen && page.classList.contains('on')) soon(() => { if (seen) ready(); }, { timeout: 300 });
+    else if (!seen) idle = setTimeout(letGo, 4000);
+  };
+  new MutationObserver(warm).observe(page, { attributes: true, attributeFilter: ['class'] });
 
   let opening = false;
   open.addEventListener('click', async (ev) => {
