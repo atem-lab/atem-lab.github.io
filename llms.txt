@@ -1,0 +1,32 @@
+# ATEM
+
+> ATEM (also written ATEM Lab, atem-lab) is an early-stage software lab in Munich, Germany. It builds tools that give AI the context it needs to be useful at work. Its products are North Star, one workspace for your idea with an AI agent that knows all of it (live), and Orrery, the context layer for AI (coming soon).
+
+ATEM's idea: AI is smart enough; what it lacks is context. Most companies aren't getting much out of AI yet, not because the models aren't intelligent, but because they know nothing about the company, its people, its ideas and how its work really gets done. ATEM works on that problem one product at a time.
+
+ATEM the software lab is not Blackmagic Design's ATEM video switchers.
+
+## Products
+
+- [North Star](https://atem-lab.com/north-star/): one workspace for your idea: its canvas, tasks and conversations, and an AI agent that knows all of it. Put the problem and the people who have it on cards, test each guess against interviews, numbers and observations, link the idea to the problem it solves, see the same cards as a list, set your features against your rivals' in a matrix, let North Star suggest an order by impact, effort and evidence, and give tasks a name and a day. The agent reads every card, link, document and conversation, down to the bottom, and answers with the evidence it used. Live, in the browser: [open North Star](https://north-star.atem-lab.com/).
+- [Orrery](https://atem-lab.com/#orrery): the context layer for AI. Your company has AI, and it's intelligent enough; what it lacks is context: knowledge of your company, your people and how your processes really run (contracts, approvals, who owns which account, what was said in which thread). Orrery will give a whole company's AI that context, kept current. Coming soon; the waitlist is in the form on [the home page](https://atem-lab.com/#talk).
+
+## Company
+
+- Founders: Atahan Kılıç (co-founder, M.Sc. Informatics, Technical University of Munich) and Melike Köse (co-founder, M.Sc. Management & Technology, Technical University of Munich).
+- ATEM is built within Manage and More, UnternehmerTUM's entrepreneurship programme in Munich.
+- Contact: the form on [the home page](https://atem-lab.com/#talk) (North Star, Orrery, or anything else; English or German).
+- Code: [github.com/atem-lab](https://github.com/atem-lab)
+
+## Pages
+
+- [Home](https://atem-lab.com/): what ATEM is, why, North Star, Orrery, who we are, talk to us
+- [North Star](https://atem-lab.com/north-star/): how North Star works, step by step
+- [Startseite (Deutsch)](https://atem-lab.com/de/)
+- [North Star (Deutsch)](https://atem-lab.com/de/north-star/)
+
+## Optional
+
+- [Impressum](https://atem-lab.com/impressum)
+- [Privacy](https://atem-lab.com/privacy)
+- [Terms](https://atem-lab.com/terms)

@@ -5,15 +5,15 @@
 <!-- The way to North Star and back is one movement (kit pass.js): this keeps the browser's transition between the pages. -->
 <script>addEventListener('pagereveal',function(e){var v=e.viewTransition;window.atemReveal=v||null;if(v&&location.hash.indexOf('#atem-pass=')===0){v.types&&v.types.add('atem-pass');v.ready.then(function(){window.atemHold=document.documentElement.animate([{clipPath:'circle(0px at 50% 50%)'},{clipPath:'circle(0px at 50% 50%)'}],{duration:2000,pseudoElement:'::view-transition-new(root)'})},function(){})}},{once:true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATEM · North Star und Orrery</title>
-<meta name="description" content="ATEM ist ein Software-Lab. North Star ist ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein Agent, der alles davon kennt. Orrery, die Kontextschicht für KI, kommt demnächst.">
+<title>ATEM · Software-Lab für KI-Kontext: North Star und Orrery</title>
+<meta name="description" content="ATEM ist ein Software-Lab in München: Werkzeuge, die KI den Kontext für die Arbeit geben. North Star: ein Arbeitsbereich für deine Idee, mit KI-Agent. Orrery: die Kontextschicht für KI, kommt bald.">
 <script>(function(){try{var w=localStorage.getItem('lang')||(/^de/i.test(navigator.language||'')?'de':'en'),r=document.referrer,i=r&&new URL(r).origin===location.origin;if(!/^\/de(\/|$)/.test(location.pathname)&&w==='de'&&!i)location.replace('/de'+location.pathname+location.search+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lang a');if(a)try{localStorage.setItem('lang',a.lang)}catch(e){}})})()</script>
 <link rel="canonical" href="https://atem-lab.com/de/">
 <link rel="alternate" hreflang="en" href="https://atem-lab.com/"><link rel="alternate" hreflang="de" href="https://atem-lab.com/de/"><link rel="alternate" hreflang="x-default" href="https://atem-lab.com/">
 <meta name="theme-color" content="#000000">
 <meta property="og:site_name" content="ATEM">
-<meta property="og:title" content="ATEM · North Star und Orrery">
-<meta property="og:description" content="North Star, ein Arbeitsbereich für deine Idee, und Orrery, die Kontextschicht für KI.">
+<meta property="og:title" content="ATEM · Software-Lab für KI-Kontext: North Star und Orrery">
+<meta property="og:description" content="North Star, ein Arbeitsbereich für deine Idee mit einem KI-Agenten, der alles davon kennt, und Orrery, die Kontextschicht für KI. Von ATEM, einem Software-Lab in München.">
 <meta property="og:url" content="https://atem-lab.com/de/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE"><meta property="og:locale:alternate" content="en_US">
@@ -26,11 +26,31 @@
 <link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
 <link rel="manifest" href="/site.webmanifest?v=7">
+<!-- Structured data: who ATEM is, who makes it, what it makes (North Star's page describes North Star in full), the site
+     and this page. scripts/de.py writes the German twin's from it: change a sentence here, change its German there. -->
 <script type="application/ld+json">
 { "@context": "https://schema.org", "@graph": [
-  { "@type": "Organization", "@id": "https://atem-lab.com/#org", "name": "ATEM", "alternateName": ["ATEM Lab", "atem-lab"], "url": "https://atem-lab.com/", "logo": "https://atem-lab.com/icon-512.png", "sameAs": ["https://github.com/atem-lab"] },
+  { "@type": "Organization", "@id": "https://atem-lab.com/#org", "name": "ATEM", "alternateName": ["ATEM Lab", "atem-lab"], "url": "https://atem-lab.com/", "logo": "https://atem-lab.com/icon-512.png", "image": "https://atem-lab.com/og.png?v=3",
+    "description": "ATEM ist ein Software-Lab in München. Es baut Werkzeuge, die KI den Kontext geben, den sie braucht, um bei der Arbeit nützlich zu sein: North Star und Orrery.",
+    "slogan": "KI ist klug genug. Ihr fehlt Kontext.",
+    "address": { "@type": "PostalAddress", "addressLocality": "München", "addressCountry": "DE" },
+    "founder": [{ "@id": "https://atem-lab.com/#atahan" }, { "@id": "https://atem-lab.com/#melike" }],
+    "knowsAbout": ["Künstliche Intelligenz", "Kontext für KI", "KI-Agenten", "Unternehmenswissen", "Product Discovery", "Ideenvalidierung"],
+    "contactPoint": { "@type": "ContactPoint", "contactType": "customer support", "url": "https://atem-lab.com/de/#talk", "availableLanguage": ["Deutsch", "Englisch"] },
+    "sameAs": ["https://github.com/atem-lab"] },
+  { "@type": "Person", "@id": "https://atem-lab.com/#atahan", "name": "Atahan Kılıç", "jobTitle": "Mitgründer", "worksFor": { "@id": "https://atem-lab.com/#org" }, "image": "https://atem-lab.com/team/atahan.webp",
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Technische Universität München", "url": "https://www.tum.de/" }, "sameAs": ["https://www.linkedin.com/in/atahan-kilic", "https://atahankilc.github.io/"] },
+  { "@type": "Person", "@id": "https://atem-lab.com/#melike", "name": "Melike Köse", "jobTitle": "Mitgründerin", "worksFor": { "@id": "https://atem-lab.com/#org" }, "image": "https://atem-lab.com/team/melike.webp",
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Technische Universität München", "url": "https://www.tum.de/" }, "sameAs": ["https://www.linkedin.com/in/melike-k%C3%B6se/"] },
+  { "@type": "SoftwareApplication", "@id": "https://atem-lab.com/north-star/#app", "name": "North Star", "url": "https://atem-lab.com/de/north-star/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web",
+    "description": "Ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein KI-Agent, der alles davon kennt.", "publisher": { "@id": "https://atem-lab.com/#org" } },
+  { "@type": "SoftwareApplication", "@id": "https://atem-lab.com/#orrery", "name": "Orrery", "url": "https://atem-lab.com/de/#orrery", "applicationCategory": "BusinessApplication", "operatingSystem": "Web",
+    "description": "Orrery ist die Kontextschicht für KI: Sie gibt der KI deiner Firma Wissen über deine Firma, deine Leute und wie eure Prozesse wirklich laufen. Kommt bald; trag dich in die Warteliste ein.", "publisher": { "@id": "https://atem-lab.com/#org" } },
   { "@type": "WebSite", "@id": "https://atem-lab.com/de/#site", "url": "https://atem-lab.com/de/", "name": "ATEM", "alternateName": "ATEM Lab", "inLanguage": "de",
-    "description": "ATEM ist ein Software-Lab. North Star ist ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein Agent, der alles davon kennt. Orrery, die Kontextschicht für KI, kommt demnächst.", "publisher": { "@id": "https://atem-lab.com/#org" } }
+    "description": "ATEM ist ein Software-Lab in München: Werkzeuge, die KI den Kontext für die Arbeit geben. North Star: ein Arbeitsbereich für deine Idee, mit KI-Agent. Orrery: die Kontextschicht für KI, kommt bald.", "publisher": { "@id": "https://atem-lab.com/#org" } },
+  { "@type": "WebPage", "@id": "https://atem-lab.com/de/#page", "url": "https://atem-lab.com/de/", "name": "ATEM · Software-Lab für KI-Kontext: North Star und Orrery", "inLanguage": "de",
+    "isPartOf": { "@id": "https://atem-lab.com/de/#site" }, "about": { "@id": "https://atem-lab.com/#org" }, "mentions": [{ "@id": "https://atem-lab.com/north-star/#app" }, { "@id": "https://atem-lab.com/#orrery" }],
+    "primaryImageOfPage": { "@type": "ImageObject", "url": "https://atem-lab.com/og.png?v=3", "width": 1200, "height": 630 } }
 ] }
 </script>
 <script>document.documentElement.classList.add('js')</script>
@@ -111,6 +131,8 @@
 
   /* 1. What we are. */
   .hero { align-content: end; }
+  /* Its heading is both giant lines (the name and what it is), set as the block sets them. */
+  .hero h1 { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: inherit; font-size: inherit; }
 
   /* 2. Why. */
   .red { color: var(--red); }
@@ -463,8 +485,7 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
   <!-- 1. What we are, in one breath. -->
   <section class="page hero" id="top">
     <div class="block">
-      <span class="big ext" style="--s: 15">ATEM<span class="slab"></span></span>
-      <h1 class="big cond" style="--s: 9.7">Ein Software-Lab</h1>
+      <h1><span class="big ext" style="--s: 15">ATEM<span class="slab"></span></span> <span class="big cond" style="--s: 9.7">Ein Software-Lab</span></h1>
       <p class="lead">Wir sind ein junges Software-Lab. Wir bauen Werkzeuge, die KI den Kontext geben, den sie braucht, um bei der Arbeit nützlich zu sein. <a href="#talk">Erzähl uns, woran du arbeitest.</a></p>
     </div>
   </section>
@@ -487,7 +508,7 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
     <div class="intro">
       <div class="lead-in shade">
         <h2 class="ns-face">North Star <span class="state">Live</span></h2>
-        <p class="say">Ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein Agent, der alles davon kennt.</p>
+        <p class="say">Ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein KI-Agent, der alles davon kennt.</p>
         <div class="acts"><a class="go" href="/de/north-star/">So funktioniert’s<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a class="go line" href="#talk" data-topic="north-star">Sprich mit uns</a></div>
       </div>
     </div>
@@ -564,8 +585,8 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
     <h2 class="big cond" style="--s: 8">Wer wir sind</h2>
     <div class="wc-lead"><p class="lead">Wir stehen am Anfang, und das ist uns recht. Was wir als Nächstes bauen, formen die Menschen, die jetzt mit uns sprechen: die Probleme, die sie mitbringen, die Ideen, bei denen sie feststecken, die Dinge, die noch nicht funktionieren.</p><a class="go wgo" href="#talk">Sprich mit uns<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></div>
     <div class="wc-people">
-      <div class="cp"><div class="ring"><img src="/team/atahan.webp" loading="lazy" decoding="async" alt="Atahan Kılıç" class="a"></div><div><h3>Atahan Kılıç</h3><p class="role">Mitgründer</p><p class="edu"><b>TUM</b>M.Sc. Informatik</p><p class="links"><a href="https://www.linkedin.com/in/atahan-kilic" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a href="https://atahankilc.github.io/" rel="noopener">Website<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
-      <div class="cp"><div class="ring"><img src="/team/melike.webp" loading="lazy" decoding="async" alt="Melike Köse"></div><div><h3>Melike Köse</h3><p class="role">Mitgründerin</p><p class="edu"><b>TUM</b>M.Sc. Management &amp; Technology</p><p class="links"><a href="https://www.linkedin.com/in/melike-k%C3%B6se/" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
+      <div class="cp"><div class="ring"><img src="/team/atahan.webp" width="384" height="384" loading="lazy" decoding="async" alt="Atahan Kılıç" class="a"></div><div><h3>Atahan Kılıç</h3><p class="role">Mitgründer</p><p class="edu"><b>TUM</b>M.Sc. Informatik</p><p class="links"><a href="https://www.linkedin.com/in/atahan-kilic" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a href="https://atahankilc.github.io/" rel="noopener">Website<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
+      <div class="cp"><div class="ring"><img src="/team/melike.webp" width="480" height="480" loading="lazy" decoding="async" alt="Melike Köse"></div><div><h3>Melike Köse</h3><p class="role">Mitgründerin</p><p class="edu"><b>TUM</b>M.Sc. Management &amp; Technology</p><p class="links"><a href="https://www.linkedin.com/in/melike-k%C3%B6se/" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
     </div>
     <div class="mm"><span class="k">Entsteht bei</span><span><b>Manage and More</b>, dem Entrepreneurship-Programm von UnternehmerTUM in München</span><a href="https://www.manageandmore.de" rel="noopener">manageandmore.de<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></div>
   </section>

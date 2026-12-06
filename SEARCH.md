@@ -1,0 +1,29 @@
+# Search: decisions and what is still to do
+
+How the site is found, what was decided and why, and what waits. How to keep titles, structured data and `llms.txt`
+up to date is in the README.
+
+## Decided
+
+- **Orrery has no page of its own yet** (2026-12-06). Orrery is still an idea. An empty page with no link to it from
+  ATEM's pages would not help: search engines find and weigh a page by the links to it, and leave a page with little in
+  it out of the index ("crawled, currently not indexed", or a soft 404). Until then Orrery is the home page's section
+  (`/#orrery`) and a `SoftwareApplication` in the home page's structured data. Make `/orrery/` (and `/de/orrery/`, in
+  `sitemap.xml` with `hreflang`) when there is something real to say and show, linked from the home page.
+- **"ATEM" alone won't rank.** The name is shared with Blackmagic Design's ATEM switchers, ATEM Structural Discovery
+  (atem.bio) and atem.com. Titles and descriptions therefore carry what we do (software lab, AI context, context layer
+  for AI, AI agent, idea workspace), and the structured data names ATEM Lab and atem-lab as other names.
+
+## To do
+
+- **LinkedIn company page**: there is none yet (2026-12-06). Once there is, add its address to the Organization's
+  `sameAs` in `index.html`'s structured data (the German page follows through `scripts/de.py`) and to `llms.txt`.
+- **Links to the site from elsewhere** (for a new site these count more than anything on it):
+  - the founders' LinkedIn profiles (Experience: ATEM, with https://atem-lab.com) and atahankilc.github.io link here;
+  - Manage and More / UnternehmerTUM: ask to be listed among the programme's teams, with a link;
+  - the GitHub organisation's profile (github.com/atem-lab): website field and a profile README naming North Star;
+  - Product Hunt: launch North Star there when it is ready for strangers (a launch day brings visitors and a lasting link);
+  - startup directories once there is something to show: Crunchbase, Dealroom, TUM's and Munich's startup lists.
+- **After each change to titles or structured data**: Google Search Console, URL inspection, request indexing for the
+  changed pages; check Enhancements for structured data errors. (A "Software app" warning for a missing rating is
+  expected and harmless: there are no ratings to show.)
