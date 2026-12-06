@@ -173,7 +173,8 @@ HOME = [
 ] + SORRY
 
 NORTH_STAR = [
-    ('aria-label="ATEM, home"', 'aria-label="ATEM, Startseite"', 1),
+    # The name's label says what it shows (ATEM, North Star), then where it goes.
+    ('aria-label="ATEM North Star, home"', 'aria-label="ATEM North Star, Startseite"', 1),
     ('<a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>', '<a href="/privacy">Datenschutz</a><a href="/terms">Bedingungen</a></nav>', 1),
     ('<html lang="en">', '<html lang="de">', 1),
     # The title, also the structured data's WebPage name; og:title is the title without "· ATEM".
