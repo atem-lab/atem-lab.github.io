@@ -206,7 +206,7 @@
      rules so it wins even if a slide's type was given. */
   html:active-view-transition-type(atem-pass)::view-transition-group(root) { animation: none; }
   html:active-view-transition-type(atem-pass)::view-transition-old(root), html:active-view-transition-type(atem-pass)::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-  .go { display: inline-block; color: #000; text-decoration: none; text-transform: uppercase; font-weight: 900; font-stretch: 110%; font-size: clamp(14px, calc(var(--u) * 0.9), 26px); padding: 0.75em 1.1em 0.7em; }
+  .go { display: inline-block; color: #000; text-decoration: none; text-transform: uppercase; font-weight: 900; font-stretch: 110%; font-size: clamp(14px, calc(var(--u) * 0.9), 26px); line-height: 1.2; padding: 0.75em 1.1em 0.7em; } /* as North Star's page's .cta */
   .go.line { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 2px var(--paper); }
   .go.line:hover { color: #000; }
 
@@ -265,7 +265,7 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
 /* The first button says what it will do: on the home page "See how it works", while it opens "Open North Star" (as on
    that page). Both words share one cell, the button as wide as the longer. */
 .ya-l { display: inline-grid; overflow: hidden; vertical-align: top; }
-.ya-l > span { grid-area: 1 / 1; transition: transform 520ms cubic-bezier(0.7, 0, 0.2, 1), opacity 300ms; }
+.ya-l > span { grid-area: 1 / 1; white-space: nowrap; transition: transform 520ms cubic-bezier(0.7, 0, 0.2, 1), opacity 300ms; }
 .ya-l > span + span { transform: translateY(110%); opacity: 0; }
 .ya-going .ya-l > span:first-child { transform: translateY(-110%); opacity: 0; }
 .ya-going .ya-l > span + span { transform: none; opacity: 1; }
@@ -1053,6 +1053,9 @@ const lazily = (page, make) => {
     const stop = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
     addEventListener('wheel', stop, { capture: true, passive: false }); addEventListener('keydown', stop, true);
     root.classList.add('ya-opening'); page.classList.add('ya-going');
+    // The button narrows with its words, to the width "Open North Star" has on North Star's page (the two labels stand in
+    // one cell, as wide as the longer).
+    { const yl = $('.ya-l', open), to = yl && yl.lastElementChild.firstChild; if (to) { const r = document.createRange(); r.selectNodeContents(to); yl.style.width = yl.getBoundingClientRect().width + 'px'; yl.getBoundingClientRect(); yl.style.transition = 'width 520ms cubic-bezier(0.7, 0, 0.2, 1)'; yl.style.width = r.getBoundingClientRect().width + 'px'; } }
     const home = $('.bar .home');
     if (home && !$('.ya-name', home)) {
       // ATEM and its cursor as they are, kept aside; North Star's name (kit name.css) in their place, clipped to ATEM.
