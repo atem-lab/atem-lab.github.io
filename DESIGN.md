@@ -177,7 +177,7 @@ Black stone, paper white, and two product colours used only where their product 
 - **Say** (800, `say` size, line-height 1.08, width 88 %): the sentence that follows a heading.
 - **Body** (600, `body` size, line-height 1.3, width 94 %): paragraphs, at most about 34em wide.
 - **Label** (800, uppercase, letter-spacing 0.04em, width 112 %): bar links, footer links, form labels, buttons (buttons at 900, width 110 %).
-- **Mono label** (500, uppercase, letter-spacing 0.08–0.12em): kickers such as WHAT WE BELIEVE and BUILT WITHIN.
+- **Mono label** (500, uppercase, letter-spacing 0.08–0.12em): kickers such as BUILT WITHIN.
 
 ### Named Rules
 **The One Face Rule.** Mona Sans sets everything except the name (ATEM and its line), product names and mono labels; change width and weight before reaching for another face.

@@ -182,8 +182,6 @@
   .hero .lead a { font-weight: 900; text-decoration-thickness: 0.08em; }
   .why .lead { font-size: var(--body); }
   /* A small label over the page's first line: the mono of the products' screens, quiet. */
-  .kick { display: flex; align-items: center; gap: 0.7em; margin-bottom: calc(var(--m) * 0.15); font: 500 clamp(12px, calc(var(--u) * 0.78), 20px)/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--mute); text-shadow: 0 0 10px #000; }
-  .kick::before { content: ''; width: 0.6em; height: 0.6em; background: var(--red); }
   .cols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--m) * 1.2); }
 
   /* 3 & 4. The products: faces. */
@@ -532,7 +530,6 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   <!-- 2. Why. -->
   <section class="page why" id="why">
     <div class="block">
-      <p class="kick">Woran wir glauben</p>
       <h2 class="big cond" style="--s: 8">KI ist klug genug.</h2>
       <span class="big cond red" style="--s: 8">Ihr fehlt <span class="sel">Kontext</span><span class="dot">.</span></span>
       <div class="lead cols2">

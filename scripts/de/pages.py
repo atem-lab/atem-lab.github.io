@@ -79,7 +79,6 @@ HOME = [
     ('We’re an early-stage software lab. We build tools that give AI the context it needs to be useful at work. <a href="#talk">Tell us what you’re working on.</a>',
      'Wir sind ein junges Software-Lab. Wir bauen Werkzeuge, die KI den Kontext geben, den sie braucht, um bei der Arbeit nützlich zu sein. <a href="#talk">Erzähl uns, woran du arbeitest.</a>', 1),
     # 2. Why.
-    ('<p class="kick">What we believe</p>', '<p class="kick">Woran wir glauben</p>', 1),
     ('>AI is smart enough.</h2>', '>KI ist klug genug.</h2>', 1),
     ('>What it lacks is <span class="sel">context</span>', '>Ihr fehlt <span class="sel">Kontext</span>', 1),
     ('<p>Most companies aren’t getting much out of AI yet. Not because the models aren’t intelligent: they are. Because they know nothing about <strong>you</strong>: your company, your people, your ideas, and how your work really gets done.</p>',
