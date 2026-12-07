@@ -274,6 +274,19 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
 html.ya-opening .dots, html.ya-opening .bar nav { opacity: 0; transition: opacity 400ms; pointer-events: none; }
 /* North Star's name as its page's bar has it (the kit's name.css, at that page's size: ATEM as large as here), so
    nothing moves when the page changes: ATEM's cursor gives way, and the bar, North Star and its cursor open after it. */
+/* On North Star's and Orrery's pages of this one, the bar's cursor types the product after ATEM and takes it back on
+   leaving, so the bar reads as that product's own page has it. ATEM never changes; what follows it is the kit's
+   name.css at North Star's size m (ATEM there is 0.9946 m, so m is 1 em / 0.9946 here): the bar 0.09 m wide and 1.04 m
+   tall, 0.32 m either side, its foot 0.18 m under the baseline; North Star in JetBrains Mono at m; orrery in Major Mono
+   Display, capitals as tall as ATEM's; and the cursor a terminal cell, 0.52 × 1.04 m, its foot 0.18 m down. */
+.bar .home .hm-tail { display: inline-flex; align-items: baseline; white-space: pre; font-size: calc(1em / 0.9946); }
+.bar .home .hm-bar { display: none; position: relative; top: 0.18em; width: 0.09em; height: 1.04em; margin: -1.04em 0.32em 0; background: currentColor; }
+.bar .home[data-of] .hm-bar { display: inline-block; }
+.bar .home .hm-of { color: var(--hm-tone); text-transform: none; }
+.bar .home[data-of=ns] { --hm-tone: var(--cyan); } .bar .home[data-of=orrery] { --hm-tone: var(--red); }
+.bar .home[data-of=ns] .hm-of { font: 400 1em/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: -0.045em; }
+.bar .home[data-of=orrery] .hm-of { font: 400 1.0422em/1 'Major Mono Display', ui-monospace, monospace; letter-spacing: 0; text-transform: lowercase; }
+.bar .home[data-of] .slab { position: relative; top: 0.181em; width: 0.5228em; height: 1.0456em; margin: -1.0456em 0 0 0.0603em; background: var(--hm-tone); }
 .bar .home .ya-name { display: none; font-size: calc(1em / 0.9946); line-height: 1.3; }
 .bar .home .ya-name .lab { line-height: 1.3; }
 .bar .home .ya-name .of { text-transform: none; }
@@ -310,12 +323,12 @@ canvas.ya-glyphs { position: fixed; inset: 0; width: 100%; height: 100%; z-index
 .yo-a { position: relative; width: 100%; display: grid; gap: calc(var(--u) * 0.9); padding: calc(var(--u) * 1.3) calc(var(--u) * 1.5) calc(var(--u) * 1.4); border-radius: calc(var(--u) * 1.4); background: rgba(8, 8, 10, 0.9); box-shadow: inset 0 0 0 1px #2a2a2e, 0 30px 80px -10px #000; }
 .yo-who { display: flex; align-items: center; gap: 0.7em; font: 500 clamp(11px, calc(var(--u) * 0.72), 19px)/1 var(--mono); color: #9a9894; text-transform: none; text-align: left; cursor: pointer; }
 .yo-who i { width: 0.7em; height: 0.7em; border-radius: 50%; background: #6d6b67; transition: background 400ms; }
-.yo-c { margin-left: auto; display: inline-flex; align-items: center; gap: 0.6em; padding: 0.45em 0.5em 0.45em 0.8em; border-radius: 99em; box-shadow: inset 0 0 0 1px #3a3a3e; transition: box-shadow 400ms, color 400ms; }
+.yo-c { margin-left: auto; display: inline-flex; align-items: center; gap: 0.6em; transition: color 400ms; }
 .yo-c b { font-weight: 500; }
 .yo-c em { position: relative; width: 2.2em; height: 1.2em; border-radius: 99em; background: #2c2c30; transition: background 400ms; }
 .yo-c em::after { content: ''; position: absolute; left: 0.15em; top: 0.15em; width: 0.9em; height: 0.9em; border-radius: 50%; background: #8a8884; transition: transform 400ms cubic-bezier(0.5, 0, 0.2, 1), background 400ms; }
 .yo-who[aria-checked=true] i { background: var(--or); }
-.yo-who[aria-checked=true] .yo-c { color: var(--paper); box-shadow: inset 0 0 0 1px var(--or); }
+.yo-who[aria-checked=true] .yo-c { color: var(--paper); }
 .yo-who[aria-checked=true] .yo-c em { background: var(--or); }
 .yo-who[aria-checked=true] .yo-c em::after { transform: translateX(1em); background: #fff; }
 .yo-who { position: relative; } .yo-who::after { content: ''; position: absolute; inset: -0.45em 0; } /* its hit area: a finger's height */
@@ -488,7 +501,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
 </head>
 <body><canvas class="field" aria-hidden="true"></canvas>
 <header class="bar">
-  <a class="home mark" href="#top" aria-label="ATEM, home"><span class="atem-a">A</span><span class="atem-t">T</span><span class="atem-e">E</span>M<span class="slab"></span></a>
+  <a class="home mark" href="#top" aria-label="ATEM, home"><span class="atem-a">A</span><span class="atem-t">T</span><span class="atem-e">E</span>M<span class="hm-tail" aria-hidden="true"><span class="hm-bar"></span><span class="hm-of"></span></span><span class="slab"></span></a>
   <nav aria-label="Pages">
     <a class="pn prod" href="#north-star" style="--tone: var(--cyan)">North Star</a><a class="pn prod" href="#orrery" style="--tone: var(--red)">Orrery</a>
     <span class="sep" aria-hidden="true"></span>
@@ -704,11 +717,28 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   // The stone wears the colour of the page on screen (a product's), and none elsewhere. The backdrop (the module at the end) may not have
   // started yet when the first page is marked: it takes window.hue when it starts.
   const hue = () => { window.hue = pages[at].dataset.hue || null; if (window.tone) window.tone(window.hue); };
+  // The bar's cursor types the product of the page on screen after ATEM, and takes it back: one letter a step, the
+  // bar first and last; a turn mid-word deletes what was typed, then types the new one.
+  const typeProd = (() => {
+    const home = document.querySelector('.bar .home'), out = home.querySelector('.hm-of'), LABEL = { ns: 'North Star', orrery: 'orrery' };
+    let want = '', timer = 0;
+    const step = () => {
+      timer = 0;
+      const has = home.dataset.of || '', text = out.textContent;
+      if (has && has !== want) { if (text) out.textContent = text.slice(0, -1); else delete home.dataset.of; }
+      else if (!has && want) home.dataset.of = want;
+      else if (has && text.length < LABEL[has].length) out.textContent = LABEL[has].slice(0, text.length + 1);
+      else return;
+      timer = setTimeout(step, home.dataset.of && home.dataset.of !== want ? 35 : 70);
+    };
+    return (k) => { want = k || ''; if (!timer) step(); };
+  })();
   const mark = () => {
     [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === at));
     document.querySelectorAll('.bar nav .pn').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + pages[at].id));
     pages[at].classList.add('on');
     root.classList.toggle('at-talk', pages[at].id === 'talk');
+    { const k = { 'north-star': 'ns', orrery: 'orrery' }[pages[at].id]; if (k) root.dataset.prod = k; else delete root.dataset.prod; typeProd(k); }
     hue();
     addr();
   };
@@ -1023,7 +1053,7 @@ const lazily = (page, make) => {
       const n = document.createElement('span'); n.className = 'name ya-name'; n.dataset.of = 'ns'; n.setAttribute('aria-hidden', 'true');
       n.innerHTML = '<span class="lab"><span class="atem-a">A</span><span class="atem-t">T</span><span class="atem-e">E</span>M</span><span class="slash"></span><span class="of">North Star</span>'; home.append(n);
     }
-    if (home) { home.classList.add('ya-lock'); const n = $('.ya-name', home), l = $('.lab', n); prop(n, '--yw', (l.getBoundingClientRect().right - n.getBoundingClientRect().left) + 'px'); requestAnimationFrame(() => requestAnimationFrame(() => home.classList.add('ya-show'))); }
+    if (home) { home.classList.add('ya-lock'); const n = $('.ya-name', home), l = $('.lab', n); prop(n, '--yw', (root.dataset.prod === 'ns' ? n.getBoundingClientRect().width + 20 : l.getBoundingClientRect().right - n.getBoundingClientRect().left) + 'px'); requestAnimationFrame(() => requestAnimationFrame(() => home.classList.add('ya-show'))); }
     const g = await ready();
     // Started now, at the stone's own moment, from that moment's glyphs (fresh), not eased from the frame drawn on hover.
     // (Its pace is read from that start: its time still says the paused frame drawn on hover until a new one is drawn, and

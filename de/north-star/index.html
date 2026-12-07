@@ -78,11 +78,11 @@ html.from-home::view-transition-group(root){animation:none}html.from-home::view-
 html:active-view-transition-type(atem-pass)::view-transition-group(root) { animation: none; }
 html:active-view-transition-type(atem-pass)::view-transition-old(root), html:active-view-transition-type(atem-pass)::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
-/* The bar as tall as the home page's, and ATEM in it the same size and in the same place (a view transition slides one into the other). --hu is the home page's unit, --hb its bar's height, --hm its margin; ATEM is 1.016 of the name's size. */
+/* The bar as tall as the home page's, and ATEM in it the same size and in the same place (a view transition slides one into the other). --hu is the home page's unit, --hb its bar's height, --hm its margin; ATEM is 0.9946 of the name's size (name.css). */
 /* --bf is the home bar's font size and --lf its name's: the home bar's padding is its margin less .55 of --bf, and the
    name stands .3 of --lf in from there, so the name starts at that sum here too; its line as tall as the home name's. */
 :root{--hu:min(1vw,1.75vh);--hb:max(46px,calc(var(--hu)*2.8));--hm:calc(var(--hu)*2.2);--bf:clamp(11px,calc(var(--hu)*.62),17px);--lf:max(18px,calc(var(--hu)*1.25))}
-.mast{height:var(--hb);padding:0 var(--hm) 0 calc(var(--hm) - var(--bf)*.55 + var(--lf)*.3)}.mast .name{font-size:calc(var(--lf)/1.016);line-height:1.3}.mast .name .lab{line-height:1.3}
+.mast{height:var(--hb);padding:0 var(--hm) 0 calc(var(--hm) - var(--bf)*.55 + var(--lf)*.3)}.mast .name{font-size:calc(var(--lf)/0.9946);line-height:1.3}.mast .name .lab{line-height:1.3}
 @media(max-width:760px){:root{--hb:48px;--hm:18px;--bf:11.5px;--lf:18px}}
 
 /* Everything around the story speaks the home page's language (2026-12-05): Mona Sans in heavy condensed capitals,
