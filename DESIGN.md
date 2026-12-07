@@ -17,7 +17,7 @@ typography:
   display:
     fontFamily: "Mona Sans, Helvetica Neue, Arial, sans-serif"
     fontSize: "calc(min(1vw, 1.75vh) * 8)"
-    fontWeight: 900
+    fontWeight: 700
     lineHeight: 0.9
     letterSpacing: "-0.01em"
     fontVariation: "'wdth' 75"
@@ -34,7 +34,7 @@ typography:
   say:
     fontFamily: "Mona Sans, Helvetica Neue, Arial, sans-serif"
     fontSize: "clamp(19px, calc(min(1vw, 1.75vh) * 1.65), 48px)"
-    fontWeight: 800
+    fontWeight: 600
     lineHeight: 1.08
     letterSpacing: "-0.012em"
     fontVariation: "'wdth' 88"
@@ -134,7 +134,7 @@ the foot of the stone, with black words and a plain form.
 
 **Key Characteristics:**
 - One locked page per screen; every size follows `--u`, which tracks the width but never outgrows the height, so each page fits the screen it is on.
-- Giant uppercase lines at width 75 % (condensed) or 125 % (the mark), weight 900, shrunk by script only if still too wide.
+- Giant uppercase lines at width 75 % (condensed) or 125 % (the mark), weight 700, shrunk by script only if still too wide.
 - Words on the stone carry a soft black text shadow instead of a backing box.
 - Each product is shown as an orbit round its name or its question: North Star's page's own opening, closed small, which "See how it works" opens into that page; Orrery's sources, far out until Orrery pulls three of them in.
 - Square buttons whose ground fills in from the left; no glow, no rounded buttons.
@@ -168,13 +168,13 @@ Black stone, paper white, and two product colours used only where their product 
 **Name Font:** Plus Jakarta Sans at 520 (from the kit's name.css), for ATEM and the line under it on the first page only
 **Label/Mono Font:** JetBrains Mono for small labels and the products' controls; Major Mono Display for Orrery's name only
 
-**Character:** one face doing every job by width and weight: condensed 900 for statements,
+**Character:** one face doing every job by width and weight: condensed 700 for statements,
 88–94 % for reading text. Mono appears only where something is a label or a product's own voice.
 
 ### Hierarchy
-- **Display** (900, `--u` × 8, line-height 0.9, uppercase, width 75 %): one statement per page (WHY, TEAM, TALK TO US).
+- **Display** (700, `--u` × 8, line-height 0.9, uppercase, width 75 %): one statement per page (WHY, TEAM, TALK TO US).
 - **Mark** (Plus Jakarta Sans 520, `--u` × 15, letters spaced by hand as the kit's name.css): ATEM with its block cursor (0.43 × 0.86 em, a little over the capitals), which blinks; on the first page only, then small in the bar (blinking there too). Under it "a software lab", in lower case, in the same face and weight at `--u` × 6.4.
-- **Say** (800, `say` size, line-height 1.08, width 88 %): the sentence that follows a heading.
+- **Say** (600, `say` size, line-height 1.08, width 88 %): the sentence that follows a heading.
 - **Body** (600, `body` size, line-height 1.3, width 94 %): paragraphs, at most about 34em wide.
 - **Label** (800, uppercase, letter-spacing 0.04em, width 112 %): bar links, footer links, form labels, buttons (buttons at 900, width 110 %).
 - **Mono label** (500, uppercase, letter-spacing 0.08–0.12em): kickers such as BUILT WITHIN.
@@ -236,7 +236,7 @@ the portraits (circles), and Orrery's context switch (a pill, as the product's o
 - **Orrery:** your company's context going round one question on two rings with dotted tracks, far out and blurred while your AI answers in general; then Orrery is switched on, the rings sharpen, the three sources the answer needs light up at the front and fly into a dock under the answer, which cites them. The answer's box keeps the room of its longer version from the start, so only the dock grows it.
 
 ### Founder row
-- A 9u circle portrait in colour, the name in condensed 900 capitals, role with a round dot, the degree with TUM in bold, links as underlined words with a small arrow. Two founders sit side by side, divided by a hairline; on phones they stack.
+- A 9u circle portrait in colour, the name in condensed 700 capitals, role with a round dot, the degree with TUM in bold, links as underlined words with a small arrow. Two founders sit side by side, divided by a hairline; on phones they stack.
 
 ## Do's and Don'ts
 

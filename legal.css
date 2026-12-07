@@ -44,7 +44,7 @@ nav a[aria-current]::after { transform: scaleX(1); }
 /* The title: one giant condensed line (or two) at the foot of the stone. */
 main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; }
 .intro { min-height: calc(var(--top) - var(--bar)); display: flex; flex-direction: column; justify-content: flex-end; gap: calc(var(--m) * 0.45); padding: var(--m) var(--m) calc(var(--m) * 1.1); text-shadow: 0 0 14px #000, 0 0 4px #000; }
-h1 { margin: 0; max-width: 100%; font-size: clamp(52px, 9.5vw, 200px); font-weight: 900; font-stretch: 75%; line-height: 0.88; letter-spacing: -0.01em; text-transform: uppercase; overflow-wrap: break-word; hyphens: manual; }
+h1 { margin: 0; max-width: 100%; font-size: clamp(52px, 9.5vw, 200px); font-weight: 700; font-stretch: 75%; line-height: 0.88; letter-spacing: -0.01em; text-transform: uppercase; overflow-wrap: break-word; hyphens: manual; }
 .intro .sub { margin: 0; font: 500 clamp(12px, 0.78vw, 20px)/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
 
 /* The sheet: black words on paper, one column wide enough to read. */
@@ -63,7 +63,7 @@ address { font-style: normal; font-weight: 650; font-size: 1.15em; line-height: 
 .text a { overflow-wrap: anywhere; }
 code { font: 500 0.9em var(--mono); }
 /* Sections: a rule across, its number in mono, its name in condensed capitals. */
-h2 { display: flex; align-items: baseline; gap: 0.6em; margin: 2.2em 0 0.8em; padding-top: 0.7em; border-top: 2px solid #000; font-size: clamp(20px, 1.6vw, 40px); font-weight: 900; font-stretch: 80%; line-height: 1; text-transform: uppercase; }
+h2 { display: flex; align-items: baseline; gap: 0.6em; margin: 2.2em 0 0.8em; padding-top: 0.7em; border-top: 2px solid #000; font-size: clamp(20px, 1.6vw, 40px); font-weight: 700; font-stretch: 80%; line-height: 1; text-transform: uppercase; }
 h2 b { flex: none; font: 500 0.5em/1 var(--mono); letter-spacing: 0.08em; color: var(--ink-soft); }
 .foot { margin-top: 3em; font: 500 0.8em/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
 
