@@ -215,7 +215,8 @@
   .check input { all: unset; flex: none; width: 1em; height: 1em; cursor: pointer; }
   .note { font-weight: 600; font-size: 0.88em; }
   .sent { display: none; font-size: var(--say); font-weight: 800; font-stretch: 88%; line-height: 1.06; }
-  form.done > * { display: none; } form.done + .sent { display: block; }
+  /* Sent, the form gives its place to the answer, all of it (button and note too), until you choose to write again. */
+  form.done { display: none; } form.done + .sent { display: block; } .sent [hidden] { display: none; }
 
   /* 3 & 4. The products: the say line, the buttons and the names, as every product page has them. */
 .say { font-size: var(--say); line-height: 1.08; font-weight: 800; font-stretch: 88%; letter-spacing: -0.012em; }
@@ -477,6 +478,8 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   .msg button[disabled] { opacity: 0.55; cursor: progress; }
   .msg .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .sent small { display: block; margin-top: 0.6em; font-size: var(--body); font-weight: 600; }
+  .sent .again { display: inline-block; margin-top: 1.4em; padding: 0.3em 0; font-size: clamp(12px, calc(var(--u) * 0.72), 20px); font-weight: 800; letter-spacing: 0.04em; color: #000; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+  .sent .again:hover { text-decoration-thickness: 4px; } .sent .again:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
 </style>
 <script>addEventListener('pagereveal',function(e){if(!e.viewTransition||location.hash.indexOf('#atem-pass=')===0)return;var f='',a=self.navigation&&navigation.activation;try{f=new URL(a&&a.from&&a.from.url||document.referrer).pathname}catch(x){}var ns=/^\/(de\/)?north-star\/$/,home=/^\/(de\/)?$/,p=location.pathname;if(ns.test(p)&&home.test(f))e.viewTransition.types.add('next');else if(home.test(p)&&ns.test(f))e.viewTransition.types.add('back')})</script>
 </head>
@@ -584,7 +587,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
           </div>
           <div class="send"><p class="note" role="status">Only used to answer you. <a href="/privacy">Privacy</a></p><button type="submit">Send message<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></button></div>
         </form>
-        <p class="sent" tabindex="-1"><span class="thanks">Thank you. We’ll write back soon.</span><span class="taken" hidden>Received. We’ll look into it and write to you with our decision.</span><small hidden>Check your inbox too: a link there confirms your place on Orrery’s waitlist.</small></p></div>
+        <p class="sent" tabindex="-1"><span class="thanks">Thank you. We’ll write back soon.</span><span class="taken" hidden>Received. We’ll look into it and write to you with our decision.</span><small hidden>Check your inbox too: a link there confirms your place on Orrery’s waitlist.</small><button type="button" class="again">Write another message</button></p></div>
     </div>
     <footer>
       <nav aria-label="Legal"><a href="/impressum">Impressum</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
@@ -798,12 +801,15 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
         const listed = await listing;
         sent.querySelector('.thanks').hidden = report; sent.querySelector('.taken').hidden = !report;
         sent.querySelector('small').hidden = !listed;
-        msg.reset(); topic(); msg.classList.add('done'); layout(); sent.focus({ preventScroll: true });
+        msg.reset(); topic(); note.innerHTML = first; note.dataset.state = '';
+        msg.classList.add('done'); layout(); sent.focus({ preventScroll: true });
       } catch (err) {
         // A request that never got an answer is a TypeError in every browser; one we gave up on is an AbortError.
         say(err instanceof TypeError || err.name === 'AbortError' ? "Couldn't reach us. Try again." : err.message, 'error');
       } finally { clearTimeout(slow); button.disabled = false; }
     });
+    // Writing again brings back an empty form, its note as it first was.
+    sent.querySelector('.again').addEventListener('click', () => { msg.classList.remove('done'); layout(); msg.elements.name.focus({ preventScroll: true }); });
     msg.addEventListener('input', () => { if (note.dataset.state === 'error') { note.innerHTML = first; note.dataset.state = ''; } });
   }
 

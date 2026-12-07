@@ -150,6 +150,7 @@ HOME = [
     ('Also tell me when Orrery is ready', 'Sag mir auch, wenn Orrery fertig ist', 1),
     ('Only used to answer you. <a href="/privacy">Privacy</a>', 'Nur, um dir zu antworten. <a href="/privacy">Datenschutz</a>', 1),
     ('>Send message<svg', '>Nachricht senden<svg', 1),
+    ('>Write another message</button>', '>Noch eine Nachricht schreiben</button>', 1),
     ('<span class="thanks">Thank you. We’ll write back soon.</span><span class="taken" hidden>Received. We’ll look into it and write to you with our decision.</span><small hidden>Check your inbox too: a link there confirms your place on Orrery’s waitlist.</small>',
      '<span class="thanks">Danke. Wir schreiben dir bald zurück.</span><span class="taken" hidden>Eingegangen. Wir sehen es uns an und schreiben dir unsere Entscheidung.</span><small hidden>Schau auch in dein Postfach: Ein Link dort bestätigt deinen Platz auf der Warteliste für Orrery.</small>', 1),
     ("'north-star': 'Tell us about your idea, or where you’re stuck with it. Maybe you have an idea for an app but can’t tell if anyone needs it, or your team argues about priorities every week.',",
