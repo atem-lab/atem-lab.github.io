@@ -25,7 +25,7 @@ SORRY = [
 ]
 
 # (English, German, how many times the English stands in the page)
-# The home page: one locked page per screen (hero, why, North Star, Orrery, who we are, talk to us); the words of its
+# The home page: one locked page per screen (hero, why, North Star, Orrery, team, talk to us); the words of its
 # demos stand in its script too. The topic names sent with a message stay English: they are for us.
 HOME = [
     ('<span>Scroll</span><i></i>', '<span>Scrollen</span><i></i>', 1),
@@ -69,7 +69,7 @@ HOME = [
      '"description": "Orrery ist die Kontextschicht für KI: Sie gibt der KI deiner Firma Wissen über deine Firma, deine Leute und wie eure Prozesse wirklich laufen. Kommt bald; trag dich in die Warteliste ein."', 1),
     ('aria-label="ATEM, home"', 'aria-label="ATEM, Startseite"', 1),
     ('href="#why">Why</a>', 'href="#why">Warum</a>', 1),
-    ('href="#who">Who we are</a>', 'href="#who">Wer wir sind</a>', 1),
+    ('href="#who">Team</a>', 'href="#who">Team</a>', 1),
     ('class="pn" href="#talk">Talk to us</a>', 'class="pn" href="#talk">Sprich mit uns</a>', 1),
     ('<nav class="dots" aria-label="Pages">', '<nav class="dots" aria-label="Seiten">', 1),
     ('<nav aria-label="Pages">', '<nav aria-label="Seiten">', 1),
@@ -124,8 +124,8 @@ HOME = [
      "const OFF = [['Rabatte bei Verlängerungen hängen meist von deinen Margen und der Kundenbeziehung ab. Viele Firmen geben 10 bis 20 %.']];", 1),
     ("const ON = [['Not without sign-off. '], ['Their contract caps discounts at 10%', 1], [', and '], ['anything above needs the CFO', 2], ['. '], ['Jana owns the account', 3], ['; ask her first.']];",
      "const ON = [['Nicht ohne Freigabe. '], ['Ihr Vertrag deckelt Rabatte bei 10 %', 1], [', und '], ['alles darüber entscheidet der CFO', 2], ['. '], ['Jana betreut den Kunden', 3], ['; frag sie zuerst.']];", 1),
-    # 5. Who we are.
-    ('>Who we are</h2>', '>Wer wir sind</h2>', 1),
+    # 5. Team.
+    ('>Team</h2>', '>Team</h2>', 1),
     ('<p class="lead">We’re early, and we like it that way. What we build next is shaped by the people who talk to us now: the problems they bring, the ideas they’re stuck on, the things that don’t work yet.</p>',
      '<p class="lead">Wir stehen am Anfang, und das ist uns recht. Was wir als Nächstes bauen, formen die Menschen, die jetzt mit uns sprechen: die Probleme, die sie mitbringen, die Ideen, bei denen sie feststecken, die Dinge, die noch nicht funktionieren.</p>', 1),
     ('class="go wgo" href="#talk">Talk to us<svg', 'class="go wgo" href="#talk">Sprich mit uns<svg', 1),

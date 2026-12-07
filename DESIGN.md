@@ -183,7 +183,7 @@ Every page is exactly one screen tall (`100svh`), padded by the bar's height plu
 its content in one column centred vertically. A "block" makes its giant lines set its width and the text under them take
 exactly that width, so a page reads as one piece of type. Product pages are a stage the whole page wide: the orbit
 behind, centred, and the say line and buttons centred at the foot (Orrery: its question and answer in the middle, its name,
-say line, "Is this your problem?" and button at the foot). Who we are: heading, a lead with its button
+say line, "Is this your problem?" and button at the foot). Team: heading, a lead with its button
 beside it, the two founders in one row split by a hairline, a programme strip under a rule. Talk to us: the sheet at the
 foot of the screen with the plain stone above it, two columns (heading and say; the form), the footer on the sheet.
 
@@ -239,7 +239,7 @@ the portraits (circles), and Orrery's context switch (a pill, as the product's o
 - **Do** size everything in `--u` so each page fits its screen; check 1280×650, 1440×800 and 2560×1300 with the pager locked.
 - **Do** tint the stone with a product's colour only while that product's page is on screen (`data-hue`), at 0.82.
 - **Do** go into North Star's page by its orbit opening (above), and back by its name or "Talk to us" with the field's wave going out in a circle from the click (kit pass.js and carve's sweep; no squares at its edge); the back button slides the two as one strip (850ms); other pages change with a short fade (cross-document view transitions; a browser without them just changes page).
-- **Do** keep the motion where it tells something: the product pages and why open with their reveal; who we are and talk to us have none.
+- **Do** keep the motion where it tells something: the product pages and why open with their reveal; team and talk to us have none.
 - **Do** let animations always play; this site never gates motion on `prefers-reduced-motion`.
 - **Do** take shared faces, colours and the backdrop from the kit (`/kit/<tag>/`), never from a third-party host.
 - **Do** use made-up company names in the products' pieces.

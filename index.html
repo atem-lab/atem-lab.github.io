@@ -59,7 +59,7 @@
 <link rel="preload" href="/kit/v0.15.1/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* ATEM's home page, told as a story, one screen at a time: what we are, why, North Star, Orrery (each ends in a conversation),
-     who we are, talk to us. A scroll moves one whole page. Every size is set in --u, a
+     team, talk to us. A scroll moves one whole page. Every size is set in --u, a
      unit that follows the screen's width but never outgrows its height, so each page fits any screen it is on. */
   :root { --sheet: var(--atem-sheet, #dcd8cc); --paper: var(--atem-paper, #f2f0ea); --cyan: var(--atem-cyan, #2de2e6); --red: var(--atem-orrery, #e8264f); --mute: #9a9894;
           --u: min(1vw, 1.75vh); --m: calc(var(--u) * 2.2); --bar: max(46px, calc(var(--u) * 2.8));
@@ -354,7 +354,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   html.yo-leaving .yo-mid { transform: translateY(calc(var(--u) * 8)) scale(0.96); }
 }
 
-  /* 5. Who we are: a lead with its button beside it, the two founders in one row, the programme under a line. */
+  /* 5. Team: a lead with its button beside it, the two founders in one row, the programme under a line. */
   .who .lead { max-width: 32em; margin-top: calc(var(--m) * 0.5); font-size: var(--body); line-height: 1.32; font-weight: 650; font-stretch: 94%; text-shadow: 0 0 14px #000, 0 0 4px #000; }
   .wc-lead { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(var(--m) * 0.5) calc(var(--m) * 1.5); }
   .wgo { background: var(--paper); color: #000; text-shadow: none; }
@@ -489,7 +489,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   <nav aria-label="Pages">
     <a class="pn prod" href="#north-star" style="--tone: var(--cyan)">North Star</a><a class="pn prod" href="#orrery" style="--tone: var(--red)">Orrery</a>
     <span class="sep" aria-hidden="true"></span>
-    <a class="pn" href="#why">Why</a><a class="pn" href="#who">Who we are</a><a class="pn" href="#talk">Talk to us</a>
+    <a class="pn" href="#why">Why</a><a class="pn" href="#who">Team</a><a class="pn" href="#talk">Talk to us</a>
     <span class="sep" aria-hidden="true"></span>
     <span class="langs lang" role="group" aria-label="Language"><a href="/" hreflang="en" lang="en" aria-current="true">EN</a><a href="/de/" hreflang="de" lang="de">DE</a></span>
   </nav>
@@ -546,9 +546,9 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
     </div>
   </section>
 
-  <!-- 5. Who we are: the two founders in one row on the stone; the programme ATEM is built in, under a line. -->
+  <!-- 5. Team: the two founders in one row on the stone; the programme ATEM is built in, under a line. -->
   <section class="page who" id="who">
-    <h2 class="big cond" style="--s: 8">Who we are</h2>
+    <h2 class="big cond" style="--s: 8">Team</h2>
     <div class="wc-lead"><p class="lead">We’re early, and we like it that way. What we build next is shaped by the people who talk to us now: the problems they bring, the ideas they’re stuck on, the things that don’t work yet.</p><a class="go wgo" href="#talk">Talk to us<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></div>
     <div class="wc-people">
       <div class="cp"><div class="ring"><img src="/team/atahan.webp" srcset="/team/atahan-260.webp 260w, /team/atahan.webp 384w" sizes="(max-width: 760px) 18vw, 9.45vw" width="384" height="384" loading="lazy" decoding="async" alt="Atahan Kılıç" class="a"></div><div><h3>Atahan Kılıç</h3><p class="role">Co-founder</p><p class="edu"><b>TUM</b>M.Sc. Informatics</p><p class="links"><a href="https://www.linkedin.com/in/atahan-kilic" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a href="https://atahankilc.github.io/" rel="noopener">Website<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>

@@ -20,7 +20,7 @@ ATEM the software lab is not Blackmagic Design's ATEM video switchers.
 
 ## Pages
 
-- [Home](https://atem-lab.com/): what ATEM is, why, North Star, Orrery, who we are, talk to us
+- [Home](https://atem-lab.com/): what ATEM is, why, North Star, Orrery, team, talk to us
 - [North Star](https://atem-lab.com/north-star/): how North Star works, step by step
 - [Startseite (Deutsch)](https://atem-lab.com/de/)
 - [North Star (Deutsch)](https://atem-lab.com/de/north-star/)
