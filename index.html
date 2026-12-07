@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://atem-lab.com/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="de_DE">
-<meta property="og:image" content="https://atem-lab.com/og.png?v=83bb04f2">
+<meta property="og:image" content="https://atem-lab.com/og.png?v=cca23be2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="atem, with a block cursor; North Star and Orrery">
@@ -30,7 +30,7 @@
      and this page. scripts/de.py writes the German twin's from it: change a sentence here, change its German there. -->
 <script type="application/ld+json">
 { "@context": "https://schema.org", "@graph": [
-  { "@type": "Organization", "@id": "https://atem-lab.com/#org", "name": "ATEM", "alternateName": ["ATEM Lab", "atem-lab"], "url": "https://atem-lab.com/", "logo": "https://atem-lab.com/icon-512.png?v=13fe2f2d", "image": "https://atem-lab.com/og.png?v=83bb04f2",
+  { "@type": "Organization", "@id": "https://atem-lab.com/#org", "name": "ATEM", "alternateName": ["ATEM Lab", "atem-lab"], "url": "https://atem-lab.com/", "logo": "https://atem-lab.com/icon-512.png?v=13fe2f2d", "image": "https://atem-lab.com/og.png?v=cca23be2",
     "description": "ATEM is a software lab in Munich. It builds tools that give AI the context it needs to be useful at work: North Star and Orrery.",
     "slogan": "AI is smart enough. What it lacks is context.",
     "address": { "@type": "PostalAddress", "addressLocality": "München", "addressCountry": "DE" },
@@ -50,13 +50,13 @@
     "description": "ATEM is a software lab in Munich building tools that give AI the context it needs at work. North Star: one workspace for your idea, with an AI agent. Orrery: the context layer for AI, coming soon.", "publisher": { "@id": "https://atem-lab.com/#org" } },
   { "@type": "WebPage", "@id": "https://atem-lab.com/#page", "url": "https://atem-lab.com/", "name": "ATEM · Software lab for AI context: North Star and Orrery", "inLanguage": "en",
     "isPartOf": { "@id": "https://atem-lab.com/#site" }, "about": { "@id": "https://atem-lab.com/#org" }, "mentions": [{ "@id": "https://atem-lab.com/north-star/#app" }, { "@id": "https://atem-lab.com/#orrery" }],
-    "primaryImageOfPage": { "@type": "ImageObject", "url": "https://atem-lab.com/og.png?v=83bb04f2", "width": 1200, "height": 630 } }
+    "primaryImageOfPage": { "@type": "ImageObject", "url": "https://atem-lab.com/og.png?v=cca23be2", "width": 1200, "height": 630 } }
 ] }
 </script>
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="/kit/v0.15.1/src/fonts.css"><link rel="stylesheet" href="/kit/v0.15.1/src/tokens.css"><link rel="stylesheet" href="/kit/v0.15.1/src/name.css"><link rel="stylesheet" href="/north-star/pieces.css?v=6b0ecacd">
-<link rel="modulepreload" href="/kit/v0.15.1/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.15.1/src/field.js"><link rel="modulepreload" href="/kit/v0.15.1/src/pass.js">
-<link rel="preload" href="/kit/v0.15.1/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/v0.16.0/src/fonts.css"><link rel="stylesheet" href="/kit/v0.16.0/src/tokens.css"><link rel="stylesheet" href="/kit/v0.16.0/src/name.css"><link rel="stylesheet" href="/north-star/pieces.css?v=6b0ecacd">
+<link rel="modulepreload" href="/kit/v0.16.0/src/obsidian.js"><link rel="modulepreload" href="/kit/v0.16.0/src/field.js"><link rel="modulepreload" href="/kit/v0.16.0/src/pass.js">
+<link rel="preload" href="/kit/v0.16.0/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/kit/v0.16.0/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* ATEM's home page, told as a story, one screen at a time: what we are, why, North Star, Orrery (each ends in a conversation),
      team, talk to us. A scroll moves one whole page. Every size is set in --u, a
@@ -91,10 +91,13 @@
   /* Giant lines: their size is set in --u (style="--s: 9"); a line that would still be too wide shrinks to fit. */
   .big { display: block; width: max-content; max-width: none; white-space: nowrap; text-transform: uppercase; font-weight: 900; line-height: 0.9; text-box: trim-both cap alphabetic; font-size: calc(var(--u) * var(--s, 8)); letter-spacing: -0.01em; }
   .cond { font-stretch: 75%; }
-  .ext { font-stretch: 125%; letter-spacing: -0.035em; }
-  /* The mark: ATEM in its heaviest, widest cut, and the terminal cell swollen into a slab a full em tall. */
-  .slab { display: inline-block; width: 0.5em; height: 1em; vertical-align: baseline; background: currentColor; margin-left: 0.12em; }
-  .mark { display: inline-flex; align-items: baseline; font-weight: 900; font-stretch: 125%; letter-spacing: -0.04em; text-transform: uppercase; text-decoration: none; }
+  /* ATEM: the name's face (the kit's name.css: Plus Jakarta Sans at 520, unkerned, its letters spaced by hand), and the
+     line under it in the same face and weight, in lower case. */
+  .ext { font-family: 'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif; font-weight: 520; font-kerning: none; letter-spacing: -0.045em; }
+  .tagline { font-family: 'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif; font-weight: 520; text-transform: none; letter-spacing: -0.035em; margin-top: 0.15em; }
+  /* The mark: ATEM in the name's face, and the terminal cell swollen into a slab 0.86 em tall, a little over its capitals. */
+  .slab { display: inline-block; width: 0.43em; height: 0.86em; vertical-align: baseline; background: currentColor; margin-left: 0.12em; }
+  .mark { display: inline-flex; align-items: baseline; font-family: 'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif; font-weight: 520; font-kerning: none; letter-spacing: -0.045em; text-transform: uppercase; text-decoration: none; }
   .mark .slab, .hero .slab { animation: blink 1.1s steps(1) infinite; }
   @keyframes blink { 55% { opacity: 0; } }
 
@@ -271,7 +274,7 @@ a:hover .ar, button:hover .ar { transform: translateX(0.18em); }
 html.ya-opening .dots, html.ya-opening .bar nav { opacity: 0; transition: opacity 400ms; pointer-events: none; }
 /* North Star's name as its page's bar has it (the kit's name.css, at that page's size: ATEM as large as here), so
    nothing moves when the page changes: ATEM's cursor gives way, and the bar, North Star and its cursor open after it. */
-.bar .home .ya-name { display: none; font-size: calc(1em / 1.016); line-height: 1.3; }
+.bar .home .ya-name { display: none; font-size: calc(1em / 0.9946); line-height: 1.3; }
 .bar .home .ya-name .lab { line-height: 1.3; }
 .bar .home .ya-name .of { text-transform: none; }
 .bar .home.ya-lock .ya-was { display: none; }
@@ -485,7 +488,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
 </head>
 <body><canvas class="field" aria-hidden="true"></canvas>
 <header class="bar">
-  <a class="home mark" href="#top" aria-label="ATEM, home">ATEM<span class="slab"></span></a>
+  <a class="home mark" href="#top" aria-label="ATEM, home"><span class="atem-a">A</span><span class="atem-t">T</span><span class="atem-e">E</span>M<span class="slab"></span></a>
   <nav aria-label="Pages">
     <a class="pn prod" href="#north-star" style="--tone: var(--cyan)">North Star</a><a class="pn prod" href="#orrery" style="--tone: var(--red)">Orrery</a>
     <span class="sep" aria-hidden="true"></span>
@@ -501,7 +504,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   <!-- 1. What we are, in one breath. -->
   <section class="page hero" id="top">
     <div class="block">
-      <h1><span class="big ext" style="--s: 15">ATEM<span class="slab"></span></span> <span class="big cond" style="--s: 9.7">A software lab</span></h1>
+      <h1><span class="big ext" style="--s: 15" aria-label="ATEM"><span class="atem-a">A</span><span class="atem-t">T</span><span class="atem-e">E</span>M<span class="slab"></span></span> <span class="big tagline" style="--s: 6.4">a software lab</span></h1>
       <p class="lead">We’re an early-stage software lab. We build tools that give AI the context it needs to be useful at work. <a href="#talk">Tell us what you’re working on.</a></p>
     </div>
   </section>
@@ -819,9 +822,9 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   addEventListener('resize', layout);
   phone.addEventListener('change', layout); touch.addEventListener('change', layout);
   document.fonts.ready.then(layout);
-  // The first page shows once Mona Sans is here (ATEM's own cut of it, 900 at 125 %, is in the same file as every other),
-  // or after a second without it, its lines fitted to it first.
-  Promise.race([document.fonts.load('900 extra-expanded 1em "Mona Sans"').catch(() => {}), new Promise((r) => setTimeout(r, 1000))]).then(() => { layout(); root.classList.add('set'); });
+  // The first page shows once Mona Sans and the name's Plus Jakarta Sans are here, or after a second without them, its
+  // lines fitted to them first.
+  Promise.race([Promise.all([document.fonts.load('600 1em "Mona Sans"'), document.fonts.load('520 1em "Plus Jakarta Sans"')]).catch(() => {}), new Promise((r) => setTimeout(r, 1000))]).then(() => { layout(); root.classList.add('set'); });
   // A page asked for by its address (/#talk, /#orrery, or a topic for the form) is the one it opens on.
   { const t = TOPICS.includes(asked) ? msg : location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); const p = t && t.closest('.page'); if (p) at = pages.indexOf(p); }
   layout(); mark();
@@ -832,8 +835,8 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
 <!-- The backdrop, and the way to North Star and back. The page imports nothing else: if the kit can't load, only the
      stone (and the sweep) is missing. -->
 <script type="module">
-  import { obsidian } from '/kit/v0.15.1/src/obsidian.js';
-  import { leave, arrive, reveal } from '/kit/v0.15.1/src/pass.js';
+  import { obsidian } from '/kit/v0.16.0/src/obsidian.js';
+  import { leave, arrive, reveal } from '/kit/v0.16.0/src/pass.js';
   const canvas = document.querySelector('canvas.field');
   // Back from North Star by its name: its glyphs give way to the stone from where it was clicked (carve over the stone,
   // on one clock, from the moment North Star left the field at), then the stone goes on alone.
@@ -846,7 +849,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   if (from) {
     const c = document.createElement('canvas');
     c.className = 'field'; c.setAttribute('aria-hidden', 'true'); canvas.after(c);
-    import('/kit/v0.15.1/src/carve.js').then(({ carve, SWEEP }) => {
+    import('/kit/v0.16.0/src/carve.js').then(({ carve, SWEEP }) => {
       over = carve(c, { start: from.time ?? undefined, live: 1 });
       return reveal({ ...from, duration: SWEEP.duration, radius: (k) => over.front(from.x, from.y, k) }).then((r) => over.sweep({ x: from.x, y: from.y, to: 'stone', step: r && r.seek }));
     }).then(() => { field.at(over.time); field.set({ clock: null }); }).finally(() => { if (over) over.stop(); over = null; c.remove(); });
@@ -862,7 +865,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   // starts as soon as the link is tapped rather than after the kit has come over the network.
   const quiet = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
   const fetchAhead = () => quiet(() => {
-    for (const href of [...ahead, '/kit/v0.15.1/src/carve.js', '/kit/v0.15.1/src/backdrop.js', '/kit/v0.15.1/src/agent.js', '/kit/v0.15.1/src/tokens.js', '/kit/v0.15.1/fonts/jetbrains-mono.woff2', '/kit/v0.15.1/fonts/inter.woff2']) {
+    for (const href of [...ahead, '/kit/v0.16.0/src/carve.js', '/kit/v0.16.0/src/backdrop.js', '/kit/v0.16.0/src/agent.js', '/kit/v0.16.0/src/tokens.js', '/kit/v0.16.0/fonts/jetbrains-mono.woff2', '/kit/v0.16.0/fonts/inter.woff2']) {
       const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href;
       if (href.endsWith('.woff2')) l.crossOrigin = 'anonymous';
       document.head.append(l);
@@ -977,7 +980,7 @@ const lazily = (page, make) => {
 
   // North Star's glyphs, made ready while the button is pointed at (they take a moment to start), shown only on opening.
   let glyphs = null, carveP = null;
-  const ready = () => carveP || (carveP = import('/kit/v0.15.1/src/carve.js').then(({ carve }) => {
+  const ready = () => carveP || (carveP = import('/kit/v0.16.0/src/carve.js').then(({ carve }) => {
     const c = document.createElement('canvas'); c.className = 'ya-glyphs'; c.setAttribute('aria-hidden', 'true');
     $('canvas.field').after(c);
     const f = window.atemField;
@@ -1018,7 +1021,7 @@ const lazily = (page, make) => {
       // ATEM and its cursor as they are, kept aside; North Star's name (kit name.css) in their place, clipped to ATEM.
       const was = document.createElement('span'); was.className = 'ya-was'; was.append(...home.childNodes); home.append(was);
       const n = document.createElement('span'); n.className = 'name ya-name'; n.dataset.of = 'ns'; n.setAttribute('aria-hidden', 'true');
-      n.innerHTML = '<span class="lab">ATEM</span><span class="slash"></span><span class="of">North Star</span>'; home.append(n);
+      n.innerHTML = '<span class="lab"><span class="atem-a">A</span><span class="atem-t">T</span><span class="atem-e">E</span>M</span><span class="slash"></span><span class="of">North Star</span>'; home.append(n);
     }
     if (home) { home.classList.add('ya-lock'); const n = $('.ya-name', home), l = $('.lab', n); prop(n, '--yw', (l.getBoundingClientRect().right - n.getBoundingClientRect().left) + 'px'); requestAnimationFrame(() => requestAnimationFrame(() => home.classList.add('ya-show'))); }
     const g = await ready();

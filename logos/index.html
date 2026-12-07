@@ -10,9 +10,9 @@
 <link rel="icon" href="/favicon.svg?v=5ee9f2a4" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=58788c9f">
 <link rel="manifest" href="/site.webmanifest?v=1ccf249f">
-<link rel="stylesheet" href="/kit/v0.15.1/src/fonts.css">
-<link rel="stylesheet" href="/kit/v0.15.1/src/name.css">
-<link rel="modulepreload" href="/kit/v0.15.1/src/mark.js"><link rel="modulepreload" href="/kit/v0.15.1/src/field.js"><link rel="modulepreload" href="/kit/v0.15.1/src/tokens.js">
+<link rel="stylesheet" href="/kit/v0.16.0/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.16.0/src/name.css">
+<link rel="modulepreload" href="/kit/v0.16.0/src/mark.js"><link rel="modulepreload" href="/kit/v0.16.0/src/field.js"><link rel="modulepreload" href="/kit/v0.16.0/src/tokens.js">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #000; color: #fff; }
@@ -25,7 +25,7 @@
 </style>
 </head>
 <body>
-<header><a class="name" href="/" aria-label="ATEM, home"><span class="lab" aria-hidden="true">ATEM</span><span class="slash" aria-hidden="true"></span></a></header>
+<header><a class="name" href="/" aria-label="ATEM, home"><span class="lab" aria-hidden="true"><span class="atem-a">A</span><span class="atem-t">T</span><span class="atem-e">E</span>M</span><span class="slash" aria-hidden="true"></span></a></header>
 <main>
   <h1>Logos</h1>
   <div class="row">
@@ -48,7 +48,7 @@
   </div>
 </main>
 <script type="module">
-import * as M from '/kit/v0.15.1/src/mark.js';
+import * as M from '/kit/v0.16.0/src/mark.js';
 {
   const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
   const els = [...document.querySelectorAll('canvas[data-k]')].map((el) => ({ el, ctx: el.getContext('2d'), d: el.dataset, key: '' }));
@@ -74,7 +74,7 @@ import * as M from '/kit/v0.15.1/src/mark.js';
     }
   }
   function loop(t) { for (const o of els) draw(o, t); requestAnimationFrame(loop); }
-  const fonts = ['900 20px "Mona Sans"', '400 20px "JetBrains Mono"', '400 20px "Major Mono Display"'].map((f) => document.fonts.load(f));
+  const fonts = ['520 20px "Plus Jakarta Sans"', '400 20px "JetBrains Mono"', '400 20px "Major Mono Display"'].map((f) => document.fonts.load(f));
   Promise.all(fonts).finally(() => { els.forEach(size); requestAnimationFrame(loop); });
 }
 </script>

@@ -75,7 +75,7 @@ HOME = [
     ('<nav aria-label="Pages">', '<nav aria-label="Seiten">', 1),
     ('<nav aria-label="Legal">', '<nav aria-label="Rechtliches">', 1),
     # 1. Hero.
-    ('>A software lab</span></h1>', '>Ein Software-Lab</span></h1>', 1),
+    ('>a software lab</span></h1>', '>ein Software-Lab</span></h1>', 1),
     ('We’re an early-stage software lab. We build tools that give AI the context it needs to be useful at work. <a href="#talk">Tell us what you’re working on.</a>',
      'Wir sind ein junges Software-Lab. Wir bauen Werkzeuge, die KI den Kontext geben, den sie braucht, um bei der Arbeit nützlich zu sein. <a href="#talk">Erzähl uns, woran du arbeitest.</a>', 1),
     # 2. Why.

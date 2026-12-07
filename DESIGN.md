@@ -22,11 +22,15 @@ typography:
     letterSpacing: "-0.01em"
     fontVariation: "'wdth' 75"
   mark:
-    fontFamily: "Mona Sans, Helvetica Neue, Arial, sans-serif"
+    fontFamily: "Plus Jakarta Sans, Helvetica Neue, Arial, sans-serif"
     fontSize: "calc(min(1vw, 1.75vh) * 15)"
-    fontWeight: 900
+    fontWeight: 520
+    letterSpacing: "-0.045em"
+  tagline:
+    fontFamily: "Plus Jakarta Sans, Helvetica Neue, Arial, sans-serif"
+    fontSize: "calc(min(1vw, 1.75vh) * 6.4)"
+    fontWeight: 520
     letterSpacing: "-0.035em"
-    fontVariation: "'wdth' 125"
   say:
     fontFamily: "Mona Sans, Helvetica Neue, Arial, sans-serif"
     fontSize: "clamp(19px, calc(min(1vw, 1.75vh) * 1.65), 48px)"
@@ -161,21 +165,22 @@ Black stone, paper white, and two product colours used only where their product 
 
 **Display Font:** Mona Sans (variable: width 75–125 %, weight 200–900), from the kit, with Helvetica Neue / Arial
 **Body Font:** Mona Sans
+**Name Font:** Plus Jakarta Sans at 520 (from the kit's name.css), for ATEM and the line under it on the first page only
 **Label/Mono Font:** JetBrains Mono for small labels and the products' controls; Major Mono Display for Orrery's name only
 
-**Character:** one face doing every job by width and weight: condensed 900 for statements, wide 900 for the mark,
+**Character:** one face doing every job by width and weight: condensed 900 for statements,
 88–94 % for reading text. Mono appears only where something is a label or a product's own voice.
 
 ### Hierarchy
-- **Display** (900, `--u` × 8, line-height 0.9, uppercase, width 75 %): one statement per page (A SOFTWARE LAB, WHO WE ARE, TALK TO US).
-- **Mark** (900, `--u` × 15, width 125 %): ATEM with its block cursor, which blinks; on the first page only, then small in the bar (blinking there too).
+- **Display** (900, `--u` × 8, line-height 0.9, uppercase, width 75 %): one statement per page (WHY, TEAM, TALK TO US).
+- **Mark** (Plus Jakarta Sans 520, `--u` × 15, letters spaced by hand as the kit's name.css): ATEM with its block cursor (0.43 × 0.86 em, a little over the capitals), which blinks; on the first page only, then small in the bar (blinking there too). Under it "a software lab", in lower case, in the same face and weight at `--u` × 6.4.
 - **Say** (800, `say` size, line-height 1.08, width 88 %): the sentence that follows a heading.
 - **Body** (600, `body` size, line-height 1.3, width 94 %): paragraphs, at most about 34em wide.
 - **Label** (800, uppercase, letter-spacing 0.04em, width 112 %): bar links, footer links, form labels, buttons (buttons at 900, width 110 %).
 - **Mono label** (500, uppercase, letter-spacing 0.08–0.12em): kickers such as WHAT WE BELIEVE and BUILT WITHIN.
 
 ### Named Rules
-**The One Face Rule.** Mona Sans sets everything except product names and mono labels; change width and weight before reaching for another face.
+**The One Face Rule.** Mona Sans sets everything except the name (ATEM and its line), product names and mono labels; change width and weight before reaching for another face.
 
 ## Layout
 
