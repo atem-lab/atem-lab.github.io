@@ -587,7 +587,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
           </div>
           <div class="send"><p class="note" role="status">Nur, um dir zu antworten. <a href="/de/privacy">Datenschutz</a></p><button type="submit">Nachricht senden<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></button></div>
         </form>
-        <p class="sent" tabindex="-1"><span class="thanks">Danke. Wir schreiben dir bald zurück.</span><span class="taken" hidden>Eingegangen. Wir sehen es uns an und schreiben dir unsere Entscheidung.</span><small hidden>Schau auch in dein Postfach: Ein Link dort bestätigt deinen Platz auf der Warteliste für Orrery.</small><button type="button" class="again">Noch eine Nachricht schreiben</button></p></div>
+        <p class="sent" tabindex="-1"><span class="thanks">Danke. Wir schreiben dir bald zurück.</span><span class="taken" hidden>Eingegangen. Wir sehen es uns an und schreiben dir unsere Entscheidung.</span><small class="listed" hidden>Schau auch in dein Postfach: Ein Link dort bestätigt deinen Platz auf der Warteliste für Orrery.</small><small class="unlisted" hidden>Wir konnten dich gerade nicht auf die Warteliste für Orrery setzen. Schreib noch einmal mit dem Häkchen, dann versuchen wir es erneut.</small><button type="button" class="again">Noch eine Nachricht schreiben</button></p></div>
     </div>
     <footer>
       <nav aria-label="Rechtliches"><a href="/de/impressum">Impressum</a><a href="/de/privacy">Datenschutz</a><a href="/de/terms">Bedingungen</a></nav>
@@ -783,6 +783,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
       if (button.disabled) return;
       const f = msg.elements, v = chosen(), report = v === 'report', email = f.email.value.trim(), text = f.message.value.trim(), name = f.name.value.trim(), link = f.link.value.trim();
       if (report && !name) { f.name.focus(); return say('Gib deinen Namen ein.', 'error'); }
+      if (!email) { f.email.focus(); return say('Gib deine E-Mail-Adresse ein.', 'error'); }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { f.email.focus(); return say('Das sieht nicht nach einer E-Mail-Adresse aus.', 'error'); }
       if (report && !link) { f.link.focus(); return say('Sag, wo der Inhalt ist.', 'error'); }
       if (!text) { f.message.focus(); return say('Schreib eine Nachricht.', 'error'); }
@@ -793,14 +794,16 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
       // A slow answer says it is still on its way, so the form never looks stuck.
       const slow = setTimeout(() => say('Wird noch gesendet. Nach einer ruhigen Weile dauert das ein paar Sekunden.'), 4000);
       // Orrery's waitlist is asked at the same time as the message, not after it: the two never wait for each other.
-      const listing = v === 'orrery' && f.waitlist.checked ? post('joinWaitlist', { email, product: 'orrery', website, lang }).then((r) => r.ok, () => false) : Promise.resolve(false);
+      // Its answer: null when not asked for, else whether it took the address (a refusal or no answer is false).
+      const listing = v === 'orrery' && f.waitlist.checked ? post('joinWaitlist', { email, product: 'orrery', website, lang }).then((r) => r.ok, () => false) : Promise.resolve(null);
       try {
         const res = await post('contact', { ...body, name, email, link: report ? link : '', goodFaith: report && f.goodFaith.checked, website, lang });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'Etwas ist schiefgelaufen. Versuch es noch einmal.');
         const listed = await listing;
         sent.querySelector('.thanks').hidden = report; sent.querySelector('.taken').hidden = !report;
-        sent.querySelector('small').hidden = !listed;
+        // The message arrived either way; the waitlist says which of its lines is true, or none when it wasn't asked.
+        sent.querySelector('.listed').hidden = listed !== true; sent.querySelector('.unlisted').hidden = listed !== false;
         msg.reset(); topic(); note.innerHTML = first; note.dataset.state = '';
         msg.classList.add('done'); layout(); sent.focus({ preventScroll: true });
       } catch (err) {
