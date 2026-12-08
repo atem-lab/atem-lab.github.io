@@ -1,7 +1,9 @@
 #!/bin/sh
 # Copies a tagged version of github.com/atem-lab/kit into /kit/<tag>/, so the site serves its fonts and scripts from its
 # own origin (no third party sees a visit). Each version has its own folder: the kit's files import each other without
-# a version, so a browser can never mix one version's backdrop.js with another's field.js from its cache.
+# a version, so a browser can never mix one version's ascii.js with another's field.js from its cache. From v0.17.0
+# the kit's modules come made small, without their comments (its release's min.zip, built by its CI); the tag's own
+# src/ (with comments) is what a person reads, on GitHub.
 # Then the pages ask for /kit/<tag>/ instead of the version they had; the version they had stays one release (for
 # pages browsers cached), and an older folder no page asks for any more goes. It also brings the tag's icons (its
 # release's icons.zip, drawn by the kit's CI): every icon the site already serves becomes the tag's, except a PNG that differs by rendering noise only (scripts/noise.py), which keeps the old file. Last it runs
@@ -74,6 +76,14 @@ fi
 if ! curl -fsSL -o "$tmp/icons.zip" "https://github.com/atem-lab/kit/releases/download/$tag/icons.zip"; then
   echo "kit.sh: $tag has no release with icons.zip (its CI may still be running); nothing changed" >&2; exit 1
 fi
+# The small modules (v0.17.0 on): they take the place of the tag's src/; an older tag has none and keeps its src/.
+min=no
+if curl -fsSL -o "$tmp/min.zip" "https://github.com/atem-lab/kit/releases/download/$tag/min.zip" 2>/dev/null; then
+  mkdir "$tmp/min"
+  unzip -q "$tmp/min.zip" -d "$tmp/min"
+  if [ ! -f "$tmp/min/src/pass.js" ]; then echo "kit.sh: $tag's min.zip has no src/pass.js; nothing changed" >&2; exit 1; fi
+  min=yes
+fi
 mkdir "$tmp/zip"
 unzip -q "$tmp/icons.zip" -d "$tmp/zip"
 icons="$tmp/zip/icons"
@@ -85,7 +95,8 @@ new="$here/kit/.$tag.new"; old="$here/kit/.$tag.old"
 rm -rf "$new" "$old"
 mkdir "$new"
 trap 'rm -rf "$tmp" "$new"' EXIT
-cp -R "$src/src" "$src/fonts" "$src/README.md" "$new/"
+if [ "$min" = yes ]; then cp -R "$tmp/min/src" "$new/src"; else cp -R "$src/src" "$new/src"; fi
+cp -R "$src/fonts" "$src/README.md" "$new/"
 if [ -f "$src/LICENSE" ]; then cp "$src/LICENSE" "$new/"; fi   # the README links to it
 if [ -e "$here/kit/$tag" ]; then mv "$here/kit/$tag" "$old"; fi
 if ! mv "$new" "$here/kit/$tag"; then
@@ -94,7 +105,7 @@ if ! mv "$new" "$here/kit/$tag"; then
   echo "kit.sh: $tag could not be put in place; the copy there is as it was" >&2; exit 1
 fi
 rm -rf "$old"
-echo "kit $tag in $here/kit/$tag"
+if [ "$min" = yes ]; then echo "kit $tag in $here/kit/$tag (its small modules)"; else echo "kit $tag in $here/kit/$tag"; fi
 
 # Every page asks for /kit/<tag>/: a path right after a quote or a parenthesis (src, href, import, url()), so prose and
 # other hosts' URLs stay as they are.

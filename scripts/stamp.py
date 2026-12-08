@@ -91,7 +91,11 @@ def pass_head(tag, root=ROOT):
     js = (root / 'kit' / tag / 'src' / 'pass.js').read_text(encoding='utf-8')
     m = re.search(r'^export const HEAD = ("(?:[^"\\]|\\.)*");$', js, re.M)
     if not m:
-        raise ValueError(f'kit/{tag}/src/pass.js exports no HEAD = "..." on a line of its own')
+        # From v0.17.0 the kit's files are made small (its min.zip): HEAD is a short name, exported as HEAD.
+        name = re.search(r'export\{[^}]*?\b([\w$]+) as HEAD\b', js)
+        m = name and re.search(r'(?<![\w$.])' + re.escape(name.group(1)) + r'=("(?:[^"\\]|\\.)*")', js)
+    if not m:
+        raise ValueError(f'kit/{tag}/src/pass.js exports no HEAD = "..."')
     return json.loads(m.group(1))
 
 
