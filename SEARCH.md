@@ -20,8 +20,11 @@ up to date is in the README.
 
 ## To do
 
-- **LinkedIn company page**: there is none yet (2026-12-06). Once there is, add its address to the Organization's
-  `sameAs` in `index.html`'s structured data (the German page follows through `scripts/de.py`) and to `llms.txt`.
+- done 2026-12-10: **LinkedIn company page** https://www.linkedin.com/company/atem-lab/ (website atem-lab.com, both
+  founders on it). Its address is in the Organization's `sameAs` (`index.html`, German page through `scripts/de.py`) and
+  in `llms.txt`; if its address ever changes, change both. Still open on LinkedIn itself (the owner's to do, in the
+  page's admin view): the location (München) is missing, the type says Partnership, the logo is the wordmark at the
+  square's foot (small sizes want the colour cursor alone, like the favicon and GitHub's), and there are no posts yet.
 - **Links to the site from elsewhere** (for a new site these count more than anything on it):
   - the founders' LinkedIn profiles (Experience: ATEM, with https://atem-lab.com) and atahankilc.github.io link here;
   - Manage and More / UnternehmerTUM: ask to be listed among the programme's teams, with a link;

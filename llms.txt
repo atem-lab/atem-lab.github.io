@@ -16,6 +16,7 @@ ATEM the software lab is not Blackmagic Design's ATEM video switchers.
 - Founders: Atahan Kılıç (co-founder, M.Sc. Informatics, Technical University of Munich) and Melike Köse (co-founder, M.Sc. Management & Technology, Technical University of Munich).
 - ATEM is built within Manage and More, UnternehmerTUM's entrepreneurship programme in Munich.
 - Contact: the form on [the home page](https://atem-lab.com/#talk) (North Star, Orrery, or anything else; English or German).
+- LinkedIn: [linkedin.com/company/atem-lab](https://www.linkedin.com/company/atem-lab/)
 - Code: [github.com/atem-lab](https://github.com/atem-lab)
 
 ## Pages
