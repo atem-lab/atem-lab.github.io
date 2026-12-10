@@ -1,7 +1,6 @@
 import type { Theme } from './field.js';
-/** A sweep's defaults: 1.4 s, its edge a clean circle (the wave): nothing drawn at the front. */
-export const SWEEP: { duration: number; edge: CarveEdge };
-export type CarveEdge = 'wave' | 'melt';
+/** A sweep's defaults: 1.4 s. Its edge is a clean circle (the wave): nothing drawn at the front. */
+export const SWEEP: { duration: number };
 export type CarveOptions = {
   /** dark: glyphs on black; light: ink printed on paper. Default 'dark'. */
   theme?: Theme;
@@ -17,14 +16,31 @@ export type CarveOptions = {
   dim?: number;
   /** true: hold still; frame(t) draws a moment. Default false. */
   paused?: boolean;
+  /** The field's time from outside, in seconds, used as it is (its own steps). Default: its own clock. */
+  clock?: (() => number) | null;
+  /** Called every animation frame before drawing, with or without WebGL (while there is one, frames keep coming). */
+  onFrame?: ((carve: Carve, dt: number) => void) | null;
+  /** The page under it, any CSS colour. Default: the theme's. */
+  background?: string;
+  /** false: no field, only empty cells (a mask still covers with them). Default true. */
+  field?: boolean;
+  /** true: a canvas that shows the page through where a mask leaves it open. Set at creation. Default false. */
+  transparent?: boolean;
+  /** false: always at full detail, however slow the frames come. Default true. */
+  adapt?: boolean;
+  /** The glyphs' face, a font-family the page has loaded. Default 'JetBrains Mono'. */
+  font?: string;
 };
+export type MaskMode = 'off' | 'covering' | 'revealing' | 'covered';
 export type Carve = {
   /** Change any option. fresh: true (with start) starts the glyphs from that moment's own, not eased from the last ones shown: for a carve held paused and started later. */
   set(options: CarveOptions & { fresh?: boolean }): void;
   setDim(value: number): void;
+  /** Hide or show it cell by cell (North Star's loading curtain): progress 0..1. */
+  setMask(mode: MaskMode, progress?: number): void;
   frame(t: number): void;
   /** Sweep from a point (CSS px in the canvas) to the stone or the glyphs; kept when it is there. live follows the wave unless follow is false. */
-  sweep(options?: { x?: number; y?: number; to?: 'glyphs' | 'stone'; duration?: number; edge?: CarveEdge; follow?: boolean; step?: (k: number) => void }): Promise<void>;
+  sweep(options?: { x?: number; y?: number; to?: 'glyphs' | 'stone'; duration?: number; follow?: boolean; step?: (k: number) => void }): Promise<void>;
   /** How far from (x, y) a sweep's front has reached when k of its time has gone (0..1), in CSS px. */
   front(x: number, y: number, k: number): number;
   /** The field's time now, in seconds. */
@@ -32,6 +48,8 @@ export type Carve = {
   readonly options: CarveOptions;
   /** Whether it draws with WebGL (false: the canvas shows the background). */
   readonly webgl: boolean;
+  /** How fine it draws: 1 full, 0.5 at half the canvas px, 0.25 also at most 12 times a second (a machine that can't keep up). */
+  readonly quality: number;
   /** Stop drawing and free what it holds on the GPU. */
   stop(): void;
 };
