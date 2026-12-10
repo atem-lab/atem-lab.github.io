@@ -401,6 +401,14 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   .mm .k { font: 500 clamp(11px, calc(var(--u) * 0.66), 18px)/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
   .mm b { color: var(--paper); font-weight: 900; }
   .mm a { color: var(--paper); font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  /* The programme's logos (white, used with their permission), side by side with a line between: Manage and More's and
+     UnternehmerTUM's, the latter a little taller so their letters read alike; each links to its site. */
+  .mm .lgs { display: flex; align-items: center; gap: 1.1em; }
+  .mm .lg { display: block; line-height: 0; text-decoration: none; opacity: 0.92; transition: opacity 0.2s; }
+  .mm .lg:hover { opacity: 1; }
+  .mm .lg + .lg { padding-left: 1.1em; border-left: 1px solid rgba(242, 240, 234, 0.3); }
+  .mm .lg img { display: block; width: auto; filter: drop-shadow(0 0 8px #000); }
+  .mm .lg-mm { height: 2.3em; } .mm .lg-ut { height: 2.7em; }
   @media (max-width: 760px) {
     .wc-people { grid-template-columns: minmax(0, 1fr); }
     .wc-people .cp + .cp { border-left: 0; padding-left: 0; border-top: 1px solid rgba(242, 240, 234, 0.3); }
@@ -574,7 +582,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
       <div class="cp"><div class="ring"><img src="/team/atahan.webp" srcset="/team/atahan-260.webp 260w, /team/atahan.webp 384w" sizes="(max-width: 760px) 18vw, 9.45vw" width="384" height="384" loading="lazy" decoding="async" alt="Atahan Kılıç" class="a"></div><div><h3>Atahan Kılıç</h3><p class="role">Co-founder</p><p class="edu"><b>TUM</b>M.Sc. Informatics</p><p class="links"><a href="https://www.linkedin.com/in/atahan-kilic" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a href="https://atahankilc.github.io/" rel="noopener">Website<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
       <div class="cp"><div class="ring"><img src="/team/melike.webp" srcset="/team/melike-260.webp 260w, /team/melike.webp 480w" sizes="(max-width: 760px) 17.1vw, 9vw" width="480" height="480" loading="lazy" decoding="async" alt="Melike Köse"></div><div><h3>Melike Köse</h3><p class="role">Co-founder</p><p class="edu"><b>TUM</b>M.Sc. Management &amp; Technology</p><p class="links"><a href="https://www.linkedin.com/in/melike-k%C3%B6se/" rel="noopener">LinkedIn<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></p></div></div>
     </div>
-    <div class="mm"><span class="k">Built within</span><span><b>Manage and More</b>, UnternehmerTUM’s entrepreneurship programme in Munich</span><a href="https://www.manageandmore.de" rel="noopener">manageandmore.de<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a></div>
+    <div class="mm"><span class="k">Built within</span><span class="lgs"><a class="lg" href="https://www.manageandmore.de" rel="noopener"><img src="/team/manage-and-more.svg?v=cfa0cae2" width="484" height="112" alt="Manage and More" class="lg-mm"></a><a class="lg" href="https://www.unternehmertum.de" rel="noopener"><img src="/team/unternehmertum.svg?v=997bd6b1" width="668" height="383" alt="UnternehmerTUM" class="lg-ut"></a></span><span>Manage and More is UnternehmerTUM’s entrepreneurship programme in Munich</span></div>
   </section>
 
   <!-- 6. Talk to us: a sheet of paper at the foot of the last screen; above it only the stone. The legal links close it. -->
