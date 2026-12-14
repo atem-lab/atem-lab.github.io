@@ -131,7 +131,7 @@ HOME = [
     ('<h3>Atahan Kılıç</h3><p class="role">Co-founder</p>', '<h3>Atahan Kılıç</h3><p class="role">Mitgründer</p>', 1),
     ('<h3>Melike Köse</h3><p class="role">Co-founder</p>', '<h3>Melike Köse</h3><p class="role">Mitgründerin</p>', 1),
     ('M.Sc. Informatics', 'M.Sc. Informatik', 1),
-    ('<span class="k">Built within</span>', '<span class="k">Entsteht bei</span>', 1),
+    ('<span class="k">Supported by</span>', '<span class="k">Unterstützt von</span>', 1),
     ('<span>Manage and More is UnternehmerTUM’s entrepreneurship programme in Munich</span>',
      '<span>Manage and More ist das Entrepreneurship-Programm von UnternehmerTUM in München</span>', 1),
     # 6. Talk to us.

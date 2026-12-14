@@ -47,7 +47,7 @@ A static site on GitHub Pages (pushing `main` deploys). English pages are the so
 ## Evidence on Hand
 
 - Product copy above (index.html, north-star/index.html). North Star's page shows the app's real pieces.
-- The founders: Atahan Kılıç and Melike Köse, co-founders, both TUM M.Sc. (Informatics; Management & Technology), with their photos and links on the home page. ATEM is built within Manage and More (UnternehmerTUM); its logo is not used until written permission.
+- The founders: Atahan Kılıç and Melike Köse, co-founders, both TUM M.Sc. (Informatics; Management & Technology), with their photos and links on the home page. ATEM is supported by Manage and More (UnternehmerTUM); its logo is not used until written permission.
 - No customers, numbers, quotes or press exist to show: none may be made up.
 
 ## Product Principles
