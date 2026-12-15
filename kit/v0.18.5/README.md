@@ -12,11 +12,13 @@ ATEM's shared pieces, one source for atem-lab.com and every app.
 | `src/agent.js` | **The agent**: a turning sphere of ASCII dots with two eyes. `drawAgent` draws one frame from a state; `agent` lives by itself. Dark or light. |
 | `src/mark.js` | **The mark**: the cursor icon (solid, or the colour cursor as a touch icon), the name (`ATEM▮` in Plus Jakarta Sans at 520, its letters spaced by hand: `ATEM_SPACING`, `ATEM_HTML` for name.css; for a product `ATEM | North Star▮`, the label in its own face), the link preview, the favicon SVG. |
 | `src/tokens.js` · `src/tokens.css` | Colours (the home page's paper and sheet too), the easing, the products (name, label, slug, colour, shades), the blink (in JS; `name.css` has it in CSS); the font stacks in CSS (`--atem-mono`, `--atem-sans`, `--atem-display`). |
-| `src/name.css` | The name in HTML and CSS, with its blinking cursor. |
+| `src/name.css` | The name in HTML and CSS, with its blinking cursor: its size `--name-size` (the mono size m; ATEM 1.04 m), a product's name alone with `data-bare`, the label white with only the cursor in the product's colour with `data-plain`, the colour cursor (the favicon's picture, still) with `data-cursor="colour"`. |
+| `src/name.js` | The name's inside written once for every page (`nameHTML(product, { bare })`), and its cursor typing a product after ATEM and taking it back (`typeName(el).to('ns' \| null)`, a letter every 70 ms, back every 35, at once under reduced motion). |
 | `src/fonts.css` · `fonts/` | JetBrains Mono, Inter, Geist Mono, Major Mono Display, Plus Jakarta Sans (the name: one variable file, weight 200–800, and one for Latin Extended), Mona Sans (the home page's face: one variable file with width 75–125 % and weight 200–900, and one for Latin Extended). The name and labels wait for their face; text shows at once in `'Inter Fallback'` (Arial, and Arial Bold from 600, with Inter's width and lines), so at regular and bold weights no line moves when Inter arrives (a light or very heavy one may by a word). |
 | `scripts/icons.mjs` | `npm run icons [out]`: every product's favicons, touch and app icons, logo files (`logo.png`, `logo-light.png`: the name with the colour cursor, on nothing; `logo-on-black.png`, `logo-on-white.png`: the same on a ground, a quarter of its height round it) and link preview, drawn by `mark.js`. |
 | `scripts/build.mjs` | `npm run build`: each module made small for pages to download, in `dist/min/src` (below). |
 | `scripts/check.mjs` | `npm run check`: the kit checks itself in headless Chrome, the source and the small files (below). |
+| `banners/` | **Banners**: obsidian at its soft, coloured best, for LinkedIn's covers (`linkedin-company.png` 4224 × 716, `linkedin-personal.png` 4752 × 1188, and `linkedin-personal-logo.png`: that one turned, with ATEM's logo). Chosen frames, kept as files (below). |
 | `demo.html` | `npm run demo`: every ASCII backdrop option live with its code, obsidian, carve and its sweep, the agent's moods, every mark. |
 
 Plain ES modules and CSS with TypeScript declarations, no dependencies: they run as they are in a browser and in a
@@ -162,7 +164,8 @@ c.setDim(0.25);  c.time;  c.stop();
 
 Options: `theme` (dark, light) · `cell` 9 (CSS px) · `live` 1 · `face` `'glyphs'` or `'stone'` · `start` 40 (the
 field's time to start at) · `dim` 1 · `paused`, and as the ASCII backdrop has them (what North Star's backdrop and its
-loading curtain need): `clock` (the time from outside) · `onFrame(carve, dt)` · `background` · `field` (false: empty
+loading curtain need): `clock` (the time from outside, used as it is: `() => seconds() * pace()` keeps carve's own pace,
+`pace(live)` the field's seconds a second, 1.3 at `live` 1) · `onFrame(carve, dt)` · `background` · `field` (false: empty
 cells) · `transparent` (at creation) with `setMask(mode, progress)` · `font` · `adapt` (false: never gives way; on a
 slow machine it draws at half the canvas px, then less often, `quality` says which). A set() of the same values redraws
 nothing, and a dim alone only the glyphs. `set({ start, fresh: true })` starts the glyphs from that moment's
@@ -271,7 +274,7 @@ mark.icon(ctx, 180, { product: 'ns', variant: 'fav', mode: 'bleed' });   // a to
 link.href = 'data:image/svg+xml,' + encodeURIComponent(mark.faviconSvg('ns'));   // the favicon as SVG
 
 // A logo on a canvas that holds it exactly: the name, then the favicon's cursor.
-const m = 48;                                        // the mono size in px; the cursor is 0.52 m × 1.04 m
+const m = 48;                                        // the mono size in px; the cursor stands on the baseline, about 0.43 m × 0.86 m
 canvas.width = Math.ceil(mark.wordWidth(ctx, { m, product: 'ns' }));
 canvas.height = Math.ceil(1.04 * m);
 mark.word(ctx, { m, base: 0.86 * m, product: 'ns', variant: 'colour' });   // light: true for dark letters
@@ -292,6 +295,22 @@ A page with many marks redraws a solid one only when `blinkOn(t)` turns, a colou
 
 The favicon is the colour cursor alone, with nothing under it: the whole height of its 16-px grid (8 × 16 at x 4, y 0), so a tab's own colour is its ground and the edges stay sharp at 16, 32 and 48 px. A frame of the field turns to mud that small, so each product's is drawn by hand from the same colours and holds still: ATEM's a field of all of them, a product's one wave in its own shades (`favParts` in `mark.js`; `faviconSvg` is the same picture). The touch and app icons are that same cursor, 62 % of the height, on a black square (iOS and Android need an opaque one; a see-through file is painted black by iOS anyway): `variant: 'fav'` with `mode: 'bleed'`.
 
+## Banners
+
+Two frames of obsidian chosen by eye (and one of them with the logo) (2026-12-10) for LinkedIn's covers, kept as they were drawn rather than drawn
+again: a frame of the field depends on the GPU, so a file is the only way to keep the one chosen. Both are the same
+recipe at two sizes:
+
+- `linkedin-company.png`: a company page's cover (1128 × 191), drawn at 2112 × 358 CSS px, 2 canvas px each → 4224 × 716.
+- `linkedin-personal.png`: a personal profile's cover (1584 × 396), drawn at 2376 × 594 CSS px → 4752 × 1188.
+- `linkedin-personal-logo.png`: the same turned 180° (its calm side to the lower right) and ATEM's logo (`logo.png`,
+  trimmed to its ink) set there: 15 % of the width, its right and bottom edges 11 % of the height in.
+
+The recipe: `obsidian(canvas, { theme: 'dark', calm: 0, density: 0.6, scale: 1.5, brightness: 0.95, adapt: false })`
+at the field's time 40 (`at(40)`), with the stone's colour taken further than obsidian takes it: in its stone shader the
+field's colour is mixed in at 0.7 (obsidian: 0.55), then the highlight's saturation × 1.3 and its light × 1.1. Those
+three are not options of `obsidian.js`; they were changed in a copy for these files.
+
 ## Rules
 
 - One colour per product, the one in `tokens.js`.
@@ -305,19 +324,19 @@ The favicon is the colour cursor alone, with nothing under it: the whole height 
 **An app with a bundler** (North Star): a tagged version from GitHub.
 
 ```sh
-npm install github:atem-lab/kit#v0.18.2
+npm install github:atem-lab/kit#v0.18.5
 ```
 
 **A static site** (atem-lab.com): a copy of a tagged version in a folder of its own, served from the site itself.
 
 ```sh
-scripts/kit.sh v0.18.2        # in the site's repo: fetches the tag into /kit/v0.18.2/
+scripts/kit.sh v0.18.5        # in the site's repo: fetches the tag into /kit/v0.18.5/
 ```
 
 ```html
-<link rel="stylesheet" href="/kit/v0.18.2/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.18.5/src/fonts.css">
 <script type="module">
-  import { obsidian } from '/kit/v0.18.2/src/obsidian.js';   // or { ascii } from …/ascii.js
+  import { obsidian } from '/kit/v0.18.5/src/obsidian.js';   // or { ascii } from …/ascii.js
   obsidian(document.querySelector('canvas.field'));
 </script>
 ```
@@ -328,11 +347,11 @@ meet another version's.
 ## Changing it
 
 1. Change it here; look at it with `npm run demo`, and run `npm run check`.
-2. Raise `version` in `package.json`, commit, and tag it: `git tag v0.18.2 && git push origin main v0.18.2`.
+2. Raise `version` in `package.json`, commit, and tag it: `git tag v0.18.5 && git push origin main v0.18.5`.
    CI checks it again, and a tag gets a release with every product's icons (`icons.zip`) and the small modules
    (`min.zip`).
 3. Once CI has made the release, move each place that uses it to the new tag, with its icons in the same step: in
-   North Star `npm run atem-kit -- v0.18.2`, on atem-lab.com `scripts/kit.sh v0.18.2` (it also points the pages at the
+   North Star `npm run atem-kit -- v0.18.5`, on atem-lab.com `scripts/kit.sh v0.18.5` (it also points the pages at the
    new folder; the folder they had stays for one release, for pages a browser has cached, and older ones no page asks
    for are removed).
 
