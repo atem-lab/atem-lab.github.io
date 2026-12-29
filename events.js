@@ -5,13 +5,17 @@
 //   const e = events({ to, app, id, page, lang, part: () => 'why', click: (el) => 'talk', form: (el) => 'contact', still: () => true, receipt });
 // A page says what became of a form: document.dispatchEvent(new CustomEvent('atem:form', { detail: { form, step } })), step
 // 'sent', 'failed' or 'stopped' (then with the `field` that stopped it). Errors come from self.atemTold (errors.js).
+// `before` says that the yes is older than this page.
 //   e.stop()  ends it, and what wasn't sent yet is thrown away.
 const EVERY = 15_000, IDLE = 60_000; // sent this often; after so long without a sign of life nobody is reading
-export function events({ to, app, id, page, lang, ours = [location.hostname], part = () => '', click = () => '', form = () => '', still = () => true, receipt = async () => {} }) {
+export function events({ to, app, id, page, lang, ours = [location.hostname], part = () => '', click = () => '', form = () => '', still = () => true, receipt = async () => {}, before = false }) {
   let queue = [], spent = new Map(), life = Date.now(), over = false;
   const add = (name, fields) => queue.push({ name, path: page, at: Date.now(), fields });
   // The site a link leaves for, if it isn't one of ours.
   const away = (el) => { try { const u = new URL(el.href), h = u.hostname.replace(/^www\./, ''); return /^https?:$/.test(u.protocol) && !ours.includes(h) ? h : ''; } catch { return ''; } };
+  // A page loaded anew, or gone back to, still names the site it was first reached from: nobody arrived again, and it was
+  // told then. Unless the yes came only now: then nothing was told yet.
+  const how = (performance.getEntriesByType('navigation')[0] || {}).type, arrived = !before || (how !== 'reload' && how !== 'back_forward');
   const open = (first) => {
     const fields = { lang, device: matchMedia('(pointer: coarse)').matches ? 'phone' : 'computer' };
     // The site somebody came from, never the page there. From one of our own pages nothing is said.
@@ -46,6 +50,6 @@ export function events({ to, app, id, page, lang, ours = [location.hostname], pa
   const tick = setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - life < IDLE) { const p = part(); spent.set(p, (spent.get(p) || 0) + 1); } }, 1000);
   const soon = setTimeout(send, 2500), often = setInterval(send, EVERY);
   function stop() { over = true; queue = []; spent = new Map(); clearInterval(tick); clearInterval(often); clearTimeout(soon); for (const off of on) off(); }
-  open(true);
+  open(arrived);
   return { stop };
 }

@@ -8,6 +8,8 @@
 // there, and /contact and /de/contact (which the 404 sends on to the home page's form). A page fails on an uncaught
 // error, a console error, a request to this site that fails or answers 400 or more, or Chrome's warning that a preload
 // wasn't used. WebGL runs on SwiftShader (no GPU), as on CI; the language is en-US, so no page sends us on to German.
+// And one visitor who says yes, on a server that stands in for ours: where they came from is told when they arrive, not when
+// a page is loaded anew or gone back to (events.js).
 // Chrome: CHROME=/path/to/chrome, else the usual install places. Needs Node 22 or later (its WebSocket).
 import { createServer } from 'node:http';
 import { readFile, mkdtemp, rm, stat } from 'node:fs/promises';
@@ -36,8 +38,15 @@ function findChrome() {
 
 // The site as GitHub Pages serves it: a folder's index.html, /privacy for privacy.html, 404.html (status 404) else.
 const isFile = async (p) => { try { return (await stat(p)).isFile(); } catch { return false; } };
+const told = []; // what the pages told the server that stands in for ours
 function serve() {
   const server = createServer(async (req, res) => {
+    if (req.method === 'POST') {
+      let body = '';
+      for await (const part of req) body += part;
+      if (req.url.startsWith('/event/')) told.push(...JSON.parse(body).events);
+      res.writeHead(204).end(); return;
+    }
     let path;
     try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
     const full = join(root, path);
@@ -84,6 +93,7 @@ async function launch() {
   const dir = await mkdtemp(join(tmpdir(), 'smoke-'));
   const args = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check',
     '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--lang=en-US', '--window-size=1280,900', '--mute-audio',
+    '--disable-features=BackForwardCache', // a page gone back to is loaded anew, as it is when a browser has no room to keep it
     ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'];
   const chrome = spawn(findChrome(), args, { stdio: 'ignore', env: { ...process.env, LANG: 'en_US.UTF-8', LANGUAGE: 'en_US' } });
   const file = join(dir, 'DevToolsActivePort');
@@ -155,6 +165,40 @@ async function visit(cdp, origin, page) {
   return problems;
 }
 
+// One visitor, step by step; each step is over once the page it leads to has told that it was opened.
+async function arrivals(cdp, origin) {
+  const problems = [], google = 'https://www.google.com/';
+  const { browserContextId } = await cdp.send('Target.createBrowserContext');
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  await cdp.send('Page.enable', {}, sessionId);
+  let loaded = () => {};
+  cdp.on(sessionId, (method) => { if (method === 'Page.loadEventFired') loaded(); });
+  const go = async (act) => { const load = new Promise((ok) => { loaded = ok; }); await act(); await Promise.race([load, new Promise((r) => setTimeout(r, 15000))]); };
+  const run = (expression) => cdp.send('Runtime.evaluate', { expression, awaitPromise: true }, sessionId);
+  const to = (path, referrer) => () => cdp.send('Page.navigate', { url: origin + path, ...(referrer && { referrer, referrerPolicy: 'unsafeUrl' }) }, sessionId);
+  const opened = async (what, path, from) => {
+    let e;
+    for (let i = 0; i < 100 && !(e = told.find((x) => x.name === 'open')); i++) await new Promise((r) => setTimeout(r, 100));
+    told.length = 0;
+    if (!e || e.path !== path || e.fields.from !== from) problems.push(`${what}: told ${e ? `${e.path} from ${e.fields.from}` : 'nothing'}, not ${path} from ${from}`);
+  };
+  await go(to(`/privacy?api=${origin}`, google));
+  await go(() => cdp.send('Page.reload', {}, sessionId));
+  await run("document.querySelector('footer nav a[role=button]').click(); new Promise((r) => setTimeout(r, 300)).then(() => document.body.firstElementChild.shadowRoot.querySelector('.answers button:last-child').click())");
+  await opened('a yes given after loading anew', '/privacy', 'google.com');
+  await go(() => cdp.send('Page.reload', {}, sessionId));
+  await opened('loaded anew', '/privacy', undefined);
+  await go(() => run("location.href = '/impressum'"));
+  await opened('on to another page of ours', '/impressum', undefined);
+  await go(() => run('history.back()'));
+  await opened('gone back', '/privacy', undefined);
+  await go(to('/terms', google));
+  await opened('arrived again', '/terms', 'google.com');
+  await cdp.send('Target.disposeBrowserContext', { browserContextId });
+  return problems;
+}
+
 const server = await serve();
 const origin = `http://127.0.0.1:${server.address().port}`;
 const { cdp, close } = await launch();
@@ -163,10 +207,13 @@ let failed = 0;
 try {
   const queue = [...list];
   const results = new Map();
+  const visitor = { path: 'a visitor who said yes' };
+  const one = arrivals(cdp, origin).then((p) => results.set(visitor, p));
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let page; (page = queue.shift());) results.set(page, await visit(cdp, origin, page));
   }));
-  for (const page of list) {
+  await one;
+  for (const page of [...list, visitor]) {
     const problems = [...new Set(results.get(page))];
     if (problems.length) failed++;
     console.log(`${problems.length ? 'FAIL' : 'ok  '} ${page.path}${problems.map((p) => '\n       ' + p.slice(0, 300)).join('')}`);

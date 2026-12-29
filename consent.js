@@ -158,11 +158,11 @@ const click = (el) => {
 // The forms whose steps we may see, by the id each has on the page.
 const form = (el) => ({ msg: 'contact' })[el.form && el.form.id] || '';
 let seen = null;
-async function see(id) {
+async function see(id, before = false) {
   if (!to || !/^\/(north-star\/|privacy|terms|impressum)?$/.test(at)) return;
   const { events } = await import('/events.js');
   const still = () => (c.choice() || {}).id === id;
-  if (still() && !seen) seen = events({ to, app: 'atem-lab.com', id, page: at, lang, ours: [location.hostname, 'atem-lab.com', 'north-star.atem-lab.com'], part, click, form, still, receipt: () => receipt(id) });
+  if (still() && !seen) seen = events({ to, app: 'atem-lab.com', id, page: at, lang, ours: [location.hostname, 'atem-lab.com', 'north-star.atem-lab.com'], part, click, form, still, receipt: () => receipt(id), before });
 }
 const c = consent({ lang, onChange: (id, was) => {
   if (was) { if (seen) seen.stop(); seen = null; if (to) { owe([...owed(), was]); settle([was]); } }
@@ -212,5 +212,5 @@ if (/^(\/de)?\/(north-star\/)?(index\.html)?$/.test(location.pathname)) {
   if (document.prerendering) document.addEventListener('prerenderingchange', ask, { once: true }); else ask();
 }
 // Somebody who said yes before is seen from here on; what is still to be deleted is told again.
-const begin = () => { const was = c.choice(); if (to) settle(owed()); if (was && was.id) see(was.id); };
+const begin = () => { const was = c.choice(); if (to) settle(owed()); if (was && was.id) see(was.id, true); };
 if (document.prerendering) document.addEventListener('prerenderingchange', begin, { once: true }); else begin();
