@@ -26,6 +26,7 @@ What it checks:
 - counting: each counted page (COUNTED) shows the counting picture once, with its own name and language, and no other does.
 """
 import html
+import hashlib
 import json
 import pathlib
 import re
@@ -334,7 +335,27 @@ def check_errors(s):
             s.fail(p, 'doesn\'t begin its head with the kit\'s EARLY and /errors.js (README, "Errors")')
 
 
-CHECKS = [check_links, check_anchors_and_ids, check_json_ld, check_sitemap, check_weight, check_scripts, check_stamps, check_language, check_heads, check_counting, check_errors]
+# The banner's words, by the number consent() is given (`text`), as sha256. Words people answered are never edited: changed
+# ones are a new number, here, in consent.js and in the backoffice's server/events.ts (TEXTS), and everyone is asked again.
+WORDINGS = {'1': '5097a4cd71c44d6a'}
+
+
+def check_consent(s):
+    """Every page has the banner; its wording is one that was written down; the counting picture goes without cookies."""
+    js = s.read('consent.js')
+    words = re.search(r'const WORDS = \{.*?\n\};', js, re.S)
+    number = re.search(r'export function consent\(\{ text = (\d+)', js)
+    if not words or not number or WORDINGS.get(number.group(1)) != hashlib.sha256(words.group(0).encode()).hexdigest()[:16]:
+        s.fail('consent.js', 'the banner\'s words are not the ones written down for their number (README, "Consent")')
+    for p in s.pages:
+        t = s.read(p)
+        if not re.search(r'<script src="/consent\.js\?v=\w+" type="module"></script>', t):
+            s.fail(p, 'has no /consent.js, so nobody can change their choice there')
+        if 'api.atem-lab.com/view/' in t and 'crossorigin="anonymous"' not in t[t.index('api.atem-lab.com/view/'):][:300]:
+            s.fail(p, 'its counting picture would carry the visitor\'s cookie: crossorigin="anonymous" is missing')
+
+
+CHECKS = [check_links, check_anchors_and_ids, check_json_ld, check_sitemap, check_weight, check_scripts, check_stamps, check_language, check_heads, check_counting, check_errors, check_consent]
 
 
 def main(args):

@@ -111,7 +111,9 @@ async function visit(cdp, origin, page) {
     else if (method === 'Log.entryAdded') {
       const e = p.entry;
       // A request's own failure is reported (once) from the network events below.
-      if (e.level === 'error' && e.source !== 'network') problems.push(`${e.source} error: ${e.text}`);
+      // The counting picture is given to atem-lab.com alone, so a copy of the site here is refused it: as it should be.
+      const counting = e.text.startsWith("Access to image at 'https://api.atem-lab.com/view/");
+      if (e.level === 'error' && e.source !== 'network' && !counting) problems.push(`${e.source} error: ${e.text}`);
       if (e.level === 'warning' && /preload/i.test(e.text)) problems.push(`preload warning: ${e.text}`);
     } else if (method === 'Network.requestWillBeSent') {
       urls.set(p.requestId, p.request.url);
