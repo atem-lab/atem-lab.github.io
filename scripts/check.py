@@ -23,6 +23,7 @@ What it checks:
 - shared heads: the pages with the site's icons ask for the same icons and manifest; the legal pages (those with
   legal.css) have the same head from the icons on, apart from LANG_JS (not in the 404) and the JetBrains Mono preload,
   which a page has exactly when it shows mono text (.sub, a section number, code, .foot).
+- counting: each counted page (COUNTED) shows the counting picture once, with its own name and language, and no other does.
 """
 import html
 import json
@@ -305,7 +306,23 @@ def check_heads(s):
             s.fail(p, f'its head differs from {ref}\'s (the legal pages share theirs): {mine[:120]!r} where {ref} has {theirs[:120]!r}')
 
 
-CHECKS = [check_links, check_anchors_and_ids, check_json_ld, check_sitemap, check_weight, check_scripts, check_stamps, check_language, check_heads]
+
+# The pages the backoffice counts (its server/apps.ts names the same ones: another it refuses). See README, "Counting".
+COUNTED = {'index.html': '/', 'north-star/index.html': '/north-star/', 'privacy.html': '/privacy', 'terms.html': '/terms', 'impressum.html': '/impressum'}
+
+
+def check_counting(s):
+    want = {}
+    for p, name in COUNTED.items():
+        want[p] = [(name, 'en')]
+        want['de/' + p] = [(name, 'de')]
+    for p in s.pages:
+        has = re.findall(r'api\.atem-lab\.com/view/atem-lab\.com\?page=([^&"]*)&amp;lang=(\w*)', s.read(p))
+        if has != want.get(p, []):
+            s.fail(p, f'counts its opening as {has or "nothing"}, not {want.get(p) or "nothing"}')
+
+
+CHECKS = [check_links, check_anchors_and_ids, check_json_ld, check_sitemap, check_weight, check_scripts, check_stamps, check_language, check_heads, check_counting]
 
 
 def main(args):

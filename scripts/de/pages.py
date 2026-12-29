@@ -12,6 +12,9 @@ the English stands in the page. Links keep their English paths: de.py points the
 LANG_PICK = "localStorage.getItem('lang')||(/^de/i.test(navigator.language||'')?'de':'en')"
 LANG_JS = "<script>(function(){try{var w=" + LANG_PICK + ",r=document.referrer,i=r&&new URL(r).origin===location.origin;if(!/^\\/de(\\/|$)/.test(location.pathname)&&w==='de'&&!i)location.replace('/de'+location.pathname+location.search+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lang a');if(a)try{localStorage.setItem('lang',a.lang)}catch(e){}})})()</script>"
 
+# The picture that counts a page's opening (README, "Counting") says the language it was opened in.
+COUNTED = [('&amp;lang=en" alt=""', '&amp;lang=de" alt=""', 1)]
+
 # The legal pages' frame (legal.css): the name with a way back to the home page at the top, the legal links at the foot.
 FRAME = [
     ('aria-label="ATEM, back to the home page"', 'aria-label="ATEM, zurück zur Startseite"', 1),
@@ -27,7 +30,7 @@ SORRY = [
 # (English, German, how many times the English stands in the page)
 # The home page: one locked page per screen (hero, why, North Star, Orrery, team, talk to us); the words of its
 # demos stand in its script too. The topic names sent with a message stay English: they are for us.
-HOME = [
+HOME = COUNTED + [
     ('<span>Scroll</span><i></i>', '<span>Scrollen</span><i></i>', 1),
     ('<html lang="en">', '<html lang="de">', 1),
     # The title and the description, also in the structured data (WebPage's name, WebSite's description).
@@ -174,7 +177,7 @@ HOME = [
     ('>Privacy</a><a href="/terms">Terms</a></nav>', '>Datenschutz</a><a href="/terms">Bedingungen</a></nav>', 1),
 ] + SORRY
 
-NORTH_STAR = [
+NORTH_STAR = COUNTED + [
     # The name's label says what it shows (ATEM, North Star), then where it goes.
     ('aria-label="ATEM North Star, home"', 'aria-label="ATEM North Star, Startseite"', 1),
     ('<a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>', '<a href="/privacy">Datenschutz</a><a href="/terms">Bedingungen</a></nav>', 1),
@@ -237,18 +240,18 @@ NORTH_STAR = [
     ('<h2>Bring an idea.</h2>', '<h2>Bring eine Idee mit.</h2>', 1),
 ]
 
-PRIVACY = FRAME + [
+PRIVACY = FRAME + COUNTED + [
     ('<html lang="en">', '<html lang="de">', 1),
     ('<title>Privacy · ATEM</title>', '<title>Datenschutz · ATEM</title>', 1),
 ]
 
-TERMS = FRAME + [
+TERMS = FRAME + COUNTED + [
     ('<html lang="en">', '<html lang="de">', 1),
     ('<title>Terms · ATEM</title>', '<title>Nutzungsbedingungen · ATEM</title>', 1),
 ]
 
 # Already German: only its frame changes (in English it says so, lang="en").
-IMPRESSUM = FRAME + [
+IMPRESSUM = FRAME + COUNTED + [
     ('<header class="bar" lang="en">', '<header class="bar">', 1),
     ('<footer lang="en">', '<footer>', 1),
 ]

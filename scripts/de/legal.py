@@ -8,13 +8,14 @@ PRIVACY = [
     # h1, sub
     'Daten&shy;schutz',
     'Datenschutzerklärung · atem-lab.com, north-star.atem-lab.com',
-    'Diese Erklärung gilt für atem-lab.com: die Startseite, die Orrery-Warteliste und North Star: die <a href="/north-star/">Produktseite</a> und die App unter <a href="https://north-star.atem-lab.com/">north-star.atem-lab.com</a>. Die Startseite und die Produktseite setzen keine Cookies, verwenden weder Analyse noch Tracking und laden ihre Schriften von dieser Website statt von Google. Die Seiten gibt es auf Englisch und Deutsch: Ohne Ihre Wahl wird einem auf Deutsch eingestellten Browser die deutsche Seite gezeigt. Wenn Sie mit dem Sprachumschalter eine Sprache wählen, merkt sich Ihr Browser diese Wahl in seinem lokalen Speicher (ein Eintrag, <code>lang</code>); sie wird nirgendwohin gesendet und ist für das, was Sie verlangt haben, unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).',
+    'Diese Erklärung gilt für atem-lab.com: die Startseite, die Orrery-Warteliste und North Star: die <a href="/north-star/">Produktseite</a> und die App unter <a href="https://north-star.atem-lab.com/">north-star.atem-lab.com</a>. Die Startseite und die Produktseite setzen keine Cookies, verfolgen Sie nicht und laden ihre Schriften von dieser Website statt von Google. Die Seiten gibt es auf Englisch und Deutsch: Ohne Ihre Wahl wird einem auf Deutsch eingestellten Browser die deutsche Seite gezeigt. Wenn Sie mit dem Sprachumschalter eine Sprache wählen, merkt sich Ihr Browser diese Wahl in seinem lokalen Speicher (ein Eintrag, <code>lang</code>); sie wird nirgendwohin gesendet und ist für das, was Sie verlangt haben, unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).',
 
     '<b>01</b>Verantwortlicher',
     'Atahan Kılıç, Anschrift wie im <a href="/impressum">Impressum</a>, <a href="mailto:atahankilic.dev@gmail.com">atahankilic.dev@gmail.com</a>',
 
-    '<b>02</b>Hosting',
+    '<b>02</b>Hosting und Zählung der Seitenaufrufe',
     'Die Website wird bei GitHub Pages gehostet (GitHub Inc., USA). Wenn Sie eine Seite öffnen, verarbeitet GitHub Ihre IP-Adresse und technische Anfragedaten (Browser, Zeitpunkt, angeforderte Datei) in seinen Server-Logs, um die Website auszuliefern und zu schützen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren Betrieb einer Website). GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Siehe <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHubs Datenschutzerklärung</a>.',
+    'Ich zähle, wie oft jede Seite geöffnet wird. Dafür zeigen die Startseite, die Produktseite, diese Erklärung, die Nutzungsbedingungen und das Impressum ein unsichtbares Bild, das mein eigener Server sendet (api.atem-lab.com, bei Amazon Web Services in Stockholm, Schweden). Ich speichere nur Summen: welche Seite, in welcher Sprache, an welchem Tag, wie oft. Dafür wird auf Ihrem Gerät nichts gespeichert und nichts ausgelesen, Sie erhalten keine Kennung, und ich kann nicht erkennen, ob zwei Aufrufe von derselben Person kamen. Wie bei jeder Anfrage sendet Ihr Browser Ihre IP-Adresse und technische Anfragedaten; mein Server verwendet sie nur, um zu antworten, prüft, ob das Bild von dieser Website aus angefordert wurde, und speichert beides nicht. Die Summen sagen nichts über eine Person aus, deshalb bewahre ich sie unbefristet auf. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse daran, zu wissen, welche Seiten gelesen werden). Amazon Web Services EMEA SARL (Luxemburg) verarbeitet dies in meinem Auftrag auf Grundlage seiner Auftragsverarbeitungsbedingungen; sollten Daten in die USA gelangen, stützt sich das auf das EU-US Data Privacy Framework.',
 
     '<b>03</b>Die Orrery-Warteliste',
     'Wenn Sie sich auf die Warteliste setzen, wird Ihre E-Mail-Adresse an eine Funktion gesendet, die ich bei Google Cloud betreibe (Google Cloud Functions, Region europe-west1, Belgien), und mit dem Namen des Produkts, der Sprache der Seite, von der aus Sie sich eingetragen haben (damit die E-Mails in dieser Sprache kommen), und dem Zeitpunkt Ihrer Anmeldung in Google Cloud Firestore gespeichert (Region europe-west3, Frankfurt). Ich verwende sie nur, um Ihnen zu schreiben, wenn Orrery fertig ist. Für nichts anderes.',
@@ -41,7 +42,7 @@ PRIVACY = [
     '<b>06</b>Ihre Rechte',
     'Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch gegen die Verarbeitung (Art. 15–21 DSGVO) sowie das Recht, eine Einwilligung jederzeit mit Wirkung für die Zukunft zu widerrufen (Art. 7 Abs. 3 DSGVO). Um sie auszuüben, schreiben Sie mir eine E-Mail oder nutzen Sie das <a href="/?topic=privacy#talk">Formular zu Ihren Daten</a>. Außerdem haben Sie das Recht, sich bei einer Aufsichtsbehörde zu beschweren, zum Beispiel beim Bayerischen Landesamt für Datenschutzaufsicht (BayLDA).',
 
-    'Stand: 19. Dezember 2026',
+    'Stand: 29. Dezember 2026',
 ]
 
 TERMS = [
