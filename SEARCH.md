@@ -13,9 +13,9 @@ up to date is in the README.
 - **"ATEM" alone won't rank.** The name is shared with Blackmagic Design's ATEM switchers, ATEM Structural Discovery
   (atem.bio) and atem.com. Titles and descriptions therefore carry what we do (software lab, AI context, context layer
   for AI, AI agent, idea workspace), and the structured data names ATEM Lab and atem-lab as other names.
-- **IndexNow** (2026-12-06): after each push to main, once it is published, the job `indexnow` in
+- **IndexNow** (2026-12-06): after each release, once it is published, the job `indexnow` in
   `.github/workflows/site.yml` runs `scripts/indexnow.py`, which tells IndexNow (Bing, Yandex, Seznam, Naver; not
-  Google) which pages in `sitemap.xml` changed since its last run that succeeded (a run that waited behind another is dropped when a newer push's comes; the next one still sends its pages), so Bing needs no URL sent by hand. The key is the
+  Google) which pages in `sitemap.xml` changed since the release before, so Bing needs no URL sent by hand. The key is the
   `<32 hex>.txt` file at the root: public on purpose, keep it served. Google still needs Search Console (below).
 
 ## To do

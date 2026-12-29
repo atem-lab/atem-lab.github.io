@@ -4,8 +4,8 @@
     python3 scripts/indexnow.py FILE...      the pages these files serve, if they stand in sitemap.xml
     python3 scripts/indexnow.py --all        every page in sitemap.xml
 
-The job "indexnow" in .github/workflows/site.yml runs it after each push to main, once that push is published, with the files changed since the last run that succeeded (so a push whose own run was left out, as a run
-waiting behind another is when a newer one comes, still counts). Only addresses in sitemap.xml are sent (the pages we want found), so a
+The job "indexnow" in .github/workflows/site.yml runs it for each release, once that is published, with the files changed
+since the release before. Only addresses in sitemap.xml are sent (the pages we want found), so a
 change to a legal page, a script or the kit sends nothing.
 
 The key is the file at the site's root named <key>.txt, holding the key: it is public on purpose (it only proves the

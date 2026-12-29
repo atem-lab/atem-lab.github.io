@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts the site on AWS: a closed bucket that CloudFront gives out. The site's checks run it after each push to main
+"""Puts the site on AWS: a closed bucket that CloudFront gives out. The site's checks run it for each release, a tag v…
 (.github/workflows/site.yml, job "publish"); what it needs there was made by atem-lab/backoffice, infra/site.ts.
 
     python3 scripts/publish.py             publish HEAD, then check it

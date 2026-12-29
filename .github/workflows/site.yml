@@ -1,5 +1,6 @@
-# The site's checks on every push and pull request (README: "Checks"), and on main, once they pass, publishing to AWS
-# (scripts/publish.py), then telling IndexNow. A push whose checks fail is not published.
+# The site's checks on every push and pull request (README: "Checks"). On a version tag (v*), once they pass, the site goes
+# live on AWS (scripts/publish.py), IndexNow hears of it, and a release is made of it, as the kit does. A tag whose checks
+# fail is not published. The way back: run an older tag's run again.
 # Actions are pinned to a commit (the v4 named beside it), as the kit's are.
 name: site
 on:
@@ -38,40 +39,40 @@ jobs:
         run: node scripts/smoke.mjs
   publish:
     needs: [check, smoke]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    concurrency: publish # one at a time; one that waits is replaced by a newer push's
+    concurrency: publish # one at a time; one that waits is replaced by a newer tag's
     permissions:
       contents: read
-      id-token: write # GitHub's word to AWS that this is our main branch: no key is kept anywhere
+      id-token: write # GitHub's word to AWS that this is a release of ours: no key is kept anywhere
     env:
       AWS_ROLE_ARN: 'arn:aws:iam::300077300815:role/atem-site-PublisherF0355618-u4aOcL3DzXWl'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - id: publish
-        name: publish, unless main has moved on (its own run does it then)
+        with: { fetch-depth: 0 } # to see that the tag is on main
+      - name: publish
         env: { AWS_WEB_IDENTITY_TOKEN_FILE: '${{ runner.temp }}/aws-token' } # `runner` isn't known in a job's env
         run: |
-          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then echo "main is newer than this push"; exit 0; fi
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "this tag isn't on main"; exit 1; }
           curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -er .value > "$AWS_WEB_IDENTITY_TOKEN_FILE"
           python3 scripts/publish.py
-          echo "done=yes" >> "$GITHUB_OUTPUT"
-    outputs:
-      done: ${{ steps.publish.outputs.done }}
-  indexnow: # Bing and others (not Google) hear which pages in sitemap.xml changed since the last run that got this far
+  indexnow: # Bing and others (not Google) hear which pages in sitemap.xml changed since the release before
     needs: publish
-    if: needs.publish.outputs.done == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read # to find that run
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0 }
-      - env: { GH_TOKEN: '${{ github.token }}', SHA: '${{ github.sha }}' }
-        run: |
-          last="$(gh run list -R "$GITHUB_REPOSITORY" --workflow site.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // empty')"
-          if [ -z "$last" ] || ! git merge-base --is-ancestor "$last" "$SHA" 2>/dev/null; then python3 scripts/indexnow.py --all
-          else git diff --name-only "$last" "$SHA" | xargs -r python3 scripts/indexnow.py; fi
+      - run: |
+          if last="$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_SHA^" 2>/dev/null)"; then git diff --name-only "$last" "$GITHUB_SHA" | xargs -r python3 scripts/indexnow.py
+          else python3 scripts/indexnow.py --all; fi
+  release: # only what has gone live has one
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
