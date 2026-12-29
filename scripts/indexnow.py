@@ -4,8 +4,7 @@
     python3 scripts/indexnow.py FILE...      the pages these files serve, if they stand in sitemap.xml
     python3 scripts/indexnow.py --all        every page in sitemap.xml
 
-The GitHub Action .github/workflows/indexnow.yml runs it after each push to main, once GitHub Pages has published
-that push, with the files changed since the last run that succeeded (so a push whose own run was left out, as a run
+The job "indexnow" in .github/workflows/site.yml runs it after each push to main, once that push is published, with the files changed since the last run that succeeded (so a push whose own run was left out, as a run
 waiting behind another is when a newer one comes, still counts). Only addresses in sitemap.xml are sent (the pages we want found), so a
 change to a legal page, a script or the kit sends nothing.
 

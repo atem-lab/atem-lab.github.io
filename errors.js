@@ -5,7 +5,7 @@ import { errors } from '/kit/v0.21.1/src/errors.js';
 // An address that isn't one of ours is the 404's, and somebody typed it: it isn't told.
 const at = location.pathname.replace(/(index)?\.html$/, '');
 const page = /^(\/de)?\/(privacy|terms|impressum|confirm|north-star\/|logos\/)?$/.test(at) ? at : '/404';
-// The version is when Pages put the site up, which is what it says each page was last changed.
+// The version is when the site was put up, which is what it says each page was last changed.
 const put = new Date(document.lastModified);
 const local = location.hostname === '127.0.0.1' && new URLSearchParams(location.search).get('api');
 const to = local ? local + '/error' : 'https://api.atem-lab.com/error';

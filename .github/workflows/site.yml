@@ -1,6 +1,5 @@
 # The site's checks on every push and pull request (README: "Checks"), and on main, once they pass, publishing to AWS
-# (scripts/publish.py). A push whose checks fail is not published there.
-# While atem-lab.com itself is still at GitHub Pages, Pages publishes main too, from the branch, whatever the checks say.
+# (scripts/publish.py), then telling IndexNow. A push whose checks fail is not published.
 # Actions are pinned to a commit (the v4 named beside it), as the kit's are.
 name: site
 on:
@@ -50,9 +49,29 @@ jobs:
       AWS_ROLE_ARN: 'arn:aws:iam::300077300815:role/atem-site-PublisherF0355618-u4aOcL3DzXWl'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: publish, unless main has moved on (its own run does it then)
+      - id: publish
+        name: publish, unless main has moved on (its own run does it then)
         env: { AWS_WEB_IDENTITY_TOKEN_FILE: '${{ runner.temp }}/aws-token' } # `runner` isn't known in a job's env
         run: |
           if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then echo "main is newer than this push"; exit 0; fi
           curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -er .value > "$AWS_WEB_IDENTITY_TOKEN_FILE"
           python3 scripts/publish.py
+          echo "done=yes" >> "$GITHUB_OUTPUT"
+    outputs:
+      done: ${{ steps.publish.outputs.done }}
+  indexnow: # Bing and others (not Google) hear which pages in sitemap.xml changed since the last run that got this far
+    needs: publish
+    if: needs.publish.outputs.done == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # to find that run
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
+      - env: { GH_TOKEN: '${{ github.token }}', SHA: '${{ github.sha }}' }
+        run: |
+          last="$(gh run list -R "$GITHUB_REPOSITORY" --workflow site.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // empty')"
+          if [ -z "$last" ] || ! git merge-base --is-ancestor "$last" "$SHA" 2>/dev/null; then python3 scripts/indexnow.py --all
+          else git diff --name-only "$last" "$SHA" | xargs -r python3 scripts/indexnow.py; fi

@@ -25,7 +25,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUCKET = 'atem-site-files8e6940b8-gvelavuzw8nc'
 DISTRIBUTION = 'E1385JKLAKQQDD'
-ADDRESS = os.environ.get('ADDRESS', 'https://d35ug4wtge9be4.cloudfront.net').rstrip('/')
+ADDRESS = os.environ.get('ADDRESS', 'https://atem-lab.com').rstrip('/')
 TYPES = {
     '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
     '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
