@@ -10,11 +10,13 @@ ATEM's shared pieces, one source for atem-lab.com and every app.
 | `src/carve.js` | **Carve** (`carve`): the field set in glyphs, made from the other two at once (obsidian's light, the ASCII forms); North Star's backdrop, and the sweep into it from the home page's obsidian. |
 | `src/pass.js` | **The pass** (`leave`, `arrive`, `reveal`): going from one page to the next as one movement, the field's time and the click handed on, the new page opening behind the sweep (a view transition between pages). |
 | `src/agent.js` | **The agent**: a turning sphere of ASCII dots with two eyes. `drawAgent` draws one frame from a state; `agent` lives by itself. Dark or light. |
+| `src/errors.js` | **Errors** (`errors`): an app's own errors told to ATEM's server, bare of anything personal; one part for pages, servers and frameworks. |
 | `src/mark.js` | **The mark**: the cursor icon (solid, or the colour cursor as a touch icon), the name (`ATEM▮` in Plus Jakarta Sans at 520, its letters spaced by hand: `ATEM_SPACING`, `ATEM_HTML` for name.css; for a product `ATEM | North Star▮`, the label in its own face), the link preview, the favicon SVG. |
 | `src/tokens.js` · `src/tokens.css` | Colours (the home page's paper and sheet too), the easing, the products (name, label, slug, colour, shades), the blink (in JS; `name.css` has it in CSS); the font stacks in CSS (`--atem-mono`, `--atem-sans`, `--atem-display`). |
-| `src/name.css` | The name in HTML and CSS, with its blinking cursor. |
+| `src/name.css` | The name in HTML and CSS, with its blinking cursor: its size `--name-size` (the mono size m; ATEM 1.04 m), a product's name alone with `data-bare`, ATEM over the product's label without the bar with `data-stacked`, the label white with only the cursor in the product's colour with `data-plain`, the colour cursor (the favicon's picture, still) with `data-cursor="colour"`. |
+| `src/name.js` | The name's inside written once for every page (`nameHTML(product, { bare })`), and its cursor typing a product after ATEM and taking it back (`typeName(el).to('ns' \| null)`, a letter every 70 ms, back every 35, at once under reduced motion). |
 | `src/fonts.css` · `fonts/` | JetBrains Mono, Inter, Geist Mono, Major Mono Display, Plus Jakarta Sans (the name: one variable file, weight 200–800, and one for Latin Extended), Mona Sans (the home page's face: one variable file with width 75–125 % and weight 200–900, and one for Latin Extended). The name and labels wait for their face; text shows at once in `'Inter Fallback'` (Arial, and Arial Bold from 600, with Inter's width and lines), so at regular and bold weights no line moves when Inter arrives (a light or very heavy one may by a word). |
-| `scripts/icons.mjs` | `npm run icons [out]`: every product's favicons, touch and app icons, logo files (`logo.png`, `logo-light.png`: the name with the colour cursor, on nothing; `logo-on-black.png`, `logo-on-white.png`: the same on a ground, a quarter of its height round it) and link preview, drawn by `mark.js`. |
+| `scripts/icons.mjs` | `npm run icons [out]`: every product's favicons, touch and app icons, logo files (`logo.png`, `logo-light.png`: the name with the colour cursor, on nothing; `logo-on-black.png`, `logo-on-white.png`: the same on a ground, a quarter of its height round it) and link preview (none for the backoffice), drawn by `mark.js`. |
 | `scripts/build.mjs` | `npm run build`: each module made small for pages to download, in `dist/min/src` (below). |
 | `scripts/check.mjs` | `npm run check`: the kit checks itself in headless Chrome, the source and the small files (below). |
 | `banners/` | **Banners**: obsidian at its soft, coloured best, for LinkedIn's covers (`linkedin-company.png` 4224 × 716, `linkedin-personal.png` 4752 × 1188, and `linkedin-personal-logo.png`: that one turned, with ATEM's logo). Chosen frames, kept as files (below). |
@@ -22,8 +24,8 @@ ATEM's shared pieces, one source for atem-lab.com and every app.
 
 Plain ES modules and CSS with TypeScript declarations, no dependencies: they run as they are in a browser and in a
 bundler. The comments are for whoever reads `src/`; a page needn't download them, so `npm run build` makes each module
-small in `dist/min/src` (esbuild, then the shaders' comments and indents, which esbuild doesn't read as code: 157 KB
-→ 67 KB for the nine). A release ships them as `min.zip`; atem-lab.com serves those. A bundler (North Star) imports
+small in `dist/min/src` (esbuild, then the shaders' comments and indents, which esbuild doesn't read as code: 181 KB
+→ 75 KB for the eleven). A release ships them as `min.zip`; atem-lab.com serves those. A bundler (North Star) imports
 `src/` and makes it small itself.
 
 ## The ASCII backdrop
@@ -57,8 +59,8 @@ b.stop();                                            // frees the GPU; the canva
 | `fps` · `clock` · `paused` | steps per second · a function giving seconds, to drive it from outside · hold the last frame (`frame(t)` moves it; `set()` and resizes redraw it) | 30 · its own · false |
 | `field` | `false`: only empty cells (a mask still covers with them) | true |
 | `transparent` | a canvas that shows the page through where a mask leaves it open (set at creation) | false |
-| `onFrame` | called every animation frame before drawing, with `(ascii, dt)`, with or without WebGL (while there is one, frames keep coming) | none |
-| `onDrawn` | called just after it has drawn a frame on its canvas, with `(backdrop)`: the canvas can be read then | none |
+| `onFrame` | called every animation frame before drawing, with `(ascii, dt)`, with or without WebGL (while there is one, frames keep coming, out of view too) | none |
+| `onDrawn` | called just after it has drawn a frame on its canvas, with `(backdrop)`: the canvas can be read then (while there is one, it draws out of view too) | none |
 | `adapt` | `false`: always at full detail, however slow the frames come (see below) | true |
 
 A **mask** hides or shows it cell by cell, each cell at its own random moment: `setMask('covering', p)` covers as `p`
@@ -77,6 +79,16 @@ It asks for animation frames only while one could show something new: paused, or
 nothing easing and no `onFrame`, it asks for none until `set()`, `setTint()`, `setDim()`, `setMask()`, `at()` or a new
 size of its canvas (a ResizeObserver; the size is measured then, never read each frame, which would lay the page out
 each frame). The time it spends at dim 0 still flows.
+
+Out of view it rests too: a backdrop whose canvas is scrolled away (an IntersectionObserver says so) draws nothing and
+asks for no frames, and goes on 300 px before it comes back, so it is drawn before it is seen (a page that jumps
+straight to it shows its last picture for a frame). What changed meanwhile (`set()`, a mask, a new size) is in its
+first picture back, a tint or a dim has arrived, and the time it was away has flowed: it is at the moment it would have
+been at, and `time` (obsidian's and carve's) says that moment all along, so a page can hand it on; `paused`, it holds.
+`frame(t)` draws at once wherever it is. With a hook it goes on as if in view: `onFrame` is promised every frame, and
+what `onDrawn` copies (or a `take()` in `onFrame`) may be seen somewhere else, as in molten; so give a backdrop one only
+for as long as it is needed. A canvas that isn't in the page (a picture for something else) goes on as well, and so
+does any where the browser has no IntersectionObserver, or hasn't said yet.
 
 Its shaders don't hold the page up: where the browser can (`KHR_parallel_shader_compile`, most GPUs) they are compiled
 side by side, out of the page's way, and asked each animation frame whether they are done; the first frame is drawn
@@ -132,7 +144,7 @@ and colour aren't worked out, and where there is no ink neither is the stone's s
 step's light (the same picture, to the bit). On a 2560 × 1322 canvas (2x) a frame takes about 2.7 ms of an M1 Pro's GPU, more than half of it the field's
 height. Each of its pictures is drawn again only when what it is drawn from has changed: a tint easing redraws the
 colour, the stone and the screen but not the height (the tint doesn't go into it), a dim only the screen. Between steps
-nothing is drawn, at `dim` 0 nothing is drawn as time passes, and paused or at dim 0 it asks for no frames at all. `obsidian.js` needs `field.js`
+nothing is drawn, at `dim` 0 nothing is drawn as time passes, and paused, at dim 0 or out of view it asks for no frames at all. `obsidian.js` needs `field.js`
 and nothing else.
 
 It holds up as the ASCII backdrop does, being built of the same parts (`engine` in `field.js`): without WebGL the
@@ -163,7 +175,8 @@ c.setDim(0.25);  c.time;  c.stop();
 
 Options: `theme` (dark, light) · `cell` 9 (CSS px) · `live` 1 · `face` `'glyphs'` or `'stone'` · `start` 40 (the
 field's time to start at) · `dim` 1 · `paused`, and as the ASCII backdrop has them (what North Star's backdrop and its
-loading curtain need): `clock` (the time from outside) · `onFrame(carve, dt)` · `background` · `field` (false: empty
+loading curtain need): `clock` (the time from outside, used as it is: `() => seconds() * pace()` keeps carve's own pace,
+`pace(live)` the field's seconds a second, 1.3 at `live` 1) · `onFrame(carve, dt)` · `background` · `field` (false: empty
 cells) · `transparent` (at creation) with `setMask(mode, progress)` · `font` · `adapt` (false: never gives way; on a
 slow machine it draws at half the canvas px, then less often, `quality` says which). A set() of the same values redraws
 nothing, and a dim alone only the glyphs. `set({ start, fresh: true })` starts the glyphs from that moment's
@@ -178,7 +191,8 @@ end however it ends (replaced, stopped, no GPU): hand it the pass's `seek` and t
 take it from one) without a seam. It costs three pictures a step (the two backdrops and the glyphs, all in its one WebGL context), 30 steps a second.
 It holds up as the others do, built of the same `engine`: no WebGL, a lost context (the two it is drawn from are built
 again with it), a canvas out of the page. Its programs (its own and the two backdrops', eight) are compiled side by
-side as theirs are; a sweep asked for before they are done waits for them (its time starts with its first frame), and
+side as theirs are. Out of view it rests as they do, and a sweep asked for there, or under way as it leaves, still runs to
+its end; back in view its glyphs start from the moment it is at, not eased on from the last ones seen. A sweep asked for before its programs are done waits for them (its time starts with its first frame), and
 a carve made paused on a hover is built and has drawn its first frame by the time it is started.
 
 ## The pass
@@ -203,7 +217,10 @@ if (from) {
 ```
 
 Both pages need, in their CSS, `@view-transition { navigation: auto; }` and, for this move only (its view transition
-type is `atem-pass`), the browser's cross-fade off:
+type is `atem-pass`), the browser's resizing of the page off (a phone's address bar, shown again on the new page, changes
+the page's height):
+`html:active-view-transition-type(atem-pass)::view-transition-group(root) { animation: none; }`;
+its cross-fade off:
 `html:active-view-transition-type(atem-pass)::view-transition-old(root), html:active-view-transition-type(atem-pass)::view-transition-new(root) { animation: none; mix-blend-mode: normal; }`;
 and in their
 `<head>`, before anything else, the classic script `HEAD` (pasted as it is: a module runs too late for the browser's
@@ -215,6 +232,34 @@ A move not made by `leave()` (the back button, a typed address) is left to the p
 one (a type it gives its transitions is taken away for the sweep's); without view transitions between pages the page
 just loads, and still sweeps.
 
+## Errors
+
+`src/errors.js` tells ATEM's server when one of our apps breaks, with everything personal left out before it leaves:
+the kind of error (`TypeError`), where in our own code (`/app.js:3:7`, the five innermost places), the version, and the
+page if the app has declared it. Never the message, an address, a person or a number for one; nothing is stored in the
+browser. Errors of code that isn't ours (a browser extension's) aren't told. The same error is told once a minute at
+most, and 20 different ones. It draws nothing, needs no other module, and loads in Node too.
+
+```js
+import { errors } from '@atem-lab/kit/errors.js';
+const { watch, report, guard } = errors({ app: 'atem-lab.com', version: 'a1b2c3d', page: () => location.pathname });
+```
+
+- **A page**: `watch()` hears every error and rejected promise nobody caught; what it gives back ends it. To hear those
+  before the module has loaded, put `<script>` + `EARLY` + `</script>` first in the `<head>`.
+- **A server**: `export const handler = guard(work)` tells of what `work` throws and throws it on. Give it
+  `own: ['/var/task/']` (the folder our code lies in). In a long-running Node process,
+  `process.on('uncaughtExceptionMonitor', report)` hears the last one, though the process may end before it is told.
+- **A framework** that catches errors itself: hand it `report`. React: `createRoot(el, { onUncaughtError: report,
+  onCaughtError: report })`; Vue: `app.config.errorHandler = report`; Hono: `app.onError(async (e, c) => { await
+  report(e); … })`.
+- **Anything else** (no JavaScript, another language): `POST https://api.atem-lab.com/error/<app>` with the body
+  `{"v":1,"where":"server","kind":"ValueError","at":[{"file":"/jobs/sum.py","line":3,"col":0}],"version":"a1b2c3d","page":""}`.
+- **Another place to send to**: `to` is another server, `send: (report) => …` any other way.
+
+An app is known to the server once it stands in the backoffice's `server/apps.ts`; its privacy text says so first. A
+page with a Content-Security-Policy allows `https://api.atem-lab.com` in `connect-src`.
+
 ## The agent
 
 ```js
@@ -224,6 +269,10 @@ const a = agent(canvas, { theme: 'dark' });          // turns, blinks, glances a
 a.set({ mood: 'thinking' });                         // 'idle' | 'thinking' | 'talking' | 'glad'
 drawAgent(ctx, 620, t, { think: 1, look: [-0.1, 0], theme: 'light' });   // one frame, everything from the state
 ```
+
+A living one (`agent`, `molten`) asks for no frames while its canvas is out of view, and goes on 300 px before it comes
+in, as it would be by then: a mood set meanwhile has been taken. `whileSeen(canvas, draw)` is that loop, for an agent of
+your own; it gives back its `stop()`.
 
 An agent of its own (North Star's mascot, with its moods) builds on the same parts: `lattice(n)` (the dots),
 `projector(spin, tilt)` (turned and tilted, as seen), `shade(x, y, z)` (how bright), `glyphIndex(b)` (which glyph) and
@@ -247,22 +296,25 @@ drawMolten(ctx, 620, t, { glad: true, world: picture, worldStamp: frameNo });   
 ```
 
 It draws with WebGL into one canvas of its own (one for the page) and then onto yours; without WebGL it draws the glyph
-agent. A picture sent once is kept while `worldStamp` stays the same (a mirror's own stamp counts its copies). A backdrop
-can't be mirrored by its canvas at any moment: a WebGL canvas reads back blank once its frame is on screen, so
-`mirror()`'s `copy()` is called from the backdrop's `onDrawn` hook, just after it has drawn, and copies on the GPU
-(nothing read back). `take()` is for an `onFrame` hook (before it draws): it copies at the end of that frame's task,
-reading the copy back to see whether the backdrop drew. The ASCII backdrop and obsidian have both hooks; carve not yet,
-so a mirror of it keeps its last copy.
+agent. So it does while the browser has taken the canvas's context (a lost one: the GPU was reset, or the page held too
+many): the glyph agent stands in, and once the context is back the next frame is the stone again, its world with it,
+whatever its stamp. A picture sent once is kept while `worldStamp` stays the same (a mirror's own stamp counts its
+copies). A backdrop can't be mirrored by its canvas at any moment: a WebGL canvas reads back blank once its frame is on
+screen, so `mirror()`'s `copy()` is called from the backdrop's `onDrawn` hook, just after it has drawn, and copies on
+the GPU (nothing read back). `take()` is for an `onFrame` hook (before it draws): it copies at the end of that frame's
+task, reading the copy back to see whether the backdrop drew. With either hook the backdrop goes on drawing out of view,
+so a molten in view keeps its world. The ASCII backdrop and obsidian have both hooks; carve not
+yet, so a mirror of it keeps its last copy.
 
 ## The mark
 
-A terminal block cursor, one cell: 1 wide, 2 tall. Every product has two:
+A terminal block cursor, one cell: 1 wide, 2 tall. Every product has two (the backoffice only the second):
 
 - **solid**: the cursor in the product's colour, blinking (on 55 % of 1.1 s). ATEM white `#ffffff`, North Star cyan `#2de2e6`, Orrery red `#e8264f`.
-- **colour**: the cursor filled with the product's colours, **never moving**: all of the field's colours for ATEM, shades of blue for North Star, shades of red for Orrery. It is the favicon's picture (below) wherever it is, so a file, a link preview, an icon and a tab show the same cursor. The one cursor that moves is the solid one, which blinks.
+- **colour**: the cursor filled with the product's colours, **never moving**: all of the field's colours for ATEM, shades of blue for North Star, shades of red for Orrery, and for the backoffice, ATEM's own tool, black and white with obsidian's ice blue and copper at the light's edges. It is the favicon's picture (below) wherever it is, so a file, a link preview, an icon and a tab show the same cursor. The one cursor that moves is the solid one, which blinks. The backoffice has no solid one (`still: true` in `tokens.js`): asked for it, `mark.js` and `name.css` draw the colour one.
 
 ```js
-import * as mark from '@atem-lab/kit/mark.js';      // products: 'atem', 'ns' (North Star), 'orrery'
+import * as mark from '@atem-lab/kit/mark.js';      // products: 'atem', 'ns' (North Star), 'orrery', 'backoffice'
 
 // The name needs its faces first (fonts.css): Plus Jakarta Sans; JetBrains Mono for North Star, Major Mono Display for Orrery.
 await Promise.all(['520 20px "Plus Jakarta Sans"', '400 20px "JetBrains Mono"'].map((f) => document.fonts.load(f)));
@@ -272,7 +324,7 @@ mark.icon(ctx, 180, { product: 'ns', variant: 'fav', mode: 'bleed' });   // a to
 link.href = 'data:image/svg+xml,' + encodeURIComponent(mark.faviconSvg('ns'));   // the favicon as SVG
 
 // A logo on a canvas that holds it exactly: the name, then the favicon's cursor.
-const m = 48;                                        // the mono size in px; the cursor is 0.52 m × 1.04 m
+const m = 48;                                        // the mono size in px; the cursor stands on the baseline, about 0.43 m × 0.86 m
 canvas.width = Math.ceil(mark.wordWidth(ctx, { m, product: 'ns' }));
 canvas.height = Math.ceil(1.04 * m);
 mark.word(ctx, { m, base: 0.86 * m, product: 'ns', variant: 'colour' });   // light: true for dark letters
@@ -312,9 +364,12 @@ three are not options of `obsidian.js`; they were changed in a copy for these fi
 ## Rules
 
 - One colour per product, the one in `tokens.js`.
-- The colour cursor never blinks: the field is its motion.
+- Only the solid cursor moves: it blinks. The colour cursor holds still: it is the favicon's picture.
 - Defaults work alone: `ascii(canvas)` and `agent(canvas)` need nothing else.
 - Importing costs nothing: a module draws nothing and asks for no GPU until it is called.
+- The backdrops and agents move by default and don't read the system's reduced-motion setting: an app whose own setting
+  turns motion off holds a backdrop with `paused: true` (`agent()` and `molten()` have no `paused`: show a frame with
+  `drawAgent` or `drawMolten` instead).
 - Fonts load from the same origin as the page: no third party sees a visit.
 
 ## Using it
@@ -322,19 +377,19 @@ three are not options of `obsidian.js`; they were changed in a copy for these fi
 **An app with a bundler** (North Star): a tagged version from GitHub.
 
 ```sh
-npm install github:atem-lab/kit#v0.18.3
+npm install github:atem-lab/kit#v0.21.0
 ```
 
 **A static site** (atem-lab.com): a copy of a tagged version in a folder of its own, served from the site itself.
 
 ```sh
-scripts/kit.sh v0.18.3        # in the site's repo: fetches the tag into /kit/v0.18.3/
+scripts/kit.sh v0.21.0        # in the site's repo: fetches the tag into /kit/v0.21.0/
 ```
 
 ```html
-<link rel="stylesheet" href="/kit/v0.18.3/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.21.0/src/fonts.css">
 <script type="module">
-  import { obsidian } from '/kit/v0.18.3/src/obsidian.js';   // or { ascii } from …/ascii.js
+  import { obsidian } from '/kit/v0.21.0/src/obsidian.js';   // or { ascii } from …/ascii.js
   obsidian(document.querySelector('canvas.field'));
 </script>
 ```
@@ -345,20 +400,25 @@ meet another version's.
 ## Changing it
 
 1. Change it here; look at it with `npm run demo`, and run `npm run check`.
-2. Raise `version` in `package.json`, commit, and tag it: `git tag v0.18.3 && git push origin main v0.18.3`.
-   CI checks it again, and a tag gets a release with every product's icons (`icons.zip`) and the small modules
-   (`min.zip`).
-3. Once CI has made the release, move each place that uses it to the new tag, with its icons in the same step: in
-   North Star `npm run atem-kit -- v0.18.3`, on atem-lab.com `scripts/kit.sh v0.18.3` (it also points the pages at the
+2. Raise the version with `npm version 0.21.0 --no-git-tag-version` (in `package.json` and `package-lock.json` both; it
+   neither commits nor tags), commit, and push `main`: `git push origin main`. CI checks it again; wait until it has
+   passed.
+3. Then tag that commit and push the tag: `git tag v0.21.0 && git push origin v0.21.0`. CI checks the tag too, and makes
+   it a release with every product's icons (`icons.zip`) and the small modules (`min.zip`).
+4. Once CI has made the release, move each place that uses it to the new tag, with its icons in the same step: in
+   North Star `npm run atem-kit -- v0.21.0`, on atem-lab.com `scripts/kit.sh v0.21.0` (it also points the pages at the
    new folder; the folder they had stays for one release, for pages a browser has cached, and older ones no page asks
    for are removed).
 
 ## Checks
 
-`npm run check` (and CI, on every push):
+`npm run check` (and CI, on every push). `npm run check -- source` runs only the checks on `src/`, with the fonts'
+bytes and the pictures; `npm run check -- small` only those on the small files, with their bytes. CI draws WebGL in
+software, which is slow, so it runs the two parts at the same time, on a machine each.
 
-- **Modules and types**: every module loads in a browser; each `.d.ts` declares the names its module exports (the
-  names, not their types).
+- **Modules and types**: every module loads in a browser; each `.d.ts` declares the names its module exports. Their
+  types are checked apart, by `npm run types` (CI runs it too): TypeScript reads every `.d.ts`, strictly,
+  and `scripts/types.ts`, which uses each module as an app does and gives it options that must be refused.
 - **The backdrop**: it draws in both themes and with options of its own, moves, density does what it says, and the
   field still shows after a day; after weeks it moves each step as in its first hours, and across a restart no more
   than usual. It starts again on a canvas after `stop()` (its background following the theme; one asked to be
@@ -381,6 +441,9 @@ meet another version's.
   and starting it compiles nothing; a sweep asked for at once waits for them; `frame(t)` draws at once; a shader that
   fails still leaves nothing on the GPU. (Elsewhere in the checks, on virtual time, programs are compiled one by one,
   as without the extension.)
+- **Errors**: every engine's stack gives the same places, our own code only; nothing of the message, even one that looks
+  like a place; a page's error is told once, an extension's never; one from before the module loaded is told; a loop
+  stays small, `guard()` throws on, a failing server harms nothing; the request has no cookie.
 - **Colours**: each one given is a stop, the default ribbon given as colours is the default, any CSS colour reads
   right (named, `rgb()`, `hsl()`, `oklch`, `lab`, `color()`), and what isn't a colour is passed over.
 - **Obsidian**: it draws in both themes and moves; its module needs `field.js` and nothing else; tinted, its highlights
@@ -400,6 +463,13 @@ meet another version's.
   glyphs. Obsidian's `time` says its clock and `at(t)` goes on from t.
 - **Every frame**: no backdrop reads its canvas's CSS box in a frame (a layout read), and a resize is still drawn.
   A mirror copied from `onDrawn` reads nothing back.
+- **Out of view** (IntersectionObserver is the page's own here, as ResizeObserver is: a canvas is in view until a check
+  scrolls it away): each backdrop, the agent and molten ask for no frames and draw nothing, and go on when they are
+  back; a canvas not in the page, or a browser without IntersectionObserver, goes on as ever; `stop()` leaves no
+  observer, nor does a canvas mounted twice. A backdrop's first picture back is that moment's, with every change made
+  meanwhile, and none of them asked for a frame; `time` flows (at a new speed from when it was set), paused it holds; a
+  hook keeps it going, a mirror with it; `frame(t)` draws at once; shown from `display: none` it is drawn in that frame;
+  short absences don't count as slow frames. A carve's sweep comes to its end.
 - **Bytes**: each small module and all the fonts within a budget (`check.mjs`).
 - **The small files**: every check again on `dist/min/src`, named `min: …`.
 - **The pass**: a modified click, another button or another site is left to the browser; `arrive()` reads the
@@ -411,7 +481,13 @@ meet another version's.
   and its width within 2 %, regular and bold (in CI, which installs Liberation Sans; a machine without Arial or a twin
   skips it).
 - **The agent**: it draws in both themes and in a box that isn't square.
-- **The mark**: the products are `atem`, `ns` and `orrery`, and `name.css` gives each its colour and face by that key;
+- **Molten**: it draws in both themes and in a box that isn't square, mirrors its world, and isn't sent the same picture
+  again while its stamp holds. Its context lost, the glyph agent is drawn, to the pixel, from that very frame; back, the
+  same stone and world as before, on the same one context. The glyph agent stands at the angle asked for, however late.
+  Lost while it builds or draws, nothing is reported; a shader that doesn't compile is reported once, and the glyph
+  agent drawn from then on.
+- **The mark**: the products are `atem`, `ns`, `orrery` and `backoffice`, and `name.css` gives each its colour and face by that key
+  (the backoffice the colour cursor, never blinking); stacked, ATEM stands over the label without the bar;
   the blink says the same in `tokens.js` and `name.css` (on 55 % of 1.1 s), and `tokens.css` the same colours and
   easing as `tokens.js`. Every product's favicon is
   right to the pixel, edge to edge, in its own colours, and its SVG the same picture. Each colour cursor is in its own
@@ -420,7 +496,7 @@ meet another version's.
   cursor on black and nothing else. Measuring the name leaves the canvas's font as it was.
 - **The demo**: `demo.html` loads without an error and draws every product's marks.
 
-The pictures go to `dist/check/`, cleared each run (CI keeps them as an artifact).
+The pictures go to `dist/check/`, cleared each time `src/` is checked (CI keeps them as an artifact, `pictures`).
 
 ## Licence
 

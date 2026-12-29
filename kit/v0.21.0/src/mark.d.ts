@@ -8,7 +8,8 @@ export type IconOptions = {
   /**
    * The cursor in mode 'bleed'. solid: the product's colour, 44 % of the height (it blinks: see `on`); fav: the favicon's
    * picture (all of the field's colours for ATEM, the product's shades for the others), never moving, 62 % of the
-   * height, as the touch and app icons have it. Mode 'fav' draws the favicon whatever this is. Default 'solid'.
+   * height, as the touch and app icons have it. Mode 'fav' draws the favicon whatever this is. A `still` product
+   * (the backoffice) is always 'fav'. Default 'solid'.
    */
   variant?: 'solid' | 'fav';
   /**
@@ -22,17 +23,24 @@ export type IconOptions = {
 };
 export type WordOptions = {
   /**
-   * The mono size in px, which everything follows: the cursor is 0.52 m wide and 1.04 m tall; ATEM alone is set at
-   * 1.04 m, the cursor standing on its baseline; with a product, at the size whose capitals match the label's.
+   * The mono size in px, which everything follows: ATEM is set at 1.04 m in every name, and the cursor, 0.43 × 0.86 of
+   * that, stands on the baseline, so it is one size whatever the product; a product's label is set so its capitals
+   * stand as tall as ATEM's. The logo's size is this number: ATEM is 1.04 m, its capitals 0.775 m.
    */
   m: number;
   /** The left edge of the name. Default 0. */
   x?: number;
-  /** The baseline's y. The cursor's top is 0.86 m above it, its foot 0.18 m below. */
+  /** The baseline's y (with a product; ATEM alone stands 0.18 m below it, so one box holds either). The cursor and the bar stand on the baseline. */
   base: number;
   /** Whose name: ATEM alone, or ATEM, an upright bar (both in the name's ink) and the product's label in its colour. Default 'atem'. */
   product?: ProductKey;
-  /** The cursor after the name. solid: the product's colour; colour: the favicon's picture (the logo for files). Default 'solid'. */
+  /** true: a product's name alone, its label and cursor, no ATEM and no bar (the cursor the same size as with ATEM). No effect on 'atem'. Default false. */
+  bare?: boolean;
+  /** true: the label in the name's ink (white, or dark with `light`), only the cursor in the product's colour. Default false. */
+  plain?: boolean;
+  /** Only the label's first `typed` letters (0: ATEM, the bar and the cursor), as name.js types it. Default: all of it. */
+  typed?: number;
+  /** The cursor after the name. solid: the product's colour; colour: the favicon's picture (the logo for files), and always a `still` product's. Default 'solid'. */
   variant?: 'solid' | 'colour';
   /** false: the blink's off frame, the solid cursor left out. The colour cursor never blinks. Default true. */
   on?: boolean;
@@ -49,7 +57,7 @@ export const ATEM_SPACING: readonly [number, number, number, number];
 /** ATEM in HTML with its letters in name.css's spans: put it in a `.lab`, or anywhere name.css applies. */
 export const ATEM_HTML: string;
 /** The name's width in px at mono size m, its cursor included. The context's font and spacing stay as they were. */
-export function wordWidth(ctx: Ctx, options: { m: number; product?: ProductKey }): number;
+export function wordWidth(ctx: Ctx, options: { m: number; product?: ProductKey; bare?: boolean; typed?: number }): number;
 /**
  * The name and its cursor, drawn over what is there (nothing is cleared). Returns its width. A canvas `wordWidth` wide
  * and 1.04 m tall, with base 0.86 m, holds it exactly. Its faces must be loaded first (fonts.css): Plus Jakarta Sans, and for a
@@ -58,8 +66,9 @@ export function wordWidth(ctx: Ctx, options: { m: number; product?: ProductKey }
 export function word(ctx: Ctx, options: WordOptions): number;
 /**
  * The link preview, filling W × H from the canvas's top left corner (designed at 1200 × 630): on black, the name with
- * the colour cursor and the address under it. Needs Geist Mono too. product: default 'atem'.
+ * the colour cursor and the address under it. Needs Geist Mono too. The backoffice is
+ * nobody's to preview: it has none. product: default 'atem'.
  */
-export function og(ctx: Ctx, W: number, H: number, product?: ProductKey): void;
+export function og(ctx: Ctx, W: number, H: number, product?: Exclude<ProductKey, 'backoffice'>): void;
 /** The favicon as an SVG document (viewBox 0 0 16 16): the same picture `icon` draws in mode 'fav'. product: default 'atem'. */
 export function faviconSvg(product?: ProductKey): string;

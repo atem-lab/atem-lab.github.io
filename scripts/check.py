@@ -322,7 +322,19 @@ def check_counting(s):
             s.fail(p, f'counts its opening as {has or "nothing"}, not {want.get(p) or "nothing"}')
 
 
-CHECKS = [check_links, check_anchors_and_ids, check_json_ld, check_sitemap, check_weight, check_scripts, check_stamps, check_language, check_heads, check_counting]
+def check_errors(s):
+    """Every page tells of its errors: the kit's EARLY first in its head, as the kit has it, then errors.js (its src
+    before its type: de.py and pieces.py look for North Star's own module by `<script type="module"`)."""
+    for p in s.pages:
+        t = s.read(p)
+        tags = stamp.kit_tags(s.read('errors.js'))
+        js = s.read(f'kit/{tags[0]}/src/errors.js')
+        early = json.loads(re.search(r'"\(function\(q,h\).*?"(?=[,;])', js).group(0))
+        if not re.search(r'<meta charset="utf-8">\s*' + re.escape(f'<script>{early}</script><script src="/errors.js?v=') + r'\w+" type="module">', t):
+            s.fail(p, 'doesn\'t begin its head with the kit\'s EARLY and /errors.js (README, "Errors")')
+
+
+CHECKS = [check_links, check_anchors_and_ids, check_json_ld, check_sitemap, check_weight, check_scripts, check_stamps, check_language, check_heads, check_counting, check_errors]
 
 
 def main(args):
