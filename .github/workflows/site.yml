@@ -1,12 +1,11 @@
-# The site's checks on every push and pull request (README: "Checks"). They don't hold back a deploy: GitHub Pages
-# publishes main from the branch itself. .github/deploy-pages.yml is the workflow that would, once the owner switches
-# the Pages source to GitHub Actions (README says how).
+# The site's checks on every push and pull request (README: "Checks"), and on main, once they pass, publishing to AWS
+# (scripts/publish.py). A push whose checks fail is not published there.
+# While atem-lab.com itself is still at GitHub Pages, Pages publishes main too, from the branch, whatever the checks say.
 # Actions are pinned to a commit (the v4 named beside it), as the kit's are.
 name: site
 on:
   push:
   pull_request:
-  workflow_call: # .github/deploy-pages.yml runs these before it deploys
 permissions:
   contents: read
 jobs:
@@ -38,3 +37,22 @@ jobs:
           node-version: 22
       - name: every page in headless Chrome (ubuntu-latest has it at /usr/bin/google-chrome)
         run: node scripts/smoke.mjs
+  publish:
+    needs: [check, smoke]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: publish # one at a time; one that waits is replaced by a newer push's
+    permissions:
+      contents: read
+      id-token: write # GitHub's word to AWS that this is our main branch: no key is kept anywhere
+    env:
+      AWS_ROLE_ARN: 'arn:aws:iam::300077300815:role/atem-site-PublisherF0355618-u4aOcL3DzXWl'
+      AWS_WEB_IDENTITY_TOKEN_FILE: ${{ runner.temp }}/aws-token
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: publish, unless main has moved on (its own run does it then)
+        run: |
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then echo "main is newer than this push"; exit 0; fi
+          curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -er .value > "$AWS_WEB_IDENTITY_TOKEN_FILE"
+          python3 scripts/publish.py
