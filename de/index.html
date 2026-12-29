@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<script>(function(q,h){h=q.hear=function(e){q.length<9&&q.push(e)};addEventListener('error',h);addEventListener('unhandledrejection',h)})(self.atemErrors=[])</script><script src="/errors.js?v=7c67c7be" type="module"></script><script src="/consent.js?v=0cce24a3" type="module"></script>
+<script>(function(q,h){h=q.hear=function(e){q.length<9&&q.push(e)};addEventListener('error',h);addEventListener('unhandledrejection',h)})(self.atemErrors=[])</script><script src="/errors.js?v=aa32c2cd" type="module"></script><script src="/consent.js?v=d149b0bd" type="module"></script>
 <!-- The way to North Star and back is one movement (kit pass.js): this keeps the browser's transition between the pages. -->
 <script>addEventListener('pagereveal',function(e){var v=e.viewTransition;window.atemReveal=v||null;if(v&&location.hash.indexOf('#atem-pass=')===0){v.types&&v.types.add('atem-pass');v.ready.then(function(){window.atemHold=document.documentElement.animate([{clipPath:'circle(0px at 50% 50%)'},{clipPath:'circle(0px at 50% 50%)'}],{duration:4000,pseudoElement:'::view-transition-new(root)'})},function(){})}},{once:true})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -455,6 +455,11 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   .msg.is-orrery .orr, .msg.is-report .faith { visibility: visible; }
   .msg .check input { box-shadow: inset 0 0 0 2px #000; } .msg .check input:checked { background: #000; box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px var(--sheet); }
   .msg .orr input:checked { background: var(--red); }
+  /* Whoever joins the waitlist may say how they heard of us; asked beside the ticked box, answered by whoever likes. */
+  .msg .orr { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 1.6em; }
+  .msg .heard { display: none; flex-wrap: wrap; gap: 0.2em 0.6em; font-weight: 600; } .msg .orr:has(input:checked) .heard { display: flex; }
+  .msg select { all: unset; cursor: pointer; border-bottom: 2px solid #000; font-weight: 800; padding-right: 1.3em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") no-repeat right center / 0.7em; }
+  .msg select:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
   .msg .check input:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
   .msg .send { display: flex; justify-content: space-between; align-items: center; gap: 1em; flex-wrap: wrap; }
   .msg .send .note { margin: 0; color: #55534f; } .msg .note a { color: #000; }
@@ -606,7 +611,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
           <label class="f where"><span>Wo ist der Inhalt?</span><input type="text" name="link" placeholder="Seine Adresse, oder Workspace und Karte"></label>
           <label class="f"><span>Nachricht</span><textarea name="message" required placeholder="Was beschäftigt dich?" maxlength="4970"></textarea></label>
           <div class="opt">
-            <label class="check orr"><input type="checkbox" name="waitlist"> Sag mir auch, wenn Orrery fertig ist</label>
+            <div class="orr"><label class="check"><input type="checkbox" name="waitlist"> Sag mir auch, wenn Orrery fertig ist</label><label class="heard">Wie hast du von uns erfahren? <select name="heard"><option value="">Freiwillig</option><option value="friend">Freunde oder Kollegen</option><option value="linkedin">LinkedIn</option><option value="search">Eine Suchmaschine</option><option value="ai">Ein KI-Assistent</option><option value="event">Eine Veranstaltung</option><option value="other">Woanders</option></select></label></div>
             <label class="check faith"><input type="checkbox" name="goodFaith"> Ich bin in gutem Glauben überzeugt, dass diese Meldung richtig und vollständig ist.</label>
           </div>
           <div class="send"><p class="note" role="status">Nur, um dir zu antworten. <a href="/de/privacy">Datenschutz</a></p><button type="submit">Nachricht senden<svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></button></div>
@@ -797,6 +802,9 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
     const NAMES = { 'north-star': 'North Star', orrery: 'Orrery', other: 'Something else' };
     const note = msg.querySelector('.note'), button = msg.querySelector('button[type=submit]'), first = note.innerHTML, sent = document.querySelector('.sent');
     const say = (text, state) => { note.textContent = text; note.dataset.state = state || ''; };
+    // What became of the form, for whoever may see it (events.js, after a yes): the step, never a word of what is in it.
+    const step = (step, field) => document.dispatchEvent(new CustomEvent('atem:form', { detail: { form: 'contact', step, field } }));
+    const stop = (el, text) => { el.focus(); step('stopped', el.name); say(text, 'error'); };
     // A server that never answers: give up after 30 s, as if it couldn't be reached. (A function that has slept starts
     // in about 4 s, and sending the mail takes a few more: 15 s was sometimes too short, and a message given up on
     // could still arrive.)
@@ -814,12 +822,12 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
       e.preventDefault();
       if (button.disabled) return;
       const f = msg.elements, v = chosen(), report = v === 'report', email = f.email.value.trim(), text = f.message.value.trim(), name = f.name.value.trim(), link = f.link.value.trim();
-      if (report && !name) { f.name.focus(); return say('Gib deinen Namen ein.', 'error'); }
-      if (!email) { f.email.focus(); return say('Gib deine E-Mail-Adresse ein.', 'error'); }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { f.email.focus(); return say('Das sieht nicht nach einer E-Mail-Adresse aus.', 'error'); }
-      if (report && !link) { f.link.focus(); return say('Sag, wo der Inhalt ist.', 'error'); }
-      if (!text) { f.message.focus(); return say('Schreib eine Nachricht.', 'error'); }
-      if (report && !f.goodFaith.checked) { f.goodFaith.focus(); return say('Bestätige, dass deine Meldung richtig und vollständig ist.', 'error'); }
+      if (report && !name) return stop(f.name, 'Gib deinen Namen ein.');
+      if (!email) return stop(f.email, 'Gib deine E-Mail-Adresse ein.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return stop(f.email, 'Das sieht nicht nach einer E-Mail-Adresse aus.');
+      if (report && !link) return stop(f.link, 'Sag, wo der Inhalt ist.');
+      if (!text) return stop(f.message, 'Schreib eine Nachricht.');
+      if (report && !f.goodFaith.checked) return stop(f.goodFaith, 'Bestätige, dass deine Meldung richtig und vollständig ist.');
       const lang = document.documentElement.lang, website = f.website.value;
       const body = NAMES[v] ? { topic: 'question', message: `About: ${NAMES[v]}\n\n${text}` } : { topic: v, message: text };
       button.disabled = true; say('Wird gesendet…');
@@ -832,6 +840,12 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
         const res = await post('contact', { ...body, name, email, link: report ? link : '', goodFaith: report && f.goodFaith.checked, website, lang });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'Etwas ist schiefgelaufen. Versuch es noch einmal.');
+        step('sent');
+        // How they heard of us goes by itself to our own server, which only counts it (the privacy policy, section 4).
+        if (v === 'orrery' && f.waitlist.checked && f.heard.value) {
+          const ours = local ? sessionStorage.getItem('api') : 'https://api.atem-lab.com';
+          if (ours) fetch(`${ours}/heard/atem-lab.com`, { method: 'POST', keepalive: true, credentials: 'omit', body: JSON.stringify({ v: 1, from: f.heard.value, lang }) }).catch(() => {});
+        }
         const listed = await listing;
         sent.querySelector('.thanks').hidden = report; sent.querySelector('.taken').hidden = !report;
         // The message arrived either way; the waitlist says which of its lines is true, or none when it wasn't asked.
@@ -839,6 +853,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
         msg.reset(); topic(); note.innerHTML = first; note.dataset.state = '';
         msg.classList.add('done'); layout(); sent.focus({ preventScroll: true });
       } catch (err) {
+        step('failed');
         // A request that never got an answer is a TypeError in every browser; one we gave up on is an AbortError.
         say(err instanceof TypeError || err.name === 'AbortError' ? 'Wir waren nicht erreichbar. Versuch es noch einmal.' : err.message, 'error');
       } finally { clearTimeout(slow); button.disabled = false; }

@@ -317,6 +317,7 @@ def check_counting(s):
     for p, name in COUNTED.items():
         want[p] = [(name, 'en')]
         want['de/' + p] = [(name, 'de')]
+    want['404.html'] = [('/404', 'en')]  # counted by itself (`lost` there); it has no German twin
     for p in s.pages:
         has = re.findall(r'api\.atem-lab\.com/view/atem-lab\.com\?page=([^&"]*)&amp;lang=(\w*)', s.read(p))
         if has != want.get(p, []):
@@ -337,7 +338,7 @@ def check_errors(s):
 
 # The banner's words, by the number consent() is given (`text`), as sha256. Words people answered are never edited: changed
 # ones are a new number, here, in consent.js and in the backoffice's server/events.ts (TEXTS), and everyone is asked again.
-WORDINGS = {'1': '5097a4cd71c44d6a'}
+WORDINGS = {'1': '5097a4cd71c44d6a', '2': '0bfb2a427da4a4d8'}
 
 
 def check_consent(s):
