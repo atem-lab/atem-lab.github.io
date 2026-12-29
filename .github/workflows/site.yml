@@ -48,10 +48,10 @@ jobs:
       id-token: write # GitHub's word to AWS that this is our main branch: no key is kept anywhere
     env:
       AWS_ROLE_ARN: 'arn:aws:iam::300077300815:role/atem-site-PublisherF0355618-u4aOcL3DzXWl'
-      AWS_WEB_IDENTITY_TOKEN_FILE: ${{ runner.temp }}/aws-token
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: publish, unless main has moved on (its own run does it then)
+        env: { AWS_WEB_IDENTITY_TOKEN_FILE: '${{ runner.temp }}/aws-token' } # `runner` isn't known in a job's env
         run: |
           if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then echo "main is newer than this push"; exit 0; fi
           curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -er .value > "$AWS_WEB_IDENTITY_TOKEN_FILE"
