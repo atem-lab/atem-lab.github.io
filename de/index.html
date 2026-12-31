@@ -2,10 +2,10 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<script>(function(q,h){h=q.hear=function(e){q.length<9&&q.push(e)};addEventListener('error',h);addEventListener('unhandledrejection',h)})(self.atemErrors=[])</script><script src="/errors.js?v=832a4e56" type="module"></script><script src="/consent.js?v=e33b9a7c" type="module"></script>
+<script>(function(q,h){h=q.hear=function(e){q.length<9&&q.push(e)};addEventListener('error',h);addEventListener('unhandledrejection',h)})(self.atemErrors=[])</script><script src="/errors.js?v=832a4e56" type="module"></script><script src="/consent.js?v=ddc725bb" type="module"></script>
 <!-- The way to North Star and back is one movement (kit pass.js): this keeps the browser's transition between the pages. -->
 <script>addEventListener('pagereveal',function(e){var v=e.viewTransition;window.atemReveal=v||null;if(v&&location.hash.indexOf('#atem-pass=')===0){v.types&&v.types.add('atem-pass');v.ready.then(function(){window.atemHold=document.documentElement.animate([{clipPath:'circle(0px at 50% 50%)'},{clipPath:'circle(0px at 50% 50%)'}],{duration:4000,pseudoElement:'::view-transition-new(root)'})},function(){})}},{once:true})</script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ATEM · Software-Lab für KI-Kontext: North Star und Orrery</title>
 <meta name="description" content="ATEM ist ein Software-Lab in München: Werkzeuge, die KI den Kontext für die Arbeit geben. North Star: ein Arbeitsbereich für deine Idee, mit KI-Agent. Orrery: die Kontextschicht für KI, kommt bald.">
 <script>(function(){try{var w=localStorage.getItem('lang')||(/^de/i.test(navigator.language||'')?'de':'en'),r=document.referrer,i=r&&new URL(r).origin===location.origin;if(!/^\/de(\/|$)/.test(location.pathname)&&w==='de'&&!i)location.replace('/de'+location.pathname+location.search+location.hash)}catch(e){}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lang a');if(a)try{localStorage.setItem('lang',a.lang)}catch(e){}})})()</script>
@@ -307,16 +307,10 @@ canvas.ya-glyphs { position: fixed; inset: 0; width: 100%; height: 100%; z-index
 .ya-or { --or: var(--red); }
 /* Its sources, as Orrery would show them: a small icon, where it comes from, the one line that matters. */
 .yo-s { display: flex; align-items: center; gap: 18px; width: 470px; box-sizing: border-box; padding: 20px 24px; border-radius: 22px; background: #141416; box-shadow: inset 0 0 0 1.5px #2d2d31, 0 30px 60px -20px #000; color: #f2f0ea; font: 500 26px/1.2 var(--sans); letter-spacing: -0.01em; }
-.yo-s .ic { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: #1f1f22; }
-.yo-s .ic svg { width: 26px; height: 26px; fill: none; stroke: #bdbbb5; stroke-width: 1.4; }
 .yo-s small { display: block; margin-bottom: 6px; font: 500 16px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #8d8b86; }
 .yo-s b { flex: none; margin-left: auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font: 700 17px/1 var(--mono); color: #000; background: var(--or); opacity: 0; transform: scale(0.4); transition: opacity 300ms, transform 400ms cubic-bezier(0.3, 1.6, 0.5, 1); }
-.yo-s.lit { box-shadow: inset 0 0 0 2px var(--or), 0 0 0 6px color-mix(in srgb, var(--or) 18%, transparent), 0 30px 60px -20px #000; }
-.yo-s.lit .ic { background: color-mix(in srgb, var(--or) 22%, #1f1f22); } .yo-s.lit .ic svg { stroke: #fff; }
-.yo-s.lit b { opacity: 1; transform: none; }
 
 /* The question and its answer, in front of the ring, the centre of it all. */
-.yo-front { z-index: 3; }
 .yo-mid { position: absolute; z-index: 2; left: 50%; top: calc(50% - var(--u) * 21); transform: translate(-50%, 0); width: min(calc(var(--u) * 50), 92vw); display: grid; justify-items: center; gap: calc(var(--u) * 1.6); }
 .yo-q { padding: 0.6em 1em 0.62em; border-radius: 1.2em 1.2em 0.3em 1.2em; background: #2a2a2e; color: var(--paper); font: 650 clamp(18px, calc(var(--u) * 1.75), 50px)/1.15 'Mona Sans', sans-serif; font-stretch: 96%; letter-spacing: -0.01em; text-align: center; box-shadow: 0 20px 50px -10px #000; justify-self: end; }
 .yo-a { position: relative; width: 100%; display: grid; gap: calc(var(--u) * 0.9); padding: calc(var(--u) * 1.3) calc(var(--u) * 1.5) calc(var(--u) * 1.4); border-radius: calc(var(--u) * 1.4); background: rgba(8, 8, 10, 0.9); box-shadow: inset 0 0 0 1px #2a2a2e, 0 30px 80px -10px #000; }
@@ -348,9 +342,6 @@ canvas.ya-glyphs { position: fixed; inset: 0; width: 100%; height: 100%; z-index
 .yo-ask .h3 { font: 700 clamp(17px, calc(var(--u) * 1.3), 36px)/1 'Mona Sans', sans-serif; font-stretch: 80%; text-transform: uppercase; text-shadow: 0 0 14px #000; }
 .yo-ask .body { max-width: 34em; font-size: var(--body); line-height: 1.3; font-weight: 600; font-stretch: 94%; color: #d6d4ce; text-shadow: 0 0 14px #000, 0 0 4px #000; text-wrap: balance; }
 /* The rings' tracks: hairlines, warming to Orrery's red as it pulls the context in. */
-.yo-tracks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.yo-tracks path { fill: none; stroke: color-mix(in srgb, var(--or) calc(var(--f, 0) * 55%), rgba(242, 240, 234, 0.5)); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0.45; }
-.yo-tracks path + path { opacity: 0.3; }
 .yo-foot .pname { font-size: clamp(30px, calc(var(--u) * 3.6), 96px); letter-spacing: -0.03em; }
 /* Its thin red letters over the red stone: a deeper black round them than the words' shadow, so the name holds when a red wave passes. */
 .yo-foot .pname { text-shadow: 0 0 2px #000, 0 0 6px #000, 0 0 14px #000, 0 0 28px rgba(0, 0, 0, 0.85); }
@@ -511,6 +502,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   .sent .again { display: block; width: fit-content; margin-top: 1.4em; padding: 0.3em 0; font-size: clamp(12px, calc(var(--u) * 0.72), 20px); font-weight: 800; letter-spacing: 0.04em; color: #000; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
   .sent .again:hover { text-decoration-thickness: 4px; } .sent .again:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
 </style>
+<link rel="stylesheet" href="/home.css?v=e47ea356">
 <script>addEventListener('pagereveal',function(e){if(!e.viewTransition||location.hash.indexOf('#atem-pass=')===0)return;var f='',a=self.navigation&&navigation.activation;try{f=new URL(a&&a.from&&a.from.url||document.referrer).pathname}catch(x){}var ns=/^\/(de\/)?north-star\/$/,home=/^\/(de\/)?$/,p=location.pathname;if(ns.test(p)&&home.test(f))e.viewTransition.types.add('next');else if(home.test(p)&&ns.test(f))e.viewTransition.types.add('back')})</script>
 </head>
 <body><canvas class="field" aria-hidden="true"></canvas>
@@ -527,6 +519,19 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
 <nav class="dots" aria-label="Seiten"></nav>
 <div class="hint" aria-hidden="true"><span>Scrollen</span><i></i></div>
 
+<!-- Phones: where you are and the way everywhere, under the thumb (home.js). The header's bar is for wider screens. -->
+<div class="tb" id="tb">
+  <div class="tb-marks" aria-hidden="true"></div><div class="tb-peek" aria-hidden="true"><span></span></div>
+  <button type="button" id="tb-open" aria-haspopup="dialog" aria-controls="menu" aria-label="Menü" data-at="Menü. Du bist bei:"><span class="name" aria-hidden="true"><span class="lab"><span class="atem-a">A</span><span class="atem-t">T</span><span class="atem-e">E</span>M</span><span class="slash"></span><span class="of"></span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+</div>
+<dialog class="menu" id="menu" aria-label="Menü">
+  <div class="menu-grab" aria-hidden="true"><i></i></div>
+  <nav class="menu-links" aria-label="Abschnitte"><a href="#top">Start</a><a href="#why">Warum</a><a href="#north-star" style="--c: var(--cyan)">North Star <small>Live</small></a><a href="#orrery" style="--c: var(--red)">Orrery <small>Bald</small></a><a href="#who">Team</a><a href="#talk">Sprich mit uns</a></nav>
+  <div class="menu-row two2"><a href="/de/north-star/">So funktioniert North Star</a><a href="https://north-star.atem-lab.com/">North Star öffnen</a></div>
+  <div class="menu-row"><a href="/de/impressum">Impressum</a><a href="/de/privacy">Datenschutz</a><a href="/de/terms">Bedingungen</a><a href="#choices" id="choices" role="button">Privatsphäre</a></div>
+  <div class="menu-end"><span class="lang" role="group" aria-label="Sprache"><a href="/" hreflang="en" lang="en">EN</a><a href="/de/" hreflang="de" lang="de" aria-current="true">DE</a></span><button type="button" id="menu-close" autofocus>Schließen<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
+</dialog>
+
 <main>
   <!-- 1. What we are, in one breath. -->
   <section class="page hero" id="top">
@@ -534,6 +539,8 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
       <h1><span class="big ext" style="--s: 15" aria-label="ATEM"><span class="name"><span class="lab" aria-hidden="true"><span class="atem-a">A</span><span class="atem-t">T</span><span class="atem-e">E</span>M</span><span class="slash" aria-hidden="true"></span><span class="of" aria-hidden="true"></span></span></span> <span class="big tagline" style="--s: 6.4">ein Software-Lab</span></h1>
       <p class="lead">Wir sind ein junges Software-Lab. Wir bauen Werkzeuge, die KI den Kontext geben, den sie braucht, um bei der Arbeit nützlich zu sein. <a href="#talk">Erzähl uns, woran du arbeitest.</a></p>
     </div>
+    <!-- The two products, each by its logo as the kit has it (name.css, data-bare: the name in the page's ink, its cursor in its colours), on a line that continues the words' own. -->
+    <nav class="wd" aria-label="Unsere Produkte"><a href="#north-star" style="--tone: var(--cyan)" aria-label="North Star, für eine Idee"><span class="name" data-of="ns" data-bare aria-hidden="true"><span class="of">North Star</span></span><small>für eine Idee</small></a><a href="#orrery" style="--tone: var(--red)" aria-label="Orrery, für eine Firma, bald"><span class="name" data-of="orrery" data-bare aria-hidden="true"><span class="of">orrery</span></span><small>für eine Firma, bald</small></a></nav>
   </section>
 
   <!-- 2. Why. -->
@@ -555,14 +562,14 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
     <h2 class="ya-sr">North Star, live</h2>
     <div class="ya-foot">
       <p class="say shade">Ein Arbeitsbereich für deine Idee: Canvas, Aufgaben und Gespräche, und ein KI-Agent, der alles davon kennt.</p>
-      <div class="acts"><a class="go ya-open" data-own href="/de/north-star/"><span class="ya-l"><span>So funktioniert’s</span><span>North Star öffnen</span></span><svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a class="go line" href="#talk" data-topic="north-star">Sprich mit uns</a></div>
+      <div class="acts"><a class="go ya-open" data-own href="/de/north-star/"><span class="ya-l"><span>So funktioniert’s</span><span>North Star öffnen</span></span><svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a><a class="go line ya-app" href="https://north-star.atem-lab.com/"><span class="ya-l"><span>North Star öffnen</span><span>Sprich mit uns</span></span><svg class="ar out" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a></div>
+      <a class="ya-talk" href="#talk" data-topic="north-star">Oder sprich mit uns über deine Idee</a>
     </div>
   </section>
 
   <!-- Orrery: your company's context going round one question, far out and blurred, until Orrery pulls it in. -->
   <section class="page px ya ya-or" id="orrery" data-hue="#e8264f" style="--tone: var(--red)">
-    <div class="ya-stage" aria-hidden="true"><div class="ya-zm"><div class="ya-sp yo-sp"></div></div></div>
-    <div class="ya-stage yo-front" aria-hidden="true"><div class="ya-zm"><div class="ya-sp yo-fsp"></div></div></div>
+    <div class="ya-stage" aria-hidden="true"><canvas class="yo-papers"></canvas></div>
     <div class="yo-mid">
       <p class="yo-q">Können wir der Müller GmbH 15 % Rabatt auf die Verlängerung geben?</p>
       <div class="yo-a"><button class="yo-who" type="button" role="switch" aria-checked="false"><i></i><span class="yo-m">Die KI deiner Firma</span><span class="yo-c"><b>Kontext</b><em></em></span></button><p class="yo-t" aria-live="polite"></p><div class="yo-dock"></div></div>
@@ -666,9 +673,20 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   // The pager: one gesture, one page.
   let at = 0, busy = false;
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  // A free page (every phone) goes to a section in one movement, and names it once, at the start; a finger takes over.
+  let flowing = 0;
+  const flow = (i) => {
+    cancelAnimationFrame(flowing); at = i; busy = true; mark();
+    const from = scrollY, t0 = performance.now(), end = () => Math.min(pages[i].offsetTop - (parseFloat(getComputedStyle(pages[i]).scrollMarginTop) || 0), root.scrollHeight - innerHeight), D = Math.min(1400, Math.max(650, 600 + Math.abs(end() - from) * 0.2));
+    const step = (now) => { const k = Math.min(1, (now - t0) / D); scrollTo({ top: from + (end() - from) * ease(k), behavior: 'instant' }); if (k < 1) flowing = requestAnimationFrame(step); else { flowing = 0; busy = false; } };
+    flowing = requestAnimationFrame(step);
+  };
+  const free = () => { if (flowing) { cancelAnimationFrame(flowing); flowing = 0; busy = false; } };
+  addEventListener('touchstart', free, { passive: true }); addEventListener('wheel', free, { passive: true });
+  window.atemGo = (id) => go(pages.findIndex((p) => p.id === id));
   const go = (i) => {
     i = Math.max(0, Math.min(pages.length - 1, i));
-    if (!locked()) { pages[i].scrollIntoView({ behavior: 'smooth' }); return; }
+    if (!locked()) { flow(i); return; }
     if (i === at && Math.abs(scrollY - restAt(i)) < 2) return;
     at = i; busy = true; mark();
     const from = scrollY, to = restAt(i), t0 = performance.now(), D = 850;
@@ -744,6 +762,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
     root.classList.toggle('at-talk', pages[at].id === 'talk');
     { const k = { 'north-star': 'ns', orrery: 'orrery' }[pages[at].id]; if (k) root.dataset.prod = k; else delete root.dataset.prod; typeProd(k); }
     hue();
+    dispatchEvent(new CustomEvent('atem:at', { detail: pages[at].id })); // the phone's bar (home.js)
     addr();
   };
   // The address follows the page on screen: / on the first, /#why, /#north-star and so on elsewhere, replaced rather
@@ -756,8 +775,10 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
     const s = q.toString(), url = location.pathname + (s ? '?' + s : '') + (at ? '#' + pages[at].id : '');
     if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
   };
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); if (!locked()) { at = pages.indexOf(e.target); mark(); } } }), { rootMargin: '0px 0px -40% 0px' });
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); } }), { rootMargin: '0px 0px -40% 0px' });
   pages.forEach((p) => io.observe(p));
+  // Scrolling freely, the section on screen is the last one whose top has passed the middle (up as well as down).
+  addEventListener('scroll', () => { if (locked() || busy) return; let i = 0; pages.forEach((p, k) => { if (p.getBoundingClientRect().top <= innerHeight / 2) i = k; }); if (i !== at) { at = i; mark(); } }, { passive: true });
   addEventListener('scroll', () => { if (locked() && !busy) { let i = 0; pages.forEach((p, k) => { if (Math.abs(restAt(k) - scrollY) < Math.abs(restAt(i) - scrollY)) i = k; }); if (i !== at) { at = i; mark(); } } }, { passive: true });
 
   // The bar's mark shows once the first page is left behind.
@@ -886,7 +907,7 @@ html.yo-leaving .yo-mid { transition: transform 700ms cubic-bezier(0.6, 0, 0.3, 
   // on one clock, from the moment North Star left the field at), then the stone goes on alone.
   const from = arrive();
   let over = null;
-  const field = obsidian(canvas, from ? { clock: () => (over ? over.time : NaN) } : undefined);
+  const field = obsidian(canvas, { ...(matchMedia('(max-width: 760px)').matches && { density: 0.62, calm: 0 }), ...(from && { clock: () => (over ? over.time : NaN) }) });
   // The products' script (below) starts North Star's glyphs at the stone's moment.
   window.atemField = field;
   if (from && from.time !== null) field.at(from.time);
@@ -953,7 +974,7 @@ const quiet = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
 const lazily = (page, make) => {
   let made = false;
   const build = () => { if (made) return; made = true; near.disconnect(); make(); };
-  const near = new IntersectionObserver(([en]) => { if (en.isIntersecting) build(); }, { rootMargin: '100% 0px' });
+  const near = new IntersectionObserver((es) => { if (es.some((en) => en.isIntersecting)) build(); }, { rootMargin: '100% 0px' });
   near.observe(page);
   if (document.readyState === 'complete') quiet(build); else addEventListener('load', () => quiet(build), { once: true });
   if (location.hash === '#' + page.id) queueMicrotask(build); // (once the script has run: what it draws with is set then)
@@ -1020,7 +1041,7 @@ const lazily = (page, make) => {
   // least 1 % of it. A page only touching the screen's edge, as the one under the screen does, counts as intersecting.)
   let seen = false, raf = 0;
   const loop = (now) => { raf = requestAnimationFrame(loop); if (t0 === null && page.classList.contains('on')) t0 = now; draw(now); };
-  new IntersectionObserver(([en]) => { seen = en.isIntersecting && en.intersectionRatio >= 0.01; if (seen) build(); if (seen && !raf) raf = requestAnimationFrame(loop); else if (!seen && raf && !opening) { cancelAnimationFrame(raf); raf = 0; } warm(); }, { threshold: 0.01 }).observe(page);
+  new IntersectionObserver((es) => { const en = es.at(-1); seen = en.isIntersecting && en.intersectionRatio >= 0.01; if (seen) build(); if (seen && !raf) raf = requestAnimationFrame(loop); else if (!seen && raf && !opening) { cancelAnimationFrame(raf); raf = 0; } warm(); }, { threshold: 0.01 }).observe(page);
 
   // North Star's glyphs, made ready while the button is pointed at (they take a moment to start), shown only on opening.
   let glyphs = null, carveP = null;
@@ -1062,7 +1083,7 @@ const lazily = (page, make) => {
     root.classList.add('ya-opening'); page.classList.add('ya-going');
     // The button narrows with its words, to the width "Open North Star" has on North Star's page (the two labels stand in
     // one cell, as wide as the longer).
-    { const yl = $('.ya-l', open), to = yl && yl.lastElementChild.firstChild; if (to) { const r = document.createRange(); r.selectNodeContents(to); yl.style.width = yl.getBoundingClientRect().width + 'px'; yl.getBoundingClientRect(); yl.style.transition = 'width 520ms cubic-bezier(0.7, 0, 0.2, 1)'; yl.style.width = r.getBoundingClientRect().width + 'px'; } }
+    for (const yl of page.querySelectorAll('.ya-l')) { const to = yl.lastElementChild.firstChild; if (to) { const r = document.createRange(); r.selectNodeContents(to); yl.style.width = yl.getBoundingClientRect().width + 'px'; yl.getBoundingClientRect(); yl.style.transition = 'width 520ms cubic-bezier(0.7, 0, 0.2, 1)'; yl.style.width = r.getBoundingClientRect().width + 'px'; } }
     const home = $('.bar .home');
     if (home && !$('.ya-name', home)) {
       // ATEM and its cursor as they are, kept aside; North Star's name (kit name.css) in their place, clipped to ATEM.
@@ -1114,116 +1135,107 @@ const lazily = (page, make) => {
 }
 
 // ---------------------------------------------------------------- Orrery
+// A company's papers round one question. Without context they drift far out, dim, blurred and in no order; with it they
+// stream in and go round in rings, and the three the answer needs come to the front and lie down under it, cited.
+// The papers are drawn on one canvas behind the words (they fade where words stand on the bare stone); the three are HTML.
 {
-  const page = $('#orrery'), sp = $('.yo-sp', page), fsp = $('.yo-fsp', page), zm = $('.ya-zm', page), zm2 = $('.yo-front .ya-zm', page), who = $('.yo-who', page), tx = $('.yo-t', page), dock = $('.yo-dock', page), go = $('.yo-go', page);
-  const IC = {
-    doc: '<path d="M4 1.5h5.5L12.5 4.5v10h-8.5zM9.5 1.5v3h3M6 8h4.5M6 10.5h4.5"/>', flow: '<path d="M2 3h5v4H2zM9 9h5v4H9zM4.5 7v4h4.5"/>',
-    person: '<circle cx="8" cy="5.5" r="2.8"/><path d="M2.5 14.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/>', chat: '<path d="M2 3.5h12v7.5H7l-3 2.5V11H2z"/>',
-    mail: '<path d="M1.5 3.5h13v9h-13zM1.5 4l6.5 5 6.5-5"/>', grid: '<path d="M2 2h12v12H2zM2 6h12M2 10h12M6 2v12"/>', cal: '<path d="M2 3.5h12v10H2zM2 7h12M5 1.5v3M11 1.5v3"/>', tag: '<path d="M2 2h6l6 6-6 6-6-6zM5 5h.01"/>',
-  };
-  // [icon, where from, the line]. The first three answer the question; the first six go round the near ring, the rest
-  // round the far one, the other way.
-  const SRC = [
-    ['doc', 'Vertrag · Müller 2025', 'Rabatt höchstens 10 %'], ['flow', 'Prozess · Preise', 'Über 10 % entscheidet der CFO'], ['person', 'Personen · Kunde Müller', 'Jana betreut ihn; gab im März 12 %'],
-    ['chat', 'Thread · #vertrieb', 'Müller wollte am Montag 15 %'], ['grid', 'CRM · Müller GmbH', 'Verlängerung fällig 31. Jan. · 48.000 €'], ['mail', 'E-Mail · Finanzen', 'Margenziel für Q1: 34 %'],
-    ['cal', 'Meeting · Vertriebsrunde', 'Keine neuen Rabatte bis Q2'], ['doc', 'Wiki · Verlängerungen', 'Wie wir eine Verlängerung anbieten'], ['tag', 'Preisliste · 2026', 'Stufe B: 4.000 € pro Platz'], ['chat', 'Ticket · #212', 'Müller hat die Rechnungsadresse geändert'],
-    ['chat', 'Thread · #finanzen', 'Der CFO ist bis zum 14. weg'], ['doc', 'Vertrag · Müller 2024', 'Mit 8 % Rabatt unterschrieben'], ['cal', 'Kalender · Jana', 'Ab Donnerstag zurück'], ['flow', 'Richtlinie · Freigaben', 'Ausnahmen laufen über die Finanzabteilung'],
-  ];
-  const face = (k) => { const [ic, from, line] = SRC[k]; return `<div class="yo-s"><span class="ic"><svg viewBox="0 0 16 16">${IC[ic]}</svg></span><div><small>${from}</small>${line}</div>${k < 3 ? `<b>${k + 1}</b>` : ''}</div>`; };
-  const cards = []; // made when the orbit is built (below)
-  // holds[c]: which source card c shows; srcAt[k]: the card showing answer source k (0..2).
-  const holds = SRC.map((_, i) => i), srcAt = [0, 1, 2];
-  // The page's size is kept as the browser lays it out, not read every frame (a read after the frame's writes makes
-  // the browser lay the page out).
-  let tall = false, u = 1, W = 0, H = 0;
-  const mid = $('.yo-mid', page);
-  const measure = (sw, sh) => {
-    W = sw; H = sh; tall = innerWidth <= 820; u = tall ? sw / 820 : Math.min(sw / 1640, sh / 900); zm.style.zoom = u; zm2.style.zoom = u;
-    // Tall: the ring's centre halfway down the room above the question, a little lower, so its near side passes behind it.
-    if (tall) TALL.cy = ((mid.offsetTop - back.offsetTop) * 0.5 + 24 - sh / 2) / u;
-  };
+  const page = $('#orrery'), back = $('.ya-stage', page), cv = $('.yo-papers', page), ctx = cv.getContext('2d'), mid = $('.yo-mid', page), who = $('.yo-who', page), tx = $('.yo-t', page), dock = $('.yo-dock', page), go = $('.yo-go', page), foot = $('.yo-foot', page);
+  const SRC = [['Vertrag', 'Müller 2025', 'Höchstens 10 %'], ['Prozess', 'Preise', 'Darüber: der CFO'], ['Personen', 'Kunde Müller', 'Jana betreut ihn']];
+  dock.innerHTML = SRC.map(([kind, of, line], k) => `<div class="yo-slot"><div class="yo-s"><b>${k + 1}</b><span><small>${kind}<i> · ${of}</i></small><i>${line}</i></span></div></div>`).join('');
+  const slots = [...dock.children], cards = slots.map((s) => s.firstElementChild);
+  const TITLES = ['Vertrag', 'Preise', 'E-Mail', 'Kalender', 'Rechnung', 'Notizen', 'Ticket', 'Roadmap', 'Angebot', 'Handbuch', 'Chat', 'Budget', 'Protokoll', 'Personen'];
+  const hash = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
-  // Two rings, as in an orrery: tilted circles behind the question (every point further than the words), the near one
-  // faster. Their tracks are drawn as hairlines, so the mechanism shows even where the sources are behind the words.
-  // R: radius across; A, B: how far the circle's far side rises and recedes; zc: its depth; w: turns per second.
-  const RINGS = [{ R: 570, A: 200, B: 330, zc: -560, cy: -132, w: 0.07, n: 6, from: 0 }, { R: 850, A: 250, B: 470, zc: -760, cy: -150, w: -0.045, n: 8, from: 6 }];
-  const TALL = { R: 0.66, A: 0.8, cy: -132 }; // cy: set as the page is measured
-  const ring = (i) => (i < 6 ? RINGS[0] : RINGS[1]);
-  const back = $('.ya-stage', page), svgNS = 'http://www.w3.org/2000/svg';
-  const tracks = document.createElementNS(svgNS, 'svg'); tracks.setAttribute('class', 'yo-tracks'); back.prepend(tracks);
-  const paths = RINGS.map(() => { const q = document.createElementNS(svgNS, 'path'); tracks.append(q); return q; });
-  // A point of a ring at angle a, spread by k (1: as set; more: further out), in the stage's units.
-  const onRing = (g, a, k) => {
-    const R = g.R * (tall ? TALL.R : 1) * k, A = g.A * (tall ? TALL.A : 1) * k;
-    return [Math.cos(a) * R, (tall ? TALL.cy + g.cy + 132 : g.cy) + Math.sin(a) * A, g.zc + Math.sin(a) * g.B * k];
-  };
-  // As drawn on screen (perspective 1900 from the stage's centre, scaled by its zoom).
-  const project = ([x, y, z]) => { const f = 1900 / (1900 - z); return [x * f * u, y * f * u]; };
-  // The tracks are drawn again only when what they are drawn from changes (the spread k, the page's size and scale).
-  let drawn = '';
-  const drawTracks = (k, f, lv) => {
-    const key = `${k} ${W} ${H} ${u} ${tall} ${TALL.cy}`;
-    if (key !== drawn) {
-      drawn = key; tracks.setAttribute('viewBox', `${-W / 2} ${-H / 2} ${W} ${H}`);
-      RINGS.forEach((g, j) => {
-        let d = '';
-        for (let s = 0; s <= 96; s++) { const [px, py] = project(onRing(g, (s / 96) * 6.2832, k)); d += (s ? 'L' : 'M') + px.toFixed(1) + ',' + py.toFixed(1); }
-        paths[j].setAttribute('d', d + 'Z');
-      });
-    }
-    prop(tracks, '--f', f.toFixed(3)); set(tracks, 'opacity', (mix(0.5, 1, f) * (1 - lv)).toFixed(3));
-  };
-
-  // focus 0: Orrery off, the context far out and blurred, dim; 1: pulled in, sharp. pull[i] 0..1: a source docked.
-  let focus = 0, focusTo = 0, leaveK = 0, tNow = 0;
-  const pull = [0, 0, 0], pullTo = [0, 0, 0];
-  const dockAt = (i) => {
-    // Where source i rests: in the dock under the answer, three across, in the stage's units (relative to its centre).
-    const d = dock.getBoundingClientRect(), z = zm.getBoundingClientRect(), cx = z.left + z.width / 2, cy = z.top + z.height / 2;
-    const w = d.width / 3, x = d.left + w * (i + 0.5);
-    return [(x - cx) / u, (d.top + d.height / 2 - cy) / u, Math.min(1, (w - 14) / (470 * u))];
-  };
-  // The dock's places are measured once and kept until the dock or the answer changes size, or the window does; while the
-  // answer flies out to the form they are measured every frame (they go with it), and once more after.
-  let docks = null, flying = false, spread = null;
-  new ResizeObserver(() => { docks = null; }).observe(dock);
-  new ResizeObserver(() => { docks = null; }).observe($('.yo-mid', page));
-  const draw = (t) => {
-    focus += (focusTo - focus) * 0.045; if (Math.abs(focusTo - focus) < 0.001) focus = focusTo;
-    for (let i = 0; i < pull.length; i++) { pull[i] += (pullTo[i] - pull[i]) * 0.045; if (Math.abs(pullTo[i] - pull[i]) < 0.001) pull[i] = pullTo[i]; }
-    tNow = t;
-    const f = io(focus), lv = io(leaveK), k = mix(1.16, 1, f) * (1 + lv * 1.5);
-    spread = [k, f, lv];
-    if (pull.some((p) => p > 0)) { const fly = root.classList.contains('yo-leaving'); if (!docks || fly || flying) docks = [0, 1, 2].map(dockAt); flying = fly; }
-    drawTracks(k, f, lv);
-    cards.forEach((e, i) => {
-      const g = ring(i), j = i - g.from, a = (j / g.n) * 6.2832 + t * g.w + (g.w > 0 ? 0.5 : 0.9);
-      let [X, Y, Z] = onRing(g, a, k); const sa = Math.sin(a), ca = Math.cos(a);
-      Z -= lv * 300;
-      let S = (tall ? 0.52 : 0.6) * (g === RINGS[1] ? 0.86 : 1), ry = -ca * 36, rz = Math.sin(i * 1.7) * 4;
-      const sk = srcAt.indexOf(i), p = sk >= 0 ? io(pull[sk]) : 0;
-      // On its way in it comes up toward you (an arc), a little larger halfway, and lands flat in the dock.
-      if (p > 0 && docks) { const [dx, dy, ds] = docks[sk], arc = Math.sin(Math.PI * p); X = mix(X, dx, p); Y = mix(Y, dy, p) - arc * 40; Z = mix(Z, 0, p) + arc * 220; S = mix(S, ds, p) * (1 + arc * 0.12); ry = mix(ry, 0, p); rz = mix(rz, 0, p); }
-      set(e, 'transform', `translate(-50%,-50%) translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,${Z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${S.toFixed(4)})`);
-      const near = seg(sa, -0.9, 0.5), o = mix((tall ? 0.24 : 0.14) + 0.2 * near, 0.32 + 0.58 * near, f) * (1 - lv); // (tall: the ring alone above the question, a little less faint)
-      set(e, 'opacity', Math.max(o, p).toFixed(3));
-      set(e, 'filter', p > 0.9 ? 'none' : `blur(${(mix(5, 0, f) * (1 - p)).toFixed(2)}px)`);
-      // A source on its way to the dock goes in front of the answer (the front stage is the same space as the ring's).
-      const host = p > 0.02 ? fsp : sp; if (e.parentNode !== host) host.append(e);
+  // Each title once sharp and once out of focus (drawn tiny, then large again: a blur every browser has).
+  let sheets = null;
+  const print = () => {
+    sheets = TITLES.map((title, j) => {
+      const c = document.createElement('canvas'); c.width = 150; c.height = 190; const x = c.getContext('2d');
+      x.fillStyle = '#f2f0ea'; x.fillRect(0, 0, 150, 190); x.fillStyle = '#0c0b0a'; x.font = "800 27px 'Mona Sans', sans-serif"; x.fillText(title, 13, 36, 124); x.fillRect(13, 48, 124, 3);
+      x.fillStyle = '#bdb9ae'; for (let i = 0; i < 6; i++) x.fillRect(13, 66 + i * 18, 124 * (0.55 + 0.45 * Math.abs(Math.sin(i * 3 + j))), 7);
+      const s = document.createElement('canvas'); s.width = 15; s.height = 19; const y = s.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(c, 1.5, 1.5, 12, 16);
+      const b = document.createElement('canvas'); b.width = 90; b.height = 114; const z = b.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(s, 0, 0, 90, 114);
+      return [c, b];
     });
   };
-  let raf = 0, t0 = performance.now();
-  const loop = (now) => { raf = requestAnimationFrame(loop); draw((now - t0) / 1000); };
-  // The cards, and with the page's size its scale, the answer's room and the tracks (again whenever the page's size changes).
+
+  let W = 0, H = 0, u = 1, tall = false, dpr = 1, papers = [], bar = 0, box = { x: 0, y: 0, w: 0, h: 0 }, words = null, docks = [];
+  const deal = () => {
+    // Two rings, and few in them. Without context a paper drifts on its own line out from its place, so with it, it only
+    // comes in and turns sharp: none crosses another, and nothing spins.
+    const n = tall ? [4, 5] : [7, 10]; papers = [];
+    n.forEach((m, k) => { for (let i = 0; i < m; i++) { const q = papers.length + 1; papers.push({ r: [0.74, 1][k], a: ((i + k * 0.5) / m) * 6.2832, v: 0.05 / (1 + k * 0.4), n: (i * 5 + k * 3) % TITLES.length, tilt: (hash(q + 200) - 0.5) * 0.22, far: 1.22 + hash(q + 600) * 0.3, turn: (hash(q + 800) - 0.5) * 0.7, ph: hash(q + 900) * 6.2832, d: hash(q + 300) * 0.3 }); } });
+    // And behind them the ones nobody asks for: out of focus, drifting slowly across, context or not.
+    for (let i = 0, m = tall ? 9 : 16; i < m; i++) { const q = 60 + i; papers.push({ idle: 0.5 + hash(q) * 0.28, a: 0, n: (i * 3 + 1) % TITLES.length, tilt: 0, turn: (hash(q + 800) - 0.5) * 1.1, ph: hash(q + 900) * 6.2832, x: (i + hash(q + 100) * 0.7) / m, y: (((i * 0.618) % 1) + hash(q + 200) * 0.12) % 1, v: (hash(q + 300) < 0.5 ? -1 : 1) * (0.0035 + hash(q + 400) * 0.004) }); }
+  };
+  // Everything read from the layout is read here, when it changes, never in a frame.
+  const place = () => {
+    const b = back.getBoundingClientRect(), at = (e) => { const r = e.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; };
+    box = at(mid);
+    docks = slots.map((s) => { const r = at(s); return { x: r.x + r.w / 2, y: r.y + r.h / 2, w: r.w, h: r.h }; });
+    let l = 1e9, t = 1e9, r = -1e9, d = -1e9; for (const e of foot.children) { const q = at(e); if (!q.w) continue; l = Math.min(l, q.x); t = Math.min(t, q.y); r = Math.max(r, q.x + q.w); d = Math.max(d, q.y + q.h); }
+    words = { l, t, r, d };
+  };
+  const measure = (w, h) => {
+    const was = tall; W = w; H = h; tall = innerWidth <= 820; u = Math.min(innerWidth / 100, innerHeight * 0.0175); dpr = Math.min(devicePixelRatio || 1, W > 1000 ? 1.5 : 2); bar = tall ? 0 : $('.bar').offsetHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (!papers.length || was !== tall) deal(); place();
+  };
+
+  // focus 0: no context; 1: all of it in. pull[k] 0..1: source k on its way from its paper to its place under the answer.
+  let focus = 0, focusTo = 0, leaveK = 0, last = 0, T = 0, hold = null; const pull = [0, 0, 0], pullTo = [0, 0, 0], from = [null, null, null], owner = [-1, -1, -1];
+  const step = (v, to, d) => (v < to ? Math.min(to, v + d) : Math.max(to, v - d));
+  const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+  const draw = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; T += dt;
+    if (!sheets || !W) return;
+    focus = step(focus, focusTo, dt / 2.4); for (let k = 0; k < 3; k++) pull[k] = step(pull[k], pullTo[k], dt / (pullTo[k] ? 1.1 : 0.7));
+    const lv = io(leaveK), f = smooth(focus), cx = W / 2, cy = box.y + box.h * (tall ? 0.3 : 0.5), rx = tall ? W * 0.5 : Math.min(W * 0.46, H * 0.86), ry = tall ? box.h * 0.3 + box.y * 0.62 : H * 0.34, size = tall ? 58 : u * 7;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    // The rings' tracks, only once there is an order to show.
+    if (f * (1 - lv) > 0.01) { ctx.strokeStyle = `rgba(232,38,79,${(0.45 * f * (1 - lv)).toFixed(3)})`; ctx.lineWidth = 1; for (const r of [0.74, 1]) { ctx.beginPath(); ctx.ellipse(cx, cy, rx * r, ry * r, 0, 0, 6.2832); ctx.stroke(); } }
+    const all = papers.map((s, i) => {
+      if (s.idle) { const w = W + size * 2, x = ((((s.x + T * s.v) % 1) + 1) % 1) * w - size; return { i, s, p: 0, x: cx + (x - cx) * (1 + lv * 0.9), y: s.y * (tall ? box.y + box.h : H) + Math.sin(T * 0.21 + s.ph) * 20, z: -2, h: size * s.idle, rot: s.turn + Math.sin(T * 0.16 + s.ph) * 0.14, n: 0 }; }
+      const p = smooth(focus * 1.3 - s.d), a = s.a + T * s.v, z = Math.sin(a), n = (z + 1) / 2, out = mix(s.far, 1, p) * (1 + lv * 0.9), bob = 1 - p;
+      const x = cx + Math.cos(a) * s.r * rx * out + Math.sin(T * 0.23 + s.ph) * 20 * bob, y = cy + z * s.r * ry * out + Math.cos(T * 0.19 + s.ph) * 17 * bob;
+      return { i, s, p, x, y, z: mix(-1, z, p), h: size * mix(0.8, 0.7 + 0.32 * n, p), rot: mix(s.turn + Math.sin(T * 0.2 + s.ph) * 0.1, s.tilt, p), n };
+    });
+    hold = all;
+    for (const o of [...all].sort((m, n) => m.z - n.z)) {
+      const k = owner.indexOf(o.i), q = k < 0 ? 1 : 1 - clamp(pull[k] * 6);
+      let al = q * (1 - lv);
+      // Where words stand on the stone itself, and under the bar, a paper fades out.
+      if (words && !tall) { const m = o.h * 0.55, ex = Math.max(words.l - o.x, o.x - words.r, 0), ey = Math.max(words.t - o.y, o.y - words.d, 0); al *= smooth((Math.hypot(ex, ey) - m) / 50); al *= smooth((o.y - bar - o.h * 0.3) / 40); }
+      if (tall) al *= smooth((o.y + 6) / 30) * smooth(((words ? words.t : H) - o.y - o.h * 0.2) / 40);
+      if (al < 0.01) continue;
+      const h = o.h, w = h * 150 / 190; ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.rot);
+      const sharp = smooth((o.p - 0.25) / 0.5);
+      if (sharp < 1) { ctx.globalAlpha = al * (1 - sharp) * (0.2 + 0.12 * hash(o.i + 50)); ctx.drawImage(sheets[o.s.n][1], -w * 0.6, -h * 0.6, w * 1.2, h * 1.2); }
+      if (sharp > 0) { ctx.globalAlpha = al * sharp; ctx.drawImage(sheets[o.s.n][0], -w / 2, -h / 2, w, h); ctx.fillStyle = `rgba(0,0,0,${(0.62 * (1 - o.n)).toFixed(3)})`; ctx.fillRect(-w / 2 - 0.5, -h / 2 - 0.5, w + 1, h + 1); }
+      ctx.restore();
+    }
+    cards.forEach((c, k) => {
+      const p = io(pull[k]), d = docks[k]; if (owner[k] < 0 || !d || (!pull[k] && !pullTo[k])) { set(c, 'opacity', '0'); return; }
+      const o = all[owner[k]], arc = Math.sin(Math.PI * p), s = mix(o.h / d.h * 0.8, 1, p) * (1 + arc * 0.05);
+      c.classList.toggle('yo-in', pull[k] > 0.5); // it leaves as a paper and becomes a line of the answer
+      set(c, 'opacity', (clamp(pull[k] * 6) * (1 - lv)).toFixed(3));
+      set(c, 'transform', p === 1 ? 'none' : `translate(${((o.x - d.x) * (1 - p)).toFixed(1)}px,${((o.y - d.y) * (1 - p) - arc * 14).toFixed(1)}px) rotate(${(o.rot * (1 - p)).toFixed(3)}rad) scale(${s.toFixed(4)})`);
+    });
+  };
+  // The paper that becomes a source: one near the front, on that source's side.
+  const choose = (k) => {
+    if (!hold || !docks[k]) return; let best = -1, bd = 1e9;
+    for (const o of hold) { if (owner.includes(o.i) || o.s.idle) continue; const inb = o.x > box.x && o.x < box.x + box.w && o.y > box.y && o.y < box.y + box.h, off = o.x < 20 || o.x > W - 20 || o.y > H - 20; const c = Math.abs(o.x - (tall ? W * (0.2 + k * 0.3) : [box.x - 90, box.x + box.w / 2, box.x + box.w + 90][k])) + (1 - o.n) * 200 + (inb ? 160 : 0) + (off ? 900 : 0); if (c < bd) { bd = c; best = o.i; } }
+    owner[k] = best;
+  };
+  const cite = (k) => { if (pullTo[k]) return; if (!pull[k]) { owner[k] = -1; choose(k); } pullTo[k] = 1; };
+
+  let raf = 0; const loop = (now) => { raf = requestAnimationFrame(loop); draw(now); };
   const build = lazily(page, () => {
-    SRC.forEach((_, i) => { const e = document.createElement('div'); e.className = 'hi'; e.dataset.k = i; e.innerHTML = face(i); sp.append(e); cards.push(e); });
-    // (Its stage's size: the page's own, except on a tall screen, where the stage is the room above the words.)
-    new ResizeObserver(([en]) => { measure(Math.round(en.contentRect.width), Math.round(en.contentRect.height)); reserve(); if (spread) drawTracks(...spread); }).observe(back);
-    draw((performance.now() - t0) / 1000);
+    document.fonts.load("800 27px 'Mona Sans'").then(print, print);
+    new ResizeObserver(([en]) => { measure(Math.round(en.contentRect.width), Math.round(en.contentRect.height)); reserve(); }).observe(back);
+    new ResizeObserver(() => { if (W) place(); }).observe(mid); new ResizeObserver(() => { if (W) place(); }).observe(dock);
   });
-  // It runs while at least 1 % of its page is on screen (as North Star's).
-  new IntersectionObserver(([en]) => { const on = en.isIntersecting && en.intersectionRatio >= 0.01; if (on) build(); if (on && !raf) raf = requestAnimationFrame(loop); else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }, { threshold: 0.01 }).observe(page);
-  addEventListener('resize', () => { docks = null; });
+  new IntersectionObserver((es) => { const en = es.at(-1), on = en.isIntersecting && en.intersectionRatio >= 0.01; if (on) build(); if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }, { threshold: 0.01 }).observe(page);
 
   // The answer, typed three letters at a time; with context, each cited phrase pulls its source in as it is written.
   const OFF = [['Rabatte bei Verlängerungen hängen meist von deinen Margen und der Kundenbeziehung ab. Viele Firmen geben 10 bis 20 %.']];
@@ -1236,47 +1248,30 @@ const lazily = (page, make) => {
     for (const parts of [OFF, ON]) { m.innerHTML = paint(parts, 1e9) + '<span class="tc"></span>'; h = Math.max(h, m.offsetHeight); }
     m.remove(); tx.style.minHeight = h + 'px';
   };
-  document.fonts.ready.then(() => { if (cards.length) reserve(); });
+  document.fonts.ready.then(() => { if (W) reserve(); });
   let run = 0;
-  const mode = (on) => {
-    who.setAttribute('aria-checked', on); focusTo = on ? 1 : 0;
-    cards.forEach((c, i) => c.firstElementChild.classList.remove('lit'));
-    if (!on) pullTo.fill(0);
-  };
-  // The ring never speeds up: while it is still far and blurred, the three sources the answer needs go to the three
-  // cards of the near ring that will be at the front (below the answer) when they light up, a second from now.
-  const place = (ahead) => {
-    if (focus > 0.15 || pull.some((p) => p > 0)) return;
-    const g = RINGS[0], T = tNow + ahead, gap = (a) => { const d = Math.abs(((a - Math.PI / 2 - 0.2) % 6.2832 + 6.2832) % 6.2832); return Math.min(d, 6.2832 - d); };
-    let best = 0, bd = 9;
-    for (let st = 0; st < g.n; st++) { const m = (st + 1) % g.n, d = gap((m / g.n) * 6.2832 + T * g.w + 0.5); if (d < bd) { bd = d; best = st; } }
-    for (let k = 0; k < 3; k++) { const want = g.from + (best + k) % g.n, j = holds.indexOf(k); [holds[j], holds[want]] = [holds[want], holds[j]]; }
-    holds.forEach((k, c) => { if (cards[c].dataset.k !== String(k)) { cards[c].dataset.k = k; cards[c].innerHTML = face(k); } });
-    for (let k = 0; k < 3; k++) srcAt[k] = holds.indexOf(k);
-  };
-  const light = (on) => srcAt.forEach((c) => cards[c].firstElementChild.classList.toggle('lit', on));
-  const lightUpTo = (n) => { let left = n; for (const [s, c] of ON) { if (c && left >= s.length) { pullTo[c - 1] = 1; cards[srcAt[c - 1]].firstElementChild.classList.add('lit'); } left -= s.length; } };
-  const write = async (on, alive, instant) => {
-    mode(on); const parts = on ? ON : OFF, total = parts.reduce((k, [s]) => k + s.length, 0);
-    if (instant) { if (on) place(0.6); tx.innerHTML = paint(parts, 1e9); if (on) lightUpTo(1e9); return true; }
+  const citeUpTo = (n) => { let left = n; for (const [s, c] of ON) { if (c && left >= s.length) cite(c - 1); left -= s.length; } };
+  const write = async (on, alive, quick) => {
+    who.setAttribute('aria-checked', on); page.classList.toggle('yo-on', on); focusTo = on ? 1 : 0; if (!on) pullTo.fill(0);
+    const parts = on ? ON : OFF, total = parts.reduce((k, [s]) => k + s.length, 0);
+    if (quick && !on) { tx.innerHTML = paint(parts, 1e9); return true; }
     tx.innerHTML = '<span class="tc"></span>';
-    if (on) { place(1.1); await sleep(1100); if (!alive()) return false; light(true); await sleep(700); }
-    else await sleep(400);
+    await sleep(on ? (quick ? 750 : 1300) : 400);
     if (!alive()) return false;
-    for (let k = 0; ; k = Math.min(total, k + 3)) {
+    for (let k = 0; ; k = Math.min(total, k + (on ? 2 : 3))) {
       if (!alive()) return false;
       tx.innerHTML = paint(parts, k) + (k < total ? '<span class="tc"></span>' : '');
-      if (on) lightUpTo(k);
+      if (on) citeUpTo(k);
       if (k >= total) return true;
       await sleep(16);
     }
   };
   const play = async () => { const r = ++run, alive = () => r === run; if (!(await write(false, alive))) return; await sleep(3600); if (!alive()) return; await write(true, alive); };
-  who.addEventListener('click', () => { build(); run++; write(who.getAttribute('aria-checked') !== 'true', () => true, true); });
+  who.addEventListener('click', () => { build(); const r = ++run; navigator.vibrate?.(8); write(who.getAttribute('aria-checked') !== 'true', () => r === run, true); });
   const start = () => { if (page.classList.contains('on') && !run) { build(); play(); } };
   new MutationObserver(start).observe(page, { attributes: true, attributeFilter: ['class'] }); start();
 
-  // To the form: the ring flies out as the page turns (the site's own link handling turns it and picks Orrery).
+  // To the form: the papers fly out as the page turns (the site's own link handling turns it and picks Orrery).
   go.addEventListener('click', () => {
     if (root.classList.contains('loose')) return;
     root.classList.add('yo-leaving');
@@ -1286,6 +1281,7 @@ const lazily = (page, make) => {
   });
 }
 </script>
+<script type="module" src="/home.js?v=09001e52"></script>
 <img src="https://api.atem-lab.com/view/atem-lab.com?page=/&amp;lang=de" alt="" width="1" height="1" loading="lazy" crossorigin="anonymous" referrerpolicy="origin" style="position:fixed;top:0;left:0;opacity:0;pointer-events:none">
 </body>
 </html>

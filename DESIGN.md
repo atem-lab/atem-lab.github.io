@@ -136,7 +136,9 @@ the foot of the stone, with black words and a plain form.
 - One locked page per screen; every size follows `--u`, which tracks the width but never outgrows the height, so each page fits the screen it is on.
 - Giant uppercase lines at width 75 % (condensed) or 125 % (the mark), weight 700, shrunk by script only if still too wide.
 - Words on the stone carry a soft black text shadow instead of a backing box.
-- Each product is shown as an orbit round its name or its question: North Star's page's own opening, closed small, which "See how it works" opens into that page; Orrery's sources, far out until Orrery pulls three of them in.
+- Each product is shown as an orbit round its name or its question: North Star's page's own opening, closed small, which "See how it works" opens into that page; Orrery's question among a company's papers, loose and out of focus until its context is on: then they go round in two rings and three of them become the answer's sources.
+- On the first screen the two products are their logos, small, under a line level with the words' own; they do not move or blink.
+- The cookie question is a strip of the soft paper across the foot, one line and two alike black buttons; the page slides up with it and nothing is covered.
 - Square buttons whose ground fills in from the left; no glow, no rounded buttons.
 
 ## Colors

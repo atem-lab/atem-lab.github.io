@@ -1,0 +1,107 @@
+/* The home page's style beside its own (index.html), kept apart so that page stays light. In order: the strip's room, the start, North Star,
+   Orrery's papers, the phone. */
+:root { --foot: 0px; --strip: 0px; }
+
+/* The strip (consent.js) says how tall it is in --strip: what stands at a page's foot stands above it. */
+.hero, .page.why, .page.who { padding-bottom: calc(var(--m) + var(--strip)); }
+.ya-foot { margin-bottom: var(--strip); }
+.ft-sheet footer { padding-bottom: calc(var(--m) * 0.45 + var(--strip)); }
+
+/* 1. Start: the products' logos on the right, each under a line at the height of the words' own (--lead: site.js). */
+.wd { --name-size: clamp(19px, calc(var(--u) * 1.6), 42px); position: absolute; right: calc(var(--m) + 26px); bottom: calc(var(--m) + var(--strip)); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.6); width: calc(var(--u) * 36); text-shadow: 0 0 14px #000, 0 0 4px #000; }
+.wd a { position: relative; display: grid; align-content: start; gap: 0.7em; box-sizing: border-box; min-height: var(--lead, 0px); padding-top: calc(var(--m) * 0.7); border-top: 2px solid rgba(242, 240, 234, 0.5); text-decoration: none; transition: border-color 200ms; } .wd a:is(:hover, :focus-visible) { border-color: var(--tone); }
+.wd .name { line-height: 1; } .wd small { font: 600 clamp(13px, calc(var(--u) * 0.95), 24px)/1.2 'Mona Sans', sans-serif; font-stretch: 96%; color: #cfccc5; }
+
+/* 4. North Star: how it works and the app itself, side by side; talking stays, as a line of words. */
+.ar.out { transition: opacity 300ms, transform 250ms; } a:hover .ar.out { transform: translate(0.12em, -0.12em); }
+.ya-app .ya-l > span { justify-self: center; } .ya-going .ya-app .ar { opacity: 0; width: 0; margin-left: 0; }
+.ya-talk { font-size: clamp(15px, calc(var(--u) * 0.95), 24px); font-weight: 700; text-shadow: 0 0 14px #000, 0 0 4px #000; transition: opacity 300ms; position: relative; } .ya-talk::after { content: ''; position: absolute; inset: -0.6em 0; }
+.ya-ns .ya-foot { bottom: 34px; gap: 18px; } .ya-going .ya-talk { opacity: 0; }
+
+.ya .ht .state { text-transform: uppercase; }
+
+/* 5. Orrery: the papers, and a chat no larger than its words. Its sources open under the answer with the context, in the
+   chat's own dark: each comes as a paper and turns into a line of it. */
+.yo-papers { position: absolute; inset: 0; width: 100%; height: 100%; }
+.yo-mid { top: calc(50% - var(--u) * 17.5 - var(--strip) * 0.6); width: min(calc(var(--u) * 38), 92vw); gap: calc(var(--u) * 0.9); }
+.yo-q { font-size: clamp(16px, calc(var(--u) * 1.3), 36px); }
+.yo-a { background: rgba(8, 8, 10, 0.965); gap: 0; padding: calc(var(--u) * 0.95) calc(var(--u) * 1.1) calc(var(--u) * 1.1); border-radius: calc(var(--u) * 1.1); }
+.yo-t { margin-top: var(--gap); font-size: clamp(16px, calc(var(--u) * 1.22), 34px); }
+.yo-a { --gap: calc(var(--u) * 0.7); --lay: max(48px, calc(var(--u) * 3.7)); }
+.yo-dock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 0.45); height: 0; align-content: end; transition: height 700ms cubic-bezier(0.5, 0, 0.1, 1); } .yo-a:has(.yo-who[aria-checked=true]) .yo-dock { height: calc(var(--lay) + var(--gap)); }
+.yo-slot { height: var(--lay); }
+.yo-s { width: 100%; height: 100%; align-items: center; gap: 0.7em; padding: 0.3em 0.8em; border-radius: calc(var(--u) * 0.55); background: #f2f0ea; color: #0c0b0a; box-shadow: none; font: 650 clamp(12px, calc(var(--u) * 0.88), 23px)/1.18 'Mona Sans', sans-serif; font-stretch: 90%; letter-spacing: 0; opacity: 0; will-change: transform; transition: background 420ms, color 420ms; } .yo-s i { font-style: normal; }
+.yo-s.yo-in { background: #1a1a1e; color: var(--paper); }
+.yo-s small { margin-bottom: 0.25em; font: 550 0.86em/1.15 'Mona Sans', sans-serif; font-stretch: 88%; letter-spacing: 0; text-transform: none; color: #5c5952; transition: color 420ms; } .yo-s.yo-in small { color: #9a9894; }
+.yo-s b { order: 0; margin: 0; width: auto; height: auto; background: none; font: 700 1em/1 var(--mono); color: var(--or); opacity: 1; transform: none; transition: none; }
+.yo-foot { gap: calc(var(--u) * 0.9); bottom: calc(var(--u) * 2.4); } .yo-ask { padding-top: calc(var(--u) * 0.9); }
+
+.tb, .menu { display: none; }
+@media (max-width: 820px) {
+  /* What the sources need opens upwards, into the room over the question: nothing under the chat moves. */
+  .ya-or.page, html.loose .ya-or.page { min-height: 0; } .yo-a { --gap: 8px; --lay: 38px; } .yo-mid { --room: max(70px, 9vw); top: auto; width: min(100%, 520px); margin: calc(var(--room) + 46px) 0 20px; transition: margin-top 700ms cubic-bezier(0.5, 0, 0.1, 1); } .yo-on .yo-mid { margin-top: var(--room); }
+  .yo-dock { gap: 5px; } .yo-s { gap: 7px; padding: 0 9px; border-radius: 9px; font-size: 14.5px; } .yo-s span > i, .yo-s small i { display: none; } .yo-s small, .yo-s.yo-in small { margin: 0; font-size: 1em; font-weight: 650; font-stretch: 92%; color: inherit; }
+}
+
+@media (max-width: 760px) {
+  /* The bar goes to the foot, under the thumb: nothing at the top for words to run through. */
+  :root { --bar: 0px; --foot: calc(56px + env(safe-area-inset-bottom, 0px)); --sec: 72px; --body: 17px; }
+  .bar { display: none; }
+  body::before { content: ''; position: fixed; z-index: 20; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: #000; }
+  .page, html.loose .page { min-height: calc(100svh - var(--foot)); }
+  .page.why, .page.who { padding-bottom: var(--sec); }
+  .ya-foot { margin-bottom: 0; } .ft-sheet footer { padding-bottom: calc(var(--foot) + 8px); }
+
+  /* 1. The name across the top, the words at the foot: the stone runs between them. */
+  .page.hero, html.loose .page.hero { height: calc(100svh - var(--foot)); min-height: 500px; padding: calc(env(safe-area-inset-top, 0px) + 38px) 18px calc(20px + var(--strip)); display: grid; align-content: stretch; }
+  .page.hero::after { content: ''; position: absolute; z-index: -1; inset: 45% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.66) 45%); pointer-events: none; }
+  .hero .block { width: 100%; grid-template-rows: auto 1fr auto; row-gap: 14px; }
+  .hero h1 { row-gap: 5.4vw; }
+  .hero .big.ext { font-size: calc((100vw - 36px) * 0.335); } .hero .big.tagline { font-size: calc((100vw - 36px) * 0.1575); margin: 0; }
+  .hero .lead { align-self: end; margin: 0; padding-top: 16px; font-size: clamp(17px, 4.75vw, 21px); line-height: 1.26; }
+  /* The logos under the words, over the whole width. */
+  .page.hero, html.loose .page.hero { grid-template-rows: minmax(0, 1fr) auto; gap: 16px; }
+  .wd { --name-size: 22px; position: relative; right: auto; bottom: auto; width: auto; gap: 16px; } .wd a { min-height: 57px; padding-top: 12px; gap: 8px; } .wd small { font-size: 14px; }
+  .hint { display: none; }
+
+  /* 4. As on a wide screen: the name with its orbit round it. */
+  .ya-ns .ya-foot { margin-bottom: var(--strip); bottom: 22px; padding: 0 18px; gap: 14px; }
+  .ya-ns .acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; width: 100%; } .ya-ns .acts .go { display: flex; justify-content: center; align-items: center; min-height: 50px; padding: 0 0.3em; font-size: clamp(12.5px, 3.5vw, 14.5px); font-stretch: 98%; } .ya-ns .acts .ar { margin-left: 0.4em; }
+  .ya-talk { min-height: 32px; display: flex; align-items: center; }
+
+  .msg button { min-height: 50px; } .go { padding-top: 1em; padding-bottom: 0.95em; } .px .go.line { background: rgba(0, 0, 0, 0.7); } .who .links { gap: 0.9em 1.4em; } .who .links a::after, .msg .note a::after { inset: -0.75em -0.3em; } .ya-talk::after { inset: -6px 0; }
+  /* 5. */
+  .ya-or.page { padding: 18px 18px 26px; min-height: 0; } .ya-or .ya-stage { margin: -18px -18px 0; }
+  .yo-who { font-size: 14px; min-height: 44px; margin: -8px 0; } .yo-c em { width: 50px; height: 28px; } .yo-c em::after { left: 4px; top: 4px; width: 20px; height: 20px; } .yo-who[aria-checked=true] .yo-c em::after { transform: translateX(22px); }
+  .ya-ns .acts .go:lang(de) { font-size: clamp(11.5px, 3.3vw, 14px); font-stretch: 96%; padding-inline: 6px; } .yo-m { white-space: nowrap; font-size: clamp(12px, 3.55vw, 14px); letter-spacing: 0; }
+  .yo-q { font-size: clamp(13.5px, 3.75vw, 16px); font-stretch: 88%; padding: 0.6em 0.9em; } .yo-t { font-size: 16px; } .yo-a { padding: 12px 12px 12px; border-radius: 14px; } .yo-mid { gap: 8px; }
+  .yo-foot { gap: 12px; } .yo-foot .pname { font-size: 40px; margin-right: 1.1em; } .yo-ask { padding-top: 14px; gap: 6px; }
+
+  /* 6. */
+  .msg :is(input:not([type=radio], [type=checkbox]), textarea, select) { font-size: max(16px, 1em); } .msg select { min-height: 44px; } .msg .f input { min-height: 46px; }
+  .pills span { padding: 0 clamp(6px, 2.7vw, 14px); display: grid; place-items: center; min-height: 46px; font-size: clamp(12.5px, 3.5vw, 14px); font-stretch: 98%; } .check { min-height: 44px; } .check input { width: 24px; height: 24px; }
+  .msg .opt > * { display: none; } .msg.is-orrery .orr, .msg.is-report .faith { display: flex; }
+  .ft-sheet footer { padding-left: 0; padding-right: 0; justify-content: space-between; } .ft-sheet footer nav { flex-wrap: wrap; } .ft-sheet footer nav:not(.lang) { width: 100%; justify-content: space-between; }
+  .ft-sheet .sheet { padding-top: 14px; } .ft-sheet footer a { display: flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; font-size: clamp(11.5px, 3.2vw, 13px); padding: 0 2px; letter-spacing: 0; font-stretch: 100%; }
+
+  /* 2. The bar under the thumb, and the menu it opens. */
+  .tb { position: fixed; display: block; z-index: 40; left: 0; right: 0; bottom: 0; height: var(--foot); background: #000; touch-action: pan-y; -webkit-user-select: none; user-select: none; overflow: hidden; }
+  .tb button { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; height: 56px; padding: 0 18px; text-align: left; font-stretch: 100%; text-transform: none; } .tb button:focus-visible { outline-offset: -5px; }
+  .tb .name { --name-size: 21px; pointer-events: none; } .tb svg { width: 28px; height: 28px; fill: none; stroke: var(--paper); stroke-width: 2.2; }
+  .tb-marks { position: absolute; inset: 0 0 auto; display: flex; gap: 3px; height: 3px; } .tb-marks i { flex: 1; background: #3b3b3d; } .tb-marks i::after { content: ''; display: block; height: 100%; background: var(--tone, var(--paper)); transform: scaleX(0); transform-origin: left; transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1); } .tb-marks .cur::after { transform: none; }
+  .tb-peek { position: absolute; z-index: 2; inset: 0; background: var(--pc, var(--paper)); color: #000; transform: translateX(100%); pointer-events: none; } .tb-peek.back { transform: translateX(-100%); }
+  .tb-peek span { position: absolute; left: 0; top: 0; height: 56px; display: flex; align-items: center; padding: 0 18px; font-weight: 760; font-stretch: 75%; font-size: 29px; text-transform: uppercase; white-space: nowrap; } .tb-peek.back span { left: auto; right: 0; }
+  html:has(.msg :is(input:not([type=radio], [type=checkbox]), textarea):focus) .tb { visibility: hidden; }
+  .menu[open] { display: block; }
+  .menu { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px); margin: 0; padding: 0; border: 0; background: var(--sheet); color: #000; overflow-y: auto; overscroll-behavior: contain; transform: translateY(100%); transition: transform 0.42s cubic-bezier(0.7, 0, 0.2, 1); }
+  .menu::backdrop { background: rgba(0, 0, 0, 0.72); opacity: 0; transition: opacity 0.35s; } .menu.up { transform: translateY(var(--drag, 0px)); } .menu.up::backdrop { opacity: 1; } .menu.held { transition: none; }
+  .menu a { text-decoration: none; } .menu :focus-visible { outline-color: #000; outline-offset: -4px; }
+  .menu-grab { height: 26px; display: grid; place-items: center; touch-action: none; } .menu-grab i { width: 44px; height: 4px; background: #000; }
+  .menu-links a { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; min-height: clamp(48px, 8.4svh, 66px); padding: 0 18px; font-weight: 740; font-stretch: 75%; font-size: clamp(36px, 6.4svh, 52px); line-height: 1; letter-spacing: -0.01em; text-transform: uppercase; border-bottom: 1px solid rgba(0, 0, 0, 0.28); } .menu-links small { font-size: 13px; font-stretch: 105%; font-weight: 800; letter-spacing: 0.02em; }
+  .menu-links a::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--c, var(--paper)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s cubic-bezier(0.7, 0, 0.2, 1); } .menu-links a:is([aria-current=true], :active)::before { transform: none; }
+  .menu-row { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; padding: 4px 18px; border-bottom: 1px solid rgba(0, 0, 0, 0.28); font-size: 14px; font-weight: 600; } .menu-row a { display: flex; align-items: center; min-height: 46px; white-space: nowrap; } .menu-row.two2 { display: grid; grid-template-columns: 1fr 1fr; font-size: 15px; font-weight: 750; font-stretch: 94%; }
+  .menu-end { position: sticky; bottom: 0; display: flex; justify-content: space-between; height: var(--foot); padding-bottom: env(safe-area-inset-bottom, 0px); background: #000; color: var(--paper); } .menu-end :focus-visible { outline-color: var(--paper); } .menu-end .lang { display: flex; padding-left: 4px; } .menu-end .lang a { display: grid; place-items: center; width: 50px; font-weight: 800; color: #b9b7b1; } .menu-end .lang [aria-current] { color: var(--paper); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .menu-end button { display: flex; align-items: center; gap: 12px; padding: 0 18px; font-size: 16px; font-weight: 800; font-stretch: 100%; text-transform: none; } .menu-end svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+}
+/* A phone on its side: Orrery's page is as tall as its words need. */
+@media (min-width: 821px) and (max-height: 480px) { html.loose .ya-or.page { min-height: 640px; } }

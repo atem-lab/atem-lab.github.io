@@ -39,37 +39,32 @@ const WORDS = {
   },
 };
 const CSS = `
-:host { all: initial; position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; display: flex; justify-content: flex-end; pointer-events: none; --ground: #dcd8cc; --ink: #000; }
+:host { all: initial; position: fixed; z-index: 30; right: 0; bottom: var(--foot, 0px); left: 0; pointer-events: none; --ground: #dcd8cc; --ink: #000; }
 * { box-sizing: border-box; margin: 0; }
-:host([data-aside]) section { transform: translateY(101%); }
-section { pointer-events: auto; transition: transform 420ms cubic-bezier(0.7, 0, 0.2, 1); display: flex; flex-direction: column; width: 400px; max-width: 100%; max-height: 100vh; max-height: 100dvh; background: var(--ground); color: var(--ink); outline: 2px solid #000;
-  font: 500 15px/1.4 'Mona Sans', 'Helvetica Neue', Arial, sans-serif; font-stretch: 94%; -webkit-font-smoothing: antialiased; animation: come 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-@keyframes come { from { transform: translateY(100%); } }
+:host([data-aside]) section { transform: translateY(100%); } /* behind the phone's bar */
+section { pointer-events: auto; display: flex; flex-direction: column; max-height: calc(100dvh - var(--foot, 0px) - 24px); background: var(--ground); color: var(--ink); box-shadow: 0 -2px 0 #000; transition: transform 620ms cubic-bezier(0.5, 0, 0.1, 1);
+  font: 600 clamp(15px, calc(var(--u, 14px) * 1), 23px)/1.3 'Mona Sans', 'Helvetica Neue', Arial, sans-serif; font-stretch: 94%; -webkit-font-smoothing: antialiased; }
+section:focus { outline: 0; }
 ::selection { background: var(--ink); color: var(--ground); }
-.in { container-type: inline-size; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; padding: 22px 24px 20px; }
-/* The two lines as large as the sheet allows; on a phone, both in one line. */
-h2 { font: 700 calc(100cqw / var(--two))/0.9 'Mona Sans', 'Helvetica Neue', Arial, sans-serif; font-stretch: 75%; text-transform: uppercase; white-space: nowrap; }
-h2 span { display: block; }
-h2:focus-visible { outline: 0; }
-p { margin-top: 14px; text-wrap: pretty; }
-.now { font-weight: 750; }
-a, .word { color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
-.word { padding: 0; border: 0; background: none; cursor: pointer; }
+.in { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; padding: 18px var(--m, 18px) 20px; border-bottom: 2px solid var(--ink); font-size: clamp(15px, calc(var(--u, 14px) * 0.95), 21px); }
+.in > p { max-width: 46em; } p + p { margin-top: 10px; }
+.one { white-space: nowrap; } .now { font-weight: 800; }
+a, .word { color: inherit; font: inherit; font-weight: 750; text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
+.word { padding: 0; border: 0; background: none; cursor: pointer; } .more { display: flex; gap: 24px; } .more > * { display: inline-flex; align-items: center; min-height: 44px; }
 :is(a, .word):hover { text-decoration-thickness: 0.16em; }
-:is(a, button):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.more { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
-dl { margin-top: 18px; padding-top: 4px; border-top: 2px solid; }
-dt { margin-top: 12px; font-weight: 750; }
-dd { margin: 0; }
-[hidden] { display: none; }
-/* The foot of the sheet is the two answers, half and half, alike in everything. They stay while the details scroll. */
-.answers { flex: none; display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--ink); }
-.answers button { min-height: 60px; padding: 8px 12px; border: 0; border-radius: 0; color: var(--ink); cursor: pointer; font: 900 16px/1.2 'Mona Sans', 'Helvetica Neue', Arial, sans-serif; font-stretch: 110%; text-transform: uppercase;
-  background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / 0 100%; transition: background-size 320ms cubic-bezier(0.7, 0, 0.2, 1), color 200ms 60ms; }
-.answers button + button { border-left: 2px solid var(--ink); }
-.answers button:is(:hover, :active) { background-size: 100% 100%; color: var(--ground); }
-.answers button:focus-visible { outline-offset: -7px; }
-@media (max-width: 600px) { section { width: 100%; } .in { padding: 18px 20px 16px; } h2 { font-size: min(100cqw / var(--one), 56px); } h2 span { display: inline; } p { margin-top: 10px; } .more { margin-top: 10px; } .answers button { min-height: 56px; } }
+:is(a, button):focus-visible { outline: 3px solid var(--ink); outline-offset: -5px; }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17em), 1fr)); gap: 12px 28px; margin-top: 14px; font-weight: 500; }
+dt { font-weight: 800; } dd { margin: 2px 0 0; }
+[hidden] { display: none !important; }
+/* The strip: one line that says it and, right beside it, the two answers, alike in everything, set into the same paper. */
+.foot { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px 1.8em; padding: 8px var(--m, 18px); }
+.line { font-weight: 750; text-wrap: balance; } .det { position: relative; white-space: nowrap; margin-left: 0.35em; } .det::after { content: ''; position: absolute; inset: -0.8em -0.5em; }
+.answers { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.answers button { min-height: 44px; min-width: 7em; padding: 6px 1.3em; border: 0; border-radius: 0; cursor: pointer; color: var(--ground); font: 850 1em/1.2 'Mona Sans', 'Helvetica Neue', Arial, sans-serif; background: linear-gradient(#fff, #fff) no-repeat 0 0 / 0 100% var(--ink); transition: background-size 320ms cubic-bezier(0.7, 0, 0.2, 1), color 200ms 60ms; }
+.answers button:is(:hover, :active) { background-size: 100% 100%; color: var(--ink); }
+.answers button:focus-visible { outline: 3px solid #2de2e6; }
+@media (max-width: 760px) { .foot { justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; } .line { font-size: clamp(13px, 3.6vw, 15px); line-height: 1.25; font-stretch: 88%; text-wrap: pretty; } .answers { gap: 4px; } .answers button { min-width: 0; min-height: 46px; padding: 6px 0.9em; font-size: 14.5px; font-stretch: 92%; } }
+@media (max-width: 430px) { .foot:lang(de) { display: block; padding: 10px 18px; } .foot:lang(de) .answers { margin-top: 9px; } }
 `;
 
 export function consent({ text = 2, lang = 'en', privacy = '/privacy', name = 'atem_choice', domain = '', onChange = () => {}, where = () => {} } = {}) {
@@ -87,8 +82,19 @@ export function consent({ text = 2, lang = 'en', privacy = '/privacy', name = 'a
   // lasts for whoever comes back within a week.
   const kept = read();
   if (kept) write(kept.yes, kept.id, kept.day);
-  let host, back;
-  const close = () => { if (!host) return; host.remove(); host = null; if (back && back.isConnected) back.focus({ preventScroll: true }); back = null; };
+  let host, back, moves = [];
+  // The strip and what makes room for it move as one: the page is laid out once, at its end, and slides there with it.
+  const MOVE = { duration: 620, easing: 'cubic-bezier(0.5, 0, 0.1, 1)' };
+  // The room the strip takes at the foot, for whatever must stand above it (--strip on the page; the pager measures again).
+  const room = () => {
+    const b = host && host.shadowRoot.querySelector('.foot');
+    const on = [...document.querySelectorAll('main > .page > *, main > .hero > .block > *')].filter((e) => { const r = e.closest('.page').getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }), was = on.map((e) => e.getBoundingClientRect().top);
+    moves.forEach((m) => m.cancel());
+    document.documentElement.style.setProperty('--strip', (b ? b.offsetHeight : 0) + 'px'); dispatchEvent(new Event('resize'));
+    const all = on.map((e, i) => was[i] - e.getBoundingClientRect().top), by = all.map((d, i) => { const up = on.indexOf(on[i].parentNode); return up < 0 ? d : d - all[up]; }); // what its parent moves by, it needn't
+    moves = on.flatMap((e, i) => (Math.abs(by[i]) < 0.5 ? [] : [e.animate([{ translate: `0 ${by[i]}px` }, { translate: '0 0' }], MOVE)]));
+  };
+  const close = () => { if (!host) return; const h = host; host = null; h.inert = true; h.setAttribute('data-aside', ''); setTimeout(() => h.remove(), 640); room(); if (back && back.isConnected) back.focus({ preventScroll: true }); back = null; };
   function answer(yes) {
     // The same answer again changes nothing: a yes keeps its number. The number of a yes to an older text ends here too,
     // whatever the new answer is, and what was kept under it is deleted: nobody could take it back any more.
@@ -106,24 +112,28 @@ export function consent({ text = 2, lang = 'en', privacy = '/privacy', name = 'a
     host = el('div');
     const root = host.attachShadow({ mode: 'open' }), sheet = new CSSStyleSheet();
     sheet.replaceSync(CSS); root.adoptedStyleSheets = [sheet];
-    const list = el('dl', { id: 'exactly', hidden: true }, ...w.list.flatMap(([t, d]) => [el('dt', { textContent: t }), el('dd', { textContent: d })]));
-    const more = el('button', { type: 'button', className: 'word', textContent: w.more, onclick: () => { list.hidden = !list.hidden; more.setAttribute('aria-expanded', String(!list.hidden)); } });
-    more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-controls', 'exactly');
-    const at = w.body.lastIndexOf(w.label), title = el('h2', { id: 'title', tabIndex: -1 }, el('span', { textContent: `${w.title[0]} ` }), el('span', { textContent: w.title[1] }));
-    title.style.setProperty('--two', w.fit[0]); title.style.setProperty('--one', w.fit[1]);
-    const box = el('section', {},
-      el('div', { className: 'in' }, title,
-        ...(now ? [el('p', { className: 'now', textContent: w.now[now.yes ? 'yes' : 'no'] })] : []),
-        el('p', { className: 'body' }, w.body.slice(0, at), el('button', { type: 'button', className: 'word', textContent: w.label, onclick: () => where() }), w.body.slice(at + w.label.length)),
-        el('div', { className: 'more' }, more, el('a', { href: privacy, textContent: w.policy }), ...(now ? [el('button', { type: 'button', className: 'word', textContent: w.keep, onclick: close })] : [])),
-        list),
-      el('div', { className: 'answers' }, el('button', { type: 'button', textContent: w.no, onclick: () => answer(false) }), el('button', { type: 'button', textContent: w.yes, onclick: () => answer(true) })));
+    const list = el('dl', {}, ...w.list.map(([t, d]) => el('div', {}, el('dt', { textContent: t }), el('dd', { textContent: d }))));
+    // The strip says the wording's own first words: what it is, and what a yes is for. The whole of it is under Details.
+    const line = `${w.title.join(' ')} ${w.body.slice(0, w.body.indexOf(':'))}.`;
+    const at = w.body.lastIndexOf(w.label);
+    // The details, folded away: today's whole wording. Asked for again, the strip opens with them and the answer there is.
+    const all = el('div', { className: 'in', id: 'exactly', hidden: !again },
+      ...(now ? [el('p', { className: 'now', textContent: w.now[now.yes ? 'yes' : 'no'] })] : []),
+      el('p', { className: 'body' }, w.body.slice(0, at - 1), el('span', { className: 'one' }, w.body[at - 1], el('button', { type: 'button', className: 'word', textContent: w.label, onclick: () => where() }), w.body.slice(at + w.label.length))),
+      list, el('div', { className: 'more' }, el('a', { href: privacy, textContent: w.policy }), ...(now ? [el('button', { type: 'button', className: 'word', textContent: w.keep, onclick: close })] : [])));
+    const more = el('button', { type: 'button', className: 'word det', textContent: w.more, onclick: () => { all.hidden = !all.hidden; more.setAttribute('aria-expanded', String(!all.hidden)); } });
+    more.setAttribute('aria-expanded', String(!all.hidden)); more.setAttribute('aria-controls', 'exactly');
+    const box = el('section', { tabIndex: -1 }, all,
+      el('div', { className: 'foot' }, el('p', { className: 'line' }, el('span', { id: 'title', textContent: line }), ' ', more),
+        el('div', { className: 'answers' }, el('button', { type: 'button', textContent: w.no, onclick: () => answer(false) }), el('button', { type: 'button', textContent: w.yes, onclick: () => answer(true) }))));
     box.setAttribute('aria-labelledby', 'title'); box.lang = lang;
     root.append(box);
     // A page that turns by the wheel, the keys or a finger doesn't turn when they are used in here.
     for (const t of ['wheel', 'keydown', 'touchstart', 'touchend']) host.addEventListener(t, (e) => { if (e.key !== 'Tab') e.stopPropagation(); if (e.key === 'Escape' && read()) close(); }, { passive: true });
     document.body.prepend(host); // first in the tab order, though it stands at the foot
-    if (again) title.focus({ preventScroll: true });
+    room();
+    box.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], MOVE);
+    if (again) box.focus({ preventScroll: true });
   }
   return { choice: read, ask: () => { if (!read()) show(); }, open: (from) => { back = from || null; show(true); },
     aside: (yes) => { if (host) host.toggleAttribute('data-aside', yes); } };
@@ -203,9 +213,10 @@ if (document.prerendering) document.addEventListener('prerenderingchange', choic
 // ready before anyone sees it (prerendered) asks once it is seen.
 if (/^(\/de)?\/(north-star\/)?(index\.html)?$/.test(location.pathname)) {
   const now = () => (here && here.has('ask') ? c.open() : c.ask());
-  // On a phone the question would cover our name, which stands at the foot of the first screen: it comes with the first scroll.
+  // On a phone North Star's page has its name and ways at the foot of the first screen: the question comes with the first
+  // scroll. The home page makes room for it (--strip) and is asked at once.
   const ask = () => {
-    if (innerWidth > 760) { setTimeout(now, 900); return; }
+    if (innerWidth > 760 || document.querySelector('.tb')) { setTimeout(now, 900); return; }
     const on = () => { if (scrollY > innerHeight * 0.25) { removeEventListener('scroll', on); now(); } };
     addEventListener('scroll', on, { passive: true }); on();
   };
