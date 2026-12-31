@@ -41,7 +41,7 @@ A static site at AWS (a version tag `v…` deploys, once the checks pass). Engli
 
 ## Brand Commitments
 
-- Name: ATEM. The home page and the legal pages write it `ATEM` in Mona Sans (heaviest, widest) with the solid cursor after it; the kit's wordmark (North Star's page, icons, link previews) still writes `atem`, products as `atem/North Star`, `atem/orrery`. The mark is a terminal block cursor: a solid blinking one, and a colour-filled one that never blinks (its colours are the field's). The user asked (2026-12-05) for the ATEM logo to be **updated to suit the new obsidian background**: the mark is open to change in that direction.
+- Name: ATEM. The home page and the legal pages write it `ATEM` in Mona Sans (heaviest, widest) with the solid cursor after it; the kit's wordmark (North Star's page, icons, link previews) still writes `atem`, products as `atem/North Star`, `atem/orrery`. The mark is a terminal block cursor, one per product, filled with its colours (ATEM's are the field's): still at rest, and ink and blinking only while it writes. The user asked (2026-12-05) for the ATEM logo to be **updated to suit the new obsidian background**: the mark is open to change in that direction.
 - Product colours today: North Star cyan `#2de2e6`, Orrery red `#e8264f`. Product faces today: North Star in a mono face, Orrery in Major Mono Display. The user did not mark these, the logo or the black minimal look as fixed when asked (2026-12-05).
 
 ## Evidence on Hand

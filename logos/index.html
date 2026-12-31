@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>(function(q,h){h=q.hear=function(e){q.length<9&&q.push(e)};addEventListener('error',h);addEventListener('unhandledrejection',h)})(self.atemErrors=[])</script><script src="/errors.js?v=b6ca666d" type="module"></script><script src="/consent.js?v=e33b9a7c" type="module"></script>
+<script>(function(q,h){h=q.hear=function(e){q.length<9&&q.push(e)};addEventListener('error',h);addEventListener('unhandledrejection',h)})(self.atemErrors=[])</script><script src="/errors.js?v=832a4e56" type="module"></script><script src="/consent.js?v=e33b9a7c" type="module"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Logos · ATEM</title>
 <meta name="robots" content="noindex">
@@ -11,9 +11,9 @@
 <link rel="icon" href="/favicon.svg?v=5ee9f2a4" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=58788c9f">
 <link rel="manifest" href="/site.webmanifest?v=1ccf249f">
-<link rel="stylesheet" href="/kit/v0.21.1/src/fonts.css">
-<link rel="stylesheet" href="/kit/v0.21.1/src/name.css">
-<link rel="modulepreload" href="/kit/v0.21.1/src/mark.js"><link rel="modulepreload" href="/kit/v0.21.1/src/field.js"><link rel="modulepreload" href="/kit/v0.21.1/src/tokens.js">
+<link rel="stylesheet" href="/kit/v0.23.1/src/fonts.css">
+<link rel="stylesheet" href="/kit/v0.23.1/src/name.css">
+<link rel="modulepreload" href="/kit/v0.23.1/src/mark.js"><link rel="modulepreload" href="/kit/v0.23.1/src/field.js"><link rel="modulepreload" href="/kit/v0.23.1/src/tokens.js">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #000; color: #fff; }
@@ -30,53 +30,45 @@
 <main>
   <h1>Logos</h1>
   <div class="row">
-    <canvas data-k="icon" data-p="atem" data-v="solid" data-s="220"></canvas>
-    <canvas data-k="icon" data-p="atem" data-v="colour" data-s="220"></canvas>
-    <canvas data-k="word" data-p="atem" data-v="solid" data-m="72"></canvas>
-    <canvas data-k="word" data-p="atem" data-v="colour" data-m="72"></canvas>
+    <canvas data-k="icon" data-p="atem" data-s="220"></canvas>
+    <canvas data-k="word" data-p="atem" data-m="72"></canvas>
   </div>
   <div class="row">
-    <canvas data-k="icon" data-p="ns" data-v="solid" data-s="220"></canvas>
-    <canvas data-k="icon" data-p="ns" data-v="colour" data-s="220"></canvas>
-    <canvas data-k="word" data-p="ns" data-v="solid" data-m="48"></canvas>
-    <canvas data-k="word" data-p="ns" data-v="colour" data-m="48"></canvas>
+    <canvas data-k="icon" data-p="ns" data-s="220"></canvas>
+    <canvas data-k="word" data-p="ns" data-m="48"></canvas>
   </div>
   <div class="row">
-    <canvas data-k="icon" data-p="orrery" data-v="solid" data-s="220"></canvas>
-    <canvas data-k="icon" data-p="orrery" data-v="colour" data-s="220"></canvas>
-    <canvas data-k="word" data-p="orrery" data-v="solid" data-m="56"></canvas>
-    <canvas data-k="word" data-p="orrery" data-v="colour" data-m="56"></canvas>
+    <canvas data-k="icon" data-p="orrery" data-s="220"></canvas>
+    <canvas data-k="word" data-p="orrery" data-m="56"></canvas>
   </div>
 </main>
 <script type="module">
-import * as M from '/kit/v0.21.1/src/mark.js';
+import * as M from '/kit/v0.23.1/src/mark.js';
 {
   const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
-  const els = [...document.querySelectorAll('canvas[data-k]')].map((el) => ({ el, ctx: el.getContext('2d'), d: el.dataset, key: '' }));
+  const els = [...document.querySelectorAll('canvas[data-k]')].map((el) => ({ el, ctx: el.getContext('2d'), d: el.dataset }));
   function size(o) {
     const d = o.d;
     if (d.k === 'word') {
-      const m = +d.m, w = Math.ceil(M.wordWidth(o.ctx, { m, product: d.p }) + 0.1 * m), h = Math.ceil(1.3 * m);
+      const m = +d.m, w = Math.ceil(M.wordWidth(o.ctx, { m, product: d.p }) + 0.1 * m), h = Math.ceil(1.04 * m);
       o.el.width = Math.round(w * dpr); o.el.height = Math.round(h * dpr); o.el.style.width = w + 'px'; o.el.style.height = h + 'px';
     } else {
       const s = +d.s;
       o.el.width = o.el.height = Math.round(s * dpr); o.el.style.width = o.el.style.height = s + 'px';
     }
   }
-  function draw(o, t) {
-    // The solid cursor blinks; the colour one (the favicon's picture) never moves and is drawn once.
-    const d = o.d, colour = d.v === 'colour', on = colour || M.blinkOn(t);
-    if (String(on) === o.key) return; o.key = String(on);
+  // One cursor per product, in its colours, that never moves: each is drawn once.
+  function draw(o) {
+    const d = o.d;
     if (d.k === 'word') {
       o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.ctx.clearRect(0, 0, o.el.width, o.el.height);
-      M.word(o.ctx, { m: +d.m, x: 0, base: +d.m, product: d.p, variant: colour ? 'colour' : 'solid', on });
+      M.word(o.ctx, { m: +d.m, x: 0, base: 0.9 * d.m, product: d.p });
     } else {
-      M.icon(o.ctx, o.el.width, { product: d.p, variant: colour ? 'fav' : 'solid', mode: 'bleed', on });
+      M.icon(o.ctx, o.el.width, { product: d.p, mode: 'bleed' });
     }
   }
-  function loop(t) { for (const o of els) draw(o, t); requestAnimationFrame(loop); }
   const fonts = ['520 20px "Plus Jakarta Sans"', '400 20px "JetBrains Mono"', '400 20px "Major Mono Display"'].map((f) => document.fonts.load(f));
-  Promise.all(fonts).finally(() => { els.forEach(size); requestAnimationFrame(loop); });
+  Promise.all(fonts).finally(() => { els.forEach((o) => { size(o); draw(o); }); });
 }
 </script>
 </body>

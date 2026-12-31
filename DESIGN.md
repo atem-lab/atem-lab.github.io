@@ -173,7 +173,7 @@ Black stone, paper white, and two product colours used only where their product 
 
 ### Hierarchy
 - **Display** (700, `--u` × 8, line-height 0.9, uppercase, width 75 %): one statement per page (WHY, TEAM, TALK TO US).
-- **Mark** (Plus Jakarta Sans 520, `--u` × 15, letters spaced by hand as the kit's name.css): ATEM with its block cursor (0.43 × 0.86 em, a little over the capitals), which blinks; on the first page only, then small in the bar (blinking there too). Under it "a software lab", in lower case, in the same face and weight at `--u` × 6.4.
+- **Mark** (Plus Jakarta Sans 520, `--u` × 15, letters spaced by hand as the kit's name.css): ATEM with its block cursor (0.43 × 0.86 em, a little over the capitals) in ATEM's colours, still; on the first page only, then small in the bar, where it turns to ink and blinks only while it writes a product's name. Under it "a software lab", in lower case, in the same face and weight at `--u` × 6.4.
 - **Say** (600, `say` size, line-height 1.08, width 88 %): the sentence that follows a heading.
 - **Body** (600, `body` size, line-height 1.3, width 94 %): paragraphs, at most about 34em wide.
 - **Label** (800, uppercase, letter-spacing 0.04em, width 112 %): bar links, footer links, form labels, buttons (buttons at 900, width 110 %).
