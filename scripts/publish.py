@@ -54,10 +54,10 @@ def files():
 
 
 def keep(f):
-    """How long a copy lives. A kit folder has its version in its name, so what is in it never changes. A page is asked for
+    """How long a copy lives. A kit folder, and the library's beside it, has its version in its name, so what is in it never changes. A page is asked for
     afresh at each visit, the rest lives ten minutes (a changed one has a new ?v=). CloudFront holds both a day (s-maxage):
     publishing empties it."""
-    if re.match(r'kit/v\d', f):
+    if re.match(r'kit/(events-)?v\d', f):
         return 'public, max-age=31536000, immutable'
     return 'public, max-age=0, s-maxage=86400, must-revalidate' if f.endswith('.html') else 'public, max-age=600, s-maxage=86400'
 

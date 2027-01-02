@@ -325,15 +325,18 @@ def check_counting(s):
 
 
 def check_errors(s):
-    """Every page tells of its errors: the kit's EARLY first in its head, as the kit has it, then errors.js (its src
+    """Every page tells of its errors: EARLY first in its head, as the library's file has it, then errors.js (its src
     before its type: de.py and pieces.py look for North Star's own module by `<script type="module"`)."""
+    asks = re.search(r"^import \{ errors \} from '/(kit/[^']+/errors\.js)';$", s.read('errors.js'), re.M)
+    has = asks and (s.root / asks.group(1)).is_file() and re.search(r'"\(function\(q,h\).*?"(?=[,;])', s.read(asks.group(1)))
+    if not has:
+        s.fail('errors.js', 'loads no errors.js with an EARLY from below /kit/ (README, "Errors")')
+        return
+    early = json.loads(has.group(0))
     for p in s.pages:
         t = s.read(p)
-        tags = stamp.kit_tags(s.read('errors.js'))
-        js = s.read(f'kit/{tags[0]}/src/errors.js')
-        early = json.loads(re.search(r'"\(function\(q,h\).*?"(?=[,;])', js).group(0))
         if not re.search(r'<meta charset="utf-8">\s*' + re.escape(f'<script>{early}</script><script src="/errors.js?v=') + r'\w+" type="module">', t):
-            s.fail(p, 'doesn\'t begin its head with the kit\'s EARLY and /errors.js (README, "Errors")')
+            s.fail(p, 'doesn\'t begin its head with the library\'s EARLY and /errors.js (README, "Errors")')
 
 
 # The banner's words, by the number consent() is given (`text`), as sha256. Words people answered are never edited: changed
